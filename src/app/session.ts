@@ -1,11 +1,13 @@
-// Per-tab UI session: last chosen role (to preselect the start page) and the teacher's class.
+// Per-tab UI session: last chosen role (to preselect the start page).
 // sessionStorage only, never app data (product-spec §3.1). Every access is guarded because
 // storage can be blocked (private mode, sandboxed previews).
 
 export type DemoRole = 'teacher' | 'parent';
 
 const ROLE_KEY = 'kiddash:last-role';
+/** Left over from the removed class switcher; cleared on sign-out. */
 const CLASS_KEY = 'kiddash:teacher-class';
+/** The demo teacher always sees Grade 2 (the class switcher was removed for the demo). */
 export const DEFAULT_CLASS_ID = 'cls_g2';
 
 function read(key: string): string | null {
@@ -27,6 +29,4 @@ function write(key: string, value: string | null) {
 
 export const getLastRole = (): DemoRole => (read(ROLE_KEY) === 'parent' ? 'parent' : 'teacher');
 export const rememberRole = (role: DemoRole) => write(ROLE_KEY, role);
-export const getTeacherClassId = () => read(CLASS_KEY) ?? DEFAULT_CLASS_ID;
-export const rememberTeacherClassId = (classId: string) => write(CLASS_KEY, classId);
 export const clearSession = () => write(CLASS_KEY, null);

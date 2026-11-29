@@ -58,7 +58,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | T05a → T06 / T08 | `confirmIdentity(verificationId, matches: boolean)` | matched → `{status:'matched'}`; mismatch → `{status:'mismatch', office, guidance}` |
 | T06 → T07 | `confirmHandoff(verificationId)` | `{ pickup, counts, nextInQueue, locationSharingEnded }` |
 | Alerts | `getAlerts(classId?)` | `{ attention[], events[] }` |
-| header | `me()` | staff + `classes[]` (class switcher) |
+| header | `me()` | staff + `classes[]` (not shown: the demo has no class switcher, the app uses `cls_g2`) |
 
 ### Parent — `api.parent`
 

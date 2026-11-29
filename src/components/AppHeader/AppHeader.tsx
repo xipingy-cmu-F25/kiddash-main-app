@@ -7,7 +7,7 @@ export interface AppHeaderProps {
   leading?: ReactNode;
   /** Title for focused flows. Without one, the logo is shown. */
   title?: string;
-  /** Right side: teacher class switcher + “Demo” badge, or the parent “PARENT” menu. */
+  /** Right side: teacher “TEACHER” menu + “Demo” badge, or the parent “PARENT” menu. */
   trailing?: ReactNode;
 }
 

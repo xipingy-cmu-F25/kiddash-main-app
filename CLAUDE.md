@@ -46,7 +46,7 @@ npm run test:e2e     # Playwright smoke tests at 402 × 874
 M0 (scaffold) is merged. M1 adds the shared pieces:
 
 - `src/components/` — every shared component (import from `src/components/index.ts`); see them all at `/dev/components`.
-- `src/app/RoleLayout.tsx` — teacher and parent layouts (header, bottom nav, Close × on focused flows). A screen renders only its content; use `PinnedAction` from `src/app/AppShell.tsx` for the main action and `useTeacherClass()` for the selected class. List and chat screens use `ScrollScreen` (fixed top and bottom, only the list scrolls; see design-system.md “Screen layout and scrolling”).
+- `src/app/RoleLayout.tsx` — teacher and parent layouts (header, bottom nav, Close × on focused flows). A screen renders only its content; use `PinnedAction` from `src/app/AppShell.tsx` for the main action and `useTeacherClass()` for the teacher's class (fixed to Grade 2: the demo has no class switcher). List and chat screens use `ScrollScreen` (fixed top and bottom, only the list scrolls; see design-system.md “Screen layout and scrolling”).
 - `/` start page and `/dev` demo controls.
 - A test fails if any `*.module.css` contains a raw hex colour or px value.
 
