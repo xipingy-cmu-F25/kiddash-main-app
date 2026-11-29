@@ -1,0 +1,9 @@
+/* Type scale · size / line-height · weight */
+.kd-type-caption { font-size: .75rem; line-height: 1rem; }                       /* 12 / 16 · 400 · metadata only */
+.kd-type-body { font-size: 1rem; line-height: 1.5rem; }                          /* 16 / 24 · 400 */
+.kd-type-strong { font-size: 1rem; line-height: 1.5rem; font-weight: 700; }      /* 16 / 24 · 700 · names */
+.kd-type-button { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }  /* 20 / 28 · 700 */
+.kd-type-title { font-size: 1.5rem; line-height: 2rem; font-weight: 700; }       /* 24 / 32 · 700 */
+.kd-type-heading { font-size: 1.75rem; line-height: 2.25rem; font-weight: 700; } /* 28 / 36 · 700 */
+.kd-type-display { font-size: 2rem; line-height: 2.5rem; font-weight: 700; }     /* 32 / 40 · 700 */
+.kd-type-count { font-size: 3rem; line-height: 3.5rem; font-weight: 700; }       /* 48 / 56 · 700 */

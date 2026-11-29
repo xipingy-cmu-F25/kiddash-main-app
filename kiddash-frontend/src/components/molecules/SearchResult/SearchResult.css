@@ -1,0 +1,4 @@
+.kd-search-result { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 3rem; padding: 1rem; border: 1px solid var(--kd-line); border-radius: 1rem; background: var(--kd-white); text-align: left; }
+.kd-search-result strong, .kd-search-result small { display: block; }
+.kd-search-result small { font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
+.kd-search-result:active { background: var(--kd-neutral-50); }

@@ -1,0 +1,7 @@
+.kd-list { list-style: none; margin: 0; padding: 0; }
+.kd-list-item { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--kd-line); }
+.kd-list-item > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kd-list-item strong { display: block; }
+.kd-list-item small { display: block; color: var(--kd-cocoa); font-size: .75rem; line-height: 1rem; }
+.kd-list-item [data-order] { width: 2rem; font-size: 1.25rem; font-weight: 700; flex: none; }
+.kd-list-item.compact { min-height: 3.5rem; padding: .5rem 0; }

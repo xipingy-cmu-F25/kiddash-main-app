@@ -1,0 +1,1 @@
+.kd-demo-link { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 var(--kd-space-16); border-radius: var(--kd-radius-pill); background: var(--kd-mist); box-shadow: var(--kd-raised-small); font-size: .75rem; line-height: 1rem; text-decoration: none; }

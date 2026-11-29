@@ -1,0 +1,4 @@
+.kd-avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: inline-grid; place-items: center; flex: none; font-weight: 700; background: var(--kd-mist); object-fit: cover; }
+.kd-avatar.blush { background: var(--kd-blush); }
+.kd-avatar.honey { background: var(--kd-honey); }
+.kd-avatar.sky { background: var(--kd-sky); }

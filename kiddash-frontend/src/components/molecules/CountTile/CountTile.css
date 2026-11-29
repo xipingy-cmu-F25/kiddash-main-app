@@ -1,0 +1,9 @@
+.kd-count { min-height: 7rem; border: 0; border-radius: 1.5rem; text-align: left; padding: 1rem; background: var(--kd-neutral-100); box-shadow: var(--kd-raised); transition: box-shadow var(--kd-press-time), transform var(--kd-press-time); }
+.kd-count.attention { background: var(--kd-attention); }
+.kd-count.remaining { background: var(--kd-remaining); }
+.kd-count strong { display: block; font-size: 3rem; line-height: 3.5rem; }
+.kd-count span { display: block; margin-top: .5rem; font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
+.kd-count.attention span { color: var(--kd-ink); }
+.kd-count:active, .kd-count[aria-pressed=true] { box-shadow: var(--kd-selected); }
+.kd-count[data-state=pressed] { box-shadow: var(--kd-pressed); transform: translateY(4px); }
+@media (max-width: 360px) { .kd-count { padding: .75rem; } .kd-count strong { font-size: 2rem; line-height: 2.5rem; } }

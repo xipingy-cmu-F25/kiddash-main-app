@@ -1,0 +1,2 @@
+.kd-icon-button { display: inline-grid; place-items: center; width: 3rem; height: 3rem; padding: .75rem; border: 1px solid var(--kd-line); border-radius: 50%; background: var(--kd-white); box-shadow: var(--kd-raised-small); flex: none; }
+.kd-icon-button:active { box-shadow: var(--kd-pressed); }

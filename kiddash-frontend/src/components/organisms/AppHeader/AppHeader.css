@@ -1,0 +1,4 @@
+/* Not in kiddash.css: built from the layout spec (52 px header, 24 px margins) and shared tokens. */
+.kd-header { display: flex; align-items: center; gap: var(--kd-space-12); min-height: var(--kd-header-height); padding: max(var(--kd-space-8), env(safe-area-inset-top)) var(--kd-space-24) var(--kd-space-8); background: var(--kd-white); flex: none; }
+.kd-header h1 { flex: 1; min-width: 0; }
+.kd-header-trailing { margin-left: auto; }

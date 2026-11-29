@@ -1,0 +1,8 @@
+.kd-response { padding: 1.5rem; border-radius: 1.5rem; background: var(--kd-cream); }
+.kd-response h3 { margin: 1rem 0 .75rem; }
+.kd-response p { margin-bottom: 1rem; }
+.kd-response > .kd-icon { width: 3rem; height: 3rem; }
+.kd-response.ready { background: var(--kd-mist); }
+.kd-response.wait { background: var(--kd-honey); }
+.kd-response small { display: block; font-size: .75rem; line-height: 1rem; }
+.kd-response > p:last-child { margin-bottom: 0; }

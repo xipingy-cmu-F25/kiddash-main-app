@@ -1,0 +1,14 @@
+:root { color-scheme: light; font-family: 'Nunito Sans', Arial, sans-serif; color: var(--kd-text); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--kd-surface); font-size: 1rem; line-height: 1.5; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, a, input, textarea, select { touch-action: manipulation; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--kd-ink); outline-offset: 4px; }
+a { color: var(--kd-ink); text-underline-offset: 4px; }
+h1, h2, h3, p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.kd-muted { color: var(--kd-muted); }
+@keyframes kd-spin { to { transform: rotate(360deg); } }
+.kd-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }

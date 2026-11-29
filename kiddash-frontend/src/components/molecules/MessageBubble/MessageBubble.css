@@ -1,0 +1,8 @@
+.kd-message { max-width: 85%; padding: 1rem; border-radius: 1rem; background: var(--kd-neutral-50); overflow-wrap: anywhere; }
+.kd-message.outgoing { margin-left: auto; background: var(--kd-mist); }
+.kd-message strong, .kd-message small { display: block; }
+.kd-message p { margin: .25rem 0; }
+.kd-message small { font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
+.kd-message.ready { background: var(--kd-mist); }
+.kd-message.wait { background: var(--kd-honey); }
+.kd-message.wait small { color: var(--kd-ink); }

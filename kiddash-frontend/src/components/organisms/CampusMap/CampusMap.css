@@ -1,0 +1,8 @@
+.kd-map { position: relative; min-height: 16rem; overflow: hidden; border-radius: 1.5rem; background: var(--kd-neutral-100); display: grid; place-items: center; }
+.kd-map .kd-location { padding: 1rem; background: var(--kd-honey); border-radius: 1rem; text-align: center; }
+.kd-map .kd-location strong { display: block; }
+.kd-map-area { position: absolute; padding: .75rem; border: 1px solid var(--kd-line); border-radius: .75rem; background: var(--kd-neutral-50); color: var(--kd-cocoa); font-size: .75rem; }
+.kd-map-area.one { left: 1rem; top: 1rem; }
+.kd-map-area.two { right: 1rem; top: 1rem; }
+.kd-map-area.three { right: 1rem; bottom: 1rem; }
+.kd-map-area.four { left: 1rem; bottom: 1rem; }

@@ -1,0 +1,5 @@
+.kd-scanner { padding: 1.5rem; background: var(--kd-ink); color: white; border-radius: 1.5rem; min-height: 14rem; display: grid; place-items: center; text-align: center; gap: 1rem; }
+.kd-scanner p { margin: 0; font-size: 1rem; line-height: 1.5rem; }
+.kd-scan-window { width: 8rem; height: 8rem; border: 4px solid var(--kd-honey); border-radius: .5rem; display: grid; place-items: center; }
+.kd-scan-window .kd-icon { width: 3rem; height: 3rem; filter: brightness(0) invert(1); }
+.kd-scanner[data-scanner-state=invalid] .kd-scan-window { border-color: var(--kd-blush); }

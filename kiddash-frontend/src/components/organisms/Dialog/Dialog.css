@@ -1,0 +1,11 @@
+.kd-dialog { width: min(22.125rem, calc(100vw - 3rem)); max-height: calc(100dvh - 3rem); overflow: auto; border: 1px solid var(--kd-line); border-radius: 1.5rem; background: var(--kd-white); color: var(--kd-ink); padding: 1.5rem; box-shadow: 0 16px 32px #3e322a29; }
+.kd-dialog::backdrop { background: #3e322a52; }
+.kd-dialog h2, .kd-dialog h3 { font-size: 1.5rem; line-height: 2rem; margin: 0 0 1rem; }
+.kd-dialog p { font-size: 1rem; line-height: 1.5rem; margin: 0 0 1.5rem; }
+.kd-dialog .kd-stack { gap: .75rem; }
+.kd-dialog .kd-stack > .kd-button { width: 100%; }
+.kd-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.kd-dialog-head h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kd-sheet { margin: auto auto 0; width: min(100%, 25.125rem); max-width: 100%; border-radius: 1.5rem 1.5rem 0 0; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+.kd-dialog-head:has(> .sr-only) { justify-content: flex-end; margin-bottom: .75rem; }
+.kd-dialog .kd-stack p, .kd-dialog .kd-row p { margin: 0; }

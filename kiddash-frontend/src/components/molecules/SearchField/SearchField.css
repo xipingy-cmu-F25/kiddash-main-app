@@ -1,0 +1,5 @@
+.kd-search { display: flex; align-items: center; gap: .75rem; padding: 0 1rem; border-radius: 2rem; box-shadow: var(--kd-raised-small); background: var(--kd-white); min-height: 3.5rem; border: 1px solid var(--kd-neutral-100); }
+.kd-search input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .75rem 0; font-size: 1rem; line-height: 1.5rem; outline: none; }
+.kd-search input::placeholder { color: var(--kd-cocoa); opacity: 1; }
+.kd-search:focus-within, .kd-search.is-focused { outline: 3px solid var(--kd-ink); outline-offset: 4px; }
+.kd-search[data-disabled=true] { background: var(--kd-neutral-100); box-shadow: none; }

@@ -1,0 +1,6 @@
+/* On a phone the screen fills the viewport. On wider viewports it sits centred at the reference size. */
+.kd-app { min-height: 100dvh; display: grid; place-items: center; background: var(--kd-paper); }
+.kd-screen { width: min(100%, var(--kd-screen-width)); height: min(100dvh, var(--kd-screen-height)); display: flex; flex-direction: column; background: var(--kd-white); overflow: hidden; }
+.kd-screen-action { flex: none; padding: var(--kd-space-12) var(--kd-space-24); background: var(--kd-white); }
+.kd-screen-action > .kd-button { width: 100%; }
+@media (min-width: 26rem) and (min-height: 56rem) { .kd-screen { border-radius: var(--kd-radius-lg); box-shadow: var(--kd-raised); } }

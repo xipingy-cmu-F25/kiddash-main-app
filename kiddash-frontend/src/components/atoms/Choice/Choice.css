@@ -1,0 +1,2 @@
+.kd-choice { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .5rem 0; }
+.kd-choice input { width: 1.5rem; height: 1.5rem; accent-color: var(--kd-ink); flex: none; }

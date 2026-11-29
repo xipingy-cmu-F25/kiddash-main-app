@@ -1,0 +1,4 @@
+.kd-arrival { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--kd-neutral-50); border-radius: 1.5rem; border: 0; text-align: left; width: 100%; }
+.kd-arrival p { margin: 0; font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
+.kd-arrival > .kd-icon { filter: grayscale(1); }
+.kd-arrival[data-active=true] > .kd-icon { filter: none; }

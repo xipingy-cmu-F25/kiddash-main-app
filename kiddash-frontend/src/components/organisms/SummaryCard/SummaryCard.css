@@ -1,0 +1,4 @@
+.kd-summary { padding: 1.5rem; border-radius: 1.5rem; background: var(--kd-sky); }
+.kd-summary ol { padding-left: 1.5rem; margin: 1rem 0 0; }
+.kd-summary .kd-link { padding-left: 0; }
+.kd-summary small { display: block; font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }

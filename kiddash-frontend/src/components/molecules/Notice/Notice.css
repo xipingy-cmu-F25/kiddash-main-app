@@ -1,0 +1,2 @@
+.kd-notice { padding: 1rem; border-left: 4px solid var(--kd-sage); background: var(--kd-mist); border-radius: 0 1rem 1rem 0; }
+.kd-notice.warning { border-color: var(--kd-clay); background: var(--kd-cream); }

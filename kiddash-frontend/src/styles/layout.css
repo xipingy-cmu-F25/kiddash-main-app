@@ -1,0 +1,8 @@
+/* Layout primitives shared by every screen. */
+.kd-content { padding: var(--kd-space-24); flex: 1; min-height: 0; overflow: auto; }
+.kd-stack { display: flex; flex-direction: column; gap: var(--kd-space-16); }
+.kd-stack.tight { gap: var(--kd-space-12); }
+.kd-stack.loose { gap: var(--kd-space-24); }
+.kd-row { display: flex; align-items: center; gap: var(--kd-space-12); }
+.kd-row.between { justify-content: space-between; }
+.kd-row.wrap { flex-wrap: wrap; }
