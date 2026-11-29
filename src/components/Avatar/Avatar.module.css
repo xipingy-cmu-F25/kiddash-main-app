@@ -1,22 +1,25 @@
 .avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
   width: var(--kd-avatar);
   height: var(--kd-avatar);
   border-radius: 50%;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
+  background: var(--kd-mist);
+  color: var(--kd-text);
+  font-size: var(--kd-text-body-size);
   font-weight: var(--kd-weight-bold);
   object-fit: cover;
 }
-.mist {
-  background: var(--kd-mist);
+
+.small {
+  width: var(--kd-avatar-small);
+  height: var(--kd-avatar-small);
+  font-size: var(--kd-text-caption-size);
 }
-.blush {
-  background: var(--kd-blush);
-}
-.honey {
-  background: var(--kd-honey);
-}
-.sky {
-  background: var(--kd-sky);
+
+.large {
+  width: var(--kd-avatar-large);
+  height: var(--kd-avatar-large);
+  font-size: var(--kd-text-button-size);
 }

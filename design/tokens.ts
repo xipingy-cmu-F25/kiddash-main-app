@@ -54,7 +54,7 @@ export const text = {
   count: { size: 48, lineHeight: 56, weight: 700 },
 } as const;
 
-export const motion = { pressMs: 120, stateMs: 180, entranceMs: 240 } as const;
+export const motion = { pressMs: 120, stateMs: 180, entranceMs: 240, cameraMs: 600 } as const;
 
 export const layout = {
   screenWidth: 402,
@@ -69,8 +69,23 @@ export const layout = {
   controlCompact: 48,
   touchMin: 48,
   focusWidth: 3,
+  hairline: 1,
+  accentBar: 4,
+  countHeight: 112,
+  openRowHeight: 72,
+  rowHeight: 56,
+  pressShift: 4,
   focusOffset: 4,
+  avatarSmall: 32,
+  avatarLarge: 56,
+  avatarRing: 2,
+  outlineBold: 2,
+  lip: 3,
+  walkWidth: 12,
+  walkEdge: 15,
 } as const;
+
+export const staleOpacity = 0.45;
 
 export type PaletteName = keyof typeof palette;
 export type ColorRole = keyof typeof color;

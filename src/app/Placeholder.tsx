@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { figmaFrame, type RouteSpec } from './routes';
 import styles from './Placeholder.module.css';
 
@@ -10,7 +10,7 @@ export function Placeholder({ route }: { route: RouteSpec }) {
     .join(' · ');
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <p className={styles.eyebrow}>{route.screens}</p>
       <h1 className={styles.title}>{route.title}</h1>
       <dl className={styles.meta}>
@@ -38,11 +38,6 @@ export function Placeholder({ route }: { route: RouteSpec }) {
         )}
       </dl>
       <p className={styles.note}>Placeholder. This screen is not built yet.</p>
-      {route.path !== '/' && (
-        <Link className={styles.back} to="/">
-          Back to start
-        </Link>
-      )}
-    </main>
+    </section>
   );
 }

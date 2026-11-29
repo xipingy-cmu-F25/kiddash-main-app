@@ -1,15 +1,21 @@
 .spinner {
+  flex: none;
   width: var(--kd-space-20);
   height: var(--kd-space-20);
-  border: 2px solid var(--kd-border);
-  border-top-color: var(--kd-ink);
+  border: calc(var(--kd-hairline) * 2) solid var(--kd-border);
+  border-top-color: var(--kd-text);
   border-radius: 50%;
   animation: spin 1s linear infinite;
-  flex: none;
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
   }
 }

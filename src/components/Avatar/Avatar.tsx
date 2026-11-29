@@ -1,20 +1,21 @@
-import { cx } from '../../utils/cx';
+import { cx } from '../cx';
 import styles from './Avatar.module.css';
 
 export interface AvatarProps {
-  /** Shown when there is no photo. The visible name next to it stays the real identifier. */
+  /** Shown when there is no photo. Always place the visible name next to the avatar. */
   initials: string;
   src?: string | null;
-  tone?: 'mist' | 'blush' | 'honey' | 'sky';
+  /** small 32px (map huddles) · default 40px (lists) · large 56px (map “Here’s …” card). */
+  size?: 'small' | 'default' | 'large';
+  className?: string;
 }
 
-/** 40 px circle: photo, or ink initials on a soft surface. Always next to visible name text. */
-export function Avatar({ initials, src, tone = 'mist' }: AvatarProps) {
-  const classes = cx(styles.avatar, styles[tone]);
-  return src ? (
-    <img className={classes} src={src} alt="" />
-  ) : (
-    <span className={classes} aria-hidden="true">
+/** Circle: photo, or ink initials on mist. Decorative; the name next to it is the label. */
+export function Avatar({ initials, src, size = 'default', className }: AvatarProps) {
+  const cls = cx(styles.avatar, size !== 'default' && styles[size], className);
+  if (src) return <img className={cls} src={src} alt="" />;
+  return (
+    <span className={cls} aria-hidden="true">
       {initials}
     </span>
   );

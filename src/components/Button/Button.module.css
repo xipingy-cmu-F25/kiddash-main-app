@@ -11,80 +11,73 @@
   font-size: var(--kd-text-button-size);
   line-height: var(--kd-text-button-lh);
   font-weight: var(--kd-weight-bold);
+  text-align: center;
   text-decoration: none;
+  cursor: pointer;
   box-shadow: var(--kd-raised);
   transition:
-    box-shadow var(--kd-press-time),
-    transform var(--kd-press-time);
+    box-shadow var(--kd-press-time) var(--kd-ease),
+    transform var(--kd-press-time) var(--kd-ease);
 }
-.scan {
-  background: var(--kd-action);
-}
+
 .primary {
   background: var(--kd-decision);
 }
+
+.scan {
+  background: var(--kd-action);
+}
+
 .secondary {
   background: var(--kd-mist);
 }
+
 .outline {
   background: var(--kd-surface);
-  border: 1px solid var(--kd-border);
+  border: var(--kd-hairline) solid var(--kd-border);
   box-shadow: var(--kd-raised-small);
 }
+
 .plain {
   background: transparent;
   box-shadow: none;
   text-decoration: underline;
   text-underline-offset: var(--kd-space-4);
 }
+
 .compact {
   min-height: var(--kd-control-height-compact);
+  padding: var(--kd-space-12) var(--kd-space-16);
   font-size: var(--kd-text-body-size);
   line-height: var(--kd-text-body-lh);
-  padding: var(--kd-space-12) var(--kd-space-16);
 }
+
 .full {
   width: 100%;
 }
-.button:active:not(:disabled),
-.button[data-state='pressed'] {
+
+.button:active:not(:disabled, [aria-busy='true']) {
   box-shadow: var(--kd-pressed);
-  transform: translateY(var(--kd-space-4));
+  transform: translateY(var(--kd-press-shift));
 }
-.plain:active:not(:disabled),
-.plain[data-state='pressed'] {
-  background: var(--kd-disabled);
+
+.plain:active:not(:disabled) {
+  background: var(--kd-neutral-100);
 }
+
 .button:disabled {
   background: var(--kd-disabled);
   color: var(--kd-muted);
   box-shadow: none;
-  transform: none;
+  cursor: not-allowed;
 }
+
 .button[aria-busy='true'] {
-  pointer-events: none;
+  cursor: progress;
 }
-@media (hover: hover) and (pointer: fine) {
-  .button:hover:not(:disabled) {
-    filter: brightness(0.98);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .button:active:not(:disabled),
-  .button[data-state='pressed'] {
-    transform: none;
-  }
-}
+
 @media (forced-colors: active) {
   .button {
-    border: 1px solid ButtonText;
+    border: var(--kd-hairline) solid ButtonText;
   }
-}
-
-.button {
-  cursor: pointer;
-}
-
-.button:disabled {
-  cursor: not-allowed;
 }

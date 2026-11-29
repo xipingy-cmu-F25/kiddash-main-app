@@ -45,7 +45,7 @@ export const ROUTES: readonly RouteSpec[] = [
   {
     path: '/dev/components',
     role: 'dev',
-    screens: 'Components',
+    screens: 'Component gallery',
     title: 'Components',
     frame: '402-226',
     nav: null,

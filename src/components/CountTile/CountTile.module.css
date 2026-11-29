@@ -1,65 +1,80 @@
+.group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kd-space-12);
+}
+
 .tile {
-  min-height: calc(var(--kd-space-56) * 2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: var(--kd-count-height);
+  padding: var(--kd-space-16);
   border: 0;
   border-radius: var(--kd-radius-24);
+  color: var(--kd-text);
   text-align: left;
-  padding: var(--kd-space-16);
+  cursor: pointer;
   box-shadow: var(--kd-raised);
   transition:
-    box-shadow var(--kd-press-time),
-    transform var(--kd-press-time);
+    box-shadow var(--kd-press-time) var(--kd-ease),
+    transform var(--kd-press-time) var(--kd-ease);
 }
+
 .attention {
   background: var(--kd-attention);
 }
+
 .pickedUp {
   background: var(--kd-picked-up);
 }
+
 .remaining {
   background: var(--kd-remaining);
 }
-.tile strong {
-  display: block;
+
+.count {
   font-size: var(--kd-text-count-size);
   line-height: var(--kd-text-count-lh);
+  font-weight: var(--kd-weight-bold);
 }
-.tile span {
-  display: block;
-  margin-top: var(--kd-space-8);
+
+.label {
   font-size: var(--kd-text-caption-size);
   line-height: var(--kd-text-caption-lh);
+  font-weight: var(--kd-weight-bold);
 }
+
+.tile:active {
+  box-shadow: var(--kd-pressed);
+  transform: translateY(var(--kd-press-shift));
+}
+
 .tile[aria-pressed='true'] {
   box-shadow: var(--kd-selected);
 }
-.tile:active {
-  box-shadow: var(--kd-pressed);
-  transform: translateY(var(--kd-space-4));
-}
+
 @media (max-width: 22.5rem) {
+  .group {
+    gap: var(--kd-space-8);
+  }
+
   .tile {
     padding: var(--kd-space-12);
   }
-  .tile strong {
+
+  .count {
     font-size: var(--kd-text-display-size);
     line-height: var(--kd-text-display-lh);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tile:active {
-    transform: none;
-  }
-}
+
 @media (forced-colors: active) {
   .tile {
-    border: 1px solid ButtonText;
+    border: var(--kd-hairline) solid ButtonText;
   }
-}
 
-.tile {
-  cursor: pointer;
-}
-
-.tile:disabled {
-  cursor: not-allowed;
+  .tile[aria-pressed='true'] {
+    outline: calc(var(--kd-hairline) * 3) solid Highlight;
+  }
 }

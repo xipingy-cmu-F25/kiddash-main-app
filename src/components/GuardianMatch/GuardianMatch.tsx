@@ -1,80 +1,68 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { cx } from '../../utils/cx';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
-import { Icon } from '../Icon/Icon';
-import { IdentityPair, type Person } from '../IdentityPair/IdentityPair';
-import { Stack } from '../Stack/Stack';
-import { Text } from '../Text/Text';
+import { cx } from '../cx';
+import { IdentityPair, type PersonSummary } from '../IdentityPair/IdentityPair';
 import styles from './GuardianMatch.module.css';
 
 export interface GuardianMatchProps {
-  student: Person;
-  guardian: Person;
-  /** matched = identity checked. It enables a separate handoff confirmation; it never records pickup. */
-  matched?: boolean;
+  student: PersonSummary;
+  guardian: PersonSummary;
+  /** Swipe right or “Matches →”. Moves on to T06; it never records a pickup. */
   onMatch: () => void;
+  /** Swipe left or “← Doesn’t match”. Goes to T08. */
   onMismatch: () => void;
   busy?: boolean;
-  /** Line under the pair, e.g. “Keep Justin with you while the school checks.” */
-  note?: string;
-  /** Hide the choice buttons (mismatch review). */
-  readOnly?: boolean;
 }
 
-const THRESHOLD = 64;
-const LIMIT = 80;
+/** Distance (CSS px of pointer travel) that counts as a deliberate swipe. */
+const THRESHOLD = 72;
+const MAX_DRAG = 96;
 
 /**
- * Child + approved guardian, side by side.
- * Swipe right = Match (sage), swipe left = Check (clay). The visible buttons do the same for tap and keyboard.
+ * T05a / T05b / T05c · compare the pass with the people at the gate.
+ * Swipe right = Match (sage), swipe left = Check (clay). The two buttons do the same for
+ * tap and keyboard (design-system §10: every swipe has a button).
  */
 export function GuardianMatch({
   student,
   guardian,
-  matched = false,
   onMatch,
   onMismatch,
   busy,
-  note,
-  readOnly,
 }: GuardianMatchProps) {
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const [dx, setDx] = useState(0);
-  const side = matched ? 'matched' : dx > 8 ? 'swipeRight' : dx < -8 ? 'swipeLeft' : 'default';
-  const swipeable = !matched && !busy && !readOnly;
+  const side = dx > 12 ? 'right' : dx < -12 ? 'left' : null;
 
-  const down = (e: PointerEvent<HTMLDivElement>) => {
-    if (!swipeable || e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY };
-    e.currentTarget.setPointerCapture(e.pointerId);
+  const down = (event: PointerEvent<HTMLDivElement>) => {
+    if (busy || event.button !== 0) return;
+    start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
   };
-  const move = (e: PointerEvent) => {
-    if (start.current) setDx(Math.max(-LIMIT, Math.min(LIMIT, e.clientX - start.current.x)));
-  };
-  const end = (e: PointerEvent) => {
+  const move = (event: PointerEvent<HTMLDivElement>) => {
     if (!start.current) return;
-    const x = e.clientX - start.current.x;
-    const y = e.clientY - start.current.y;
+    setDx(Math.max(-MAX_DRAG, Math.min(MAX_DRAG, event.clientX - start.current.x)));
+  };
+  const end = (event: PointerEvent<HTMLDivElement>) => {
+    const from = start.current;
+    if (!from) return;
     start.current = null;
     setDx(0);
-    if (e.type !== 'pointercancel' && Math.abs(x) >= THRESHOLD && Math.abs(x) > Math.abs(y))
-      (x > 0 ? onMatch : onMismatch)();
+    const x = event.clientX - from.x;
+    const y = event.clientY - from.y;
+    if (event.type === 'pointercancel' || Math.abs(x) < THRESHOLD || Math.abs(x) < Math.abs(y))
+      return;
+    if (x > 0) onMatch();
+    else onMismatch();
   };
 
   return (
-    <Stack gap={12}>
-      <div className={cx(styles.pair, styles[side])}>
-        {side === 'swipeRight' && (
-          <span className={cx(styles.reveal, styles.revealMatch)}>
-            <Icon name="check" tone="inverse" />
-            <b>Match</b>
-          </span>
-        )}
-        {side === 'swipeLeft' && (
-          <span className={cx(styles.reveal, styles.revealCheck)}>
-            <Icon name="close" />
-            <b>Check</b>
+    <div className={styles.match}>
+      <div className={cx(styles.track, side && styles[side])}>
+        {side && (
+          <span className={styles.cue} aria-hidden="true">
+            {side === 'right' ? '✓ Match' : '× Check'}
           </span>
         )}
         <div
@@ -84,34 +72,21 @@ export function GuardianMatch({
           onPointerMove={move}
           onPointerUp={end}
           onPointerCancel={end}
+          data-testid="guardian-match-surface"
         >
-          <Chip tone={matched ? 'successSoft' : 'subtle'}>
-            {matched ? 'Identity checked' : '✓ Pickup pass verified'}
-          </Chip>
+          <Chip tone="successSoft">✓ Pickup pass verified</Chip>
           <IdentityPair student={student} guardian={guardian} />
-          <Text variant="caption" muted>
-            {note ??
-              (matched ? 'Confirm below after the handoff.' : 'Swipe the pair, or tap a choice.')}
-          </Text>
         </div>
       </div>
-      {!matched && !readOnly && (
-        <Stack direction="row" gap={12}>
-          <Button variant="outline" size="compact" fullWidth onClick={onMismatch} disabled={busy}>
-            ← Doesn’t match
-          </Button>
-          <Button
-            variant="secondary"
-            size="compact"
-            fullWidth
-            onClick={onMatch}
-            loading={busy}
-            loadingLabel="Checking…"
-          >
-            Matches →
-          </Button>
-        </Stack>
-      )}
-    </Stack>
+      <div className={styles.buttons}>
+        <Button variant="outline" size="compact" onClick={onMismatch} disabled={busy}>
+          ← Doesn’t match
+        </Button>
+        <Button variant="secondary" size="compact" onClick={onMatch} loading={busy}>
+          Matches →
+        </Button>
+      </div>
+      <p className={styles.hint}>Swipe the pair, or tap a choice.</p>
+    </div>
   );
 }

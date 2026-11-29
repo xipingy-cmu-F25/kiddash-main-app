@@ -1,31 +1,29 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { cx } from '../../utils/cx';
-import { Icon } from '../Icon/Icon';
-import type { IconName } from '../Icon/iconNames';
+import { cx } from '../cx';
+import { Icon, type IconName } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './Button.module.css';
 
 /**
- * Variants are named by purpose (open-questions Q2):
- * scan      Honey · “Scan pickup code” and waiting actions
- * primary   Clay · deliberate decisions (“Confirm handoff”, “End trip”)
- * secondary Mist · supportive response (“Ready →”, “Send update”)
- * outline   White with a line border · tertiary (“Back to pickup”)
- * plain     Underlined text on a transparent surface
+ * Named by purpose (open-questions Q2):
+ * - `primary`   clay: the main commit button of a task (Confirm handoff, Send update). At most one per screen.
+ * - `scan`      honey: ONLY "Scan pickup code".
+ * - `secondary` mist: supportive actions.
+ * - `outline`   white with a line border: tertiary.
+ * - `plain`     underlined text.
  */
-export type ButtonVariant = 'scan' | 'primary' | 'secondary' | 'outline' | 'plain';
+export type ButtonVariant = 'primary' | 'scan' | 'secondary' | 'outline' | 'plain';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant: ButtonVariant;
-  /** main = 56 px high, compact = 48 px high (“SmallButton” in Figma). */
+  /** main = 56px, compact = 48px (the Figma "SmallButton"). */
   size?: 'main' | 'compact';
   icon?: IconName;
-  /** Blocks duplicate submissions and shows a spinner. */
+  /** Shows a spinner, sets aria-busy and blocks repeat clicks. */
   loading?: boolean;
+  /** Label while loading, e.g. “Checking…” or “Saving…”. */
   loadingLabel?: ReactNode;
   fullWidth?: boolean;
-  /** Static pressed look, for the components page only. */
-  pressed?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -36,7 +34,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     loading = false,
     loadingLabel,
     fullWidth,
-    pressed,
     className,
     children,
     type = 'button',
@@ -56,14 +53,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         fullWidth && styles.full,
         className,
       )}
-      data-state={pressed ? 'pressed' : undefined}
       aria-busy={loading || undefined}
       aria-disabled={loading || undefined}
-      onClick={loading ? (e) => e.preventDefault() : onClick}
+      onClick={loading ? (event) => event.preventDefault() : onClick}
       {...rest}
     >
       {loading ? <Spinner /> : icon ? <Icon name={icon} /> : null}
-      {loading ? (loadingLabel ?? children) : children}
+      <span>{loading ? (loadingLabel ?? children) : children}</span>
     </button>
   );
 });

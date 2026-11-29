@@ -1,0 +1,35 @@
+/* ApproachingResponse tones (design-system §6): prompt = cream, ready = mist, wait = honey. */
+.prompt,
+.ready,
+.wait {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-24);
+}
+
+.prompt {
+  background: var(--kd-cream);
+}
+
+.ready {
+  background: var(--kd-mist);
+}
+
+.wait {
+  background: var(--kd-honey);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-12);
+}
+
+.quote {
+  margin: 0;
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-surface-subtle);
+}

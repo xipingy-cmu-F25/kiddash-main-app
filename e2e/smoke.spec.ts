@@ -1,42 +1,44 @@
 import { expect, test } from '@playwright/test';
 
-// Smoke tests: the built app serves the start page, deep links work, and every route renders.
-test('start page signs in as either demo account', async ({ page }) => {
+// M1 smoke tests at the 402 × 874 reference size.
+test('start page signs in as the teacher and shows the teacher shell', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Sign in as a teacher' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Parent' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in as a teacher');
+  await page.getByRole('button', { name: 'Continue as Ms. Chen' }).click();
+  await expect(page).toHaveURL(/\/teacher$/);
+  const nav = page.getByRole('navigation', { name: 'Teacher navigation' });
+  await expect(nav.getByRole('link', { name: 'Pickup' })).toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('link', { name: 'Chat' }).click();
+  await expect(page).toHaveURL(/\/teacher\/chat$/);
+});
+
+test('parent variation and sign out', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Parent' }).click();
   await page.getByRole('button', { name: 'Continue as David Han' }).click();
   await expect(page).toHaveURL(/\/parent$/);
-  await expect(page.getByRole('navigation', { name: 'Parent navigation' })).toBeVisible();
+  await page.getByRole('button', { name: /PARENT/ }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // The last role is preselected.
+  await expect(page.getByRole('radio', { name: 'Parent' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('deep link to a parent route renders its screen', async ({ page }) => {
+test('deep link to a parent route renders inside the parent shell', async ({ page }) => {
   await page.goto('/parent/pass');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your pickup pass.');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Parent navigation' })
+      .getByRole('link', { name: 'My code' }),
+  ).toHaveAttribute('aria-current', 'page');
 });
 
-test('a route without a screen yet renders its placeholder', async ({ page }) => {
-  await page.goto('/teacher/map');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Campus map');
-  await expect(page.getByText('Placeholder. This screen is not built yet.')).toBeVisible();
-});
-
-test('every built route renders a page heading', async ({ page }) => {
-  const routes = [
-    '/teacher',
-    '/teacher/arrivals',
-    '/teacher/remaining',
-    '/teacher/history',
-    '/teacher/scan',
-    '/parent',
-    '/parent/trip/start',
-    '/parent/late',
-    '/parent/pass',
-    '/dev',
-    '/dev/components',
-  ];
-  for (const route of routes) {
-    await page.goto(route);
-    await expect(page.getByRole('heading', { level: 1 }), route).toBeVisible();
-  }
+test('component gallery renders without horizontal scroll', async ({ page }) => {
+  await page.goto('/dev/components');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Components');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });

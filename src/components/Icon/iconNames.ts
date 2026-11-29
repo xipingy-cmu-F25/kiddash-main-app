@@ -1,4 +1,4 @@
-/** The shared icon set (src/assets/icons/icon-*.svg). */
+/** Icons in src/assets/icons (Figma “Icon / *”, 14-5). */
 export const ICON_NAMES = [
   'scan',
   'map',
@@ -6,13 +6,13 @@ export const ICON_NAMES = [
   'chat',
   'alerts',
   'search',
+  'arrow',
   'back',
   'check',
   'close',
   'pin',
   'history',
   'qr',
-  'arrow',
   'menu',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];

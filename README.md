@@ -1,38 +1,84 @@
 # Kiddash
 
-School-dismissal pickup app with a teacher side and a parent side. An adaptive mobile web MVP (React + TypeScript) built from the Figma prototype, running on a mocked backend.
+Kiddash is a school pickup app with a **teacher** side and a **parent** side. It's an adaptive mobile web MVP (React + TypeScript + Vite), built from the Figma prototype on a mocked backend, so you don't need a server or an account.
 
-Start with [CLAUDE.md](CLAUDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The specs are in [docs/](docs/).
+## 1. Prerequisites
 
-```sh
-nvm use            # Node 22 (.nvmrc)
+- **Node 22** (see `.nvmrc`) and npm. Check with `node -v`.
+  - With nvm: `nvm install && nvm use`.
+  - With Homebrew on a Mac: `brew install node@22`. Homebrew doesn't link this version, so add it to your PATH, then open a new terminal:
+    ```bash
+    echo 'export PATH="/opt/homebrew/opt/node@22/bin:$PATH"' >> ~/.zshrc
+    ```
+    (On an Intel Mac the path is `/usr/local/opt/node@22/bin`.)
+- Git.
+
+## 2. Install
+
+```bash
+git clone https://github.com/xipingy-cmu-F25/kiddash-main-app.git
+cd kiddash-main-app
 npm install
+```
+
+**If `npm run dev` fails with “Cannot find native binding” or “Cannot find module @rolldown/binding-…” / “lightningcss-…”:** npm skipped a platform-specific package. This usually happens when `node_modules` came from another machine or OS, or after switching Node versions. Reinstall it clean:
+
+```bash
+rm -rf node_modules
+npm install
+```
+
+If it still fails, delete `package-lock.json` as well and run `npm install` again. Don't commit the regenerated lockfile unless you meant to change dependencies.
+
+## 3. Run it
+
+```bash
 npm run dev        # http://localhost:5173
 ```
 
-All commands are listed in [CLAUDE.md](CLAUDE.md#commands). To run the Playwright tests with a browser you already have, set `PW_CHROMIUM_PATH` to its executable.
+Then open these pages:
 
-## Where things are
+| Page              | What it is                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `/`               | Start page. Pick **Teacher** (Ms. Chen) or **Parent** (David Han) and press **Continue**. No password.                          |
+| `/teacher`        | Teacher app: Map · Pickup · Chat · Alerts                                                                                       |
+| `/parent`         | Parent app: Pickup · Chat · My code                                                                                             |
+| `/dev`            | **Demo controls**: reset to a scenario, go offline, deny location, simulate a parent approaching, expire a pass, move the clock |
+| `/dev/components` | Every shared UI component in every state                                                                                        |
 
+**Try both sides at once:** open the teacher in one tab and the parent in another. They share the same mock data, so an action on one side shows up on the other right away. Use **Demo controls → Scenario** to start over.
+
+Screens that aren't built yet show a placeholder with their screen ID and Figma link.
+
+### On a phone (needed for the camera scanner)
+
+Browsers only allow the camera on HTTPS, so use:
+
+```bash
+npm run dev:https
 ```
-design/                 tokens.css, tokens.ts: the only place raw values live
-src/
-  api/                  client.ts (the only import of the mock), useApi.ts, types.ts, errorMessage.ts
-  app/                  routes.ts (route map), router.tsx (which screen each route renders), placeholders
-  components/           shared UI, one folder per component with a CSS Module
-  features/start/       start page (demo sign-in)
-  features/teacher/     pickup/ (T01–T04, T21), respond/ (T19, T20, T09, T10), scan/ (T05–T08)
-  features/parent/      journey/ (P01–P12, P16), trip/ (P02, P10, P13–P15), pass/ (P08), late/ (P20–P22, P26)
-  features/dev/         /dev demo controls, /dev/components gallery
-e2e/                    Playwright specs, one per usability task
-kiddash-mock-backend/   mock backend (separate package)
+
+Open the **Network** address it prints (e.g. `https://192.168.1.20:5173`) on a phone on the same Wi-Fi. The certificate is self-signed, so accept the browser's warning once.
+
+## 4. Test
+
+```bash
+npm run lint && npm run format:check && npm run typecheck
+npm test                         # unit tests (Vitest)
+npm run test:backend             # mock backend smoke test
+npm run build
+npx playwright install chromium  # once
+npm run test:e2e                 # Playwright tests at 402 × 874
 ```
 
-## Try it
+CI runs all of these on every pull request.
 
-- `/` signs in as Ms. Chen or David Han (no password; fictional data).
-- Open `/teacher` and `/parent` in two tabs. They share the mock database, so each side updates when the other acts.
-- `/dev` resets the scenario, goes offline, denies location, simulates an approach and expires a pass.
-- `/dev/components` shows every shared component in every state.
+## 5. Before you build a feature
 
-[docs/roadmap.md](docs/roadmap.md) lists what is built and what is still open.
+Read [CLAUDE.md](CLAUDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md) first. Everything else is in `docs/`:
+
+- [docs/product-spec.md](docs/product-spec.md): screens, routes, copy, safety rules
+- [docs/design-system.md](docs/design-system.md): tokens and components
+- [docs/mock-api.md](docs/mock-api.md): how to read and change data
+- [docs/roadmap.md](docs/roadmap.md): milestones and slices to pick up
+- [docs/open-questions.md](docs/open-questions.md): open decisions and the defaults in use

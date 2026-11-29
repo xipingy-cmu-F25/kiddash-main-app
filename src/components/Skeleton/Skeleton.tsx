@@ -1,25 +1,36 @@
-import { cx } from '../../utils/cx';
+import { cx } from '../cx';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import styles from './Skeleton.module.css';
 
-export interface SkeletonProps {
-  /** Match the shape of the content that is loading. */
-  shape?: 'line' | 'title' | 'tile' | 'card' | 'row';
-  /** How many to stack. */
-  count?: number;
-  /** Announced once to assistive technology. */
-  label?: string;
+export type SkeletonShape = 'line' | 'title' | 'card' | 'tile' | 'row' | 'avatar';
+
+/** One grey placeholder block in the shape of the content it stands in for. */
+export function SkeletonBlock({
+  shape = 'line',
+  className,
+}: {
+  shape?: SkeletonShape;
+  className?: string;
+}) {
+  return <span className={cx(styles.block, styles[shape], className)} aria-hidden="true" />;
 }
 
-/** First-load placeholder in the shape of the content. Never leave a screen blank. */
-export function Skeleton({ shape = 'line', count = 1, label = 'Loading…' }: SkeletonProps) {
+export interface SkeletonProps {
+  /** Shapes in order, e.g. ['tile', 'tile', 'tile'] or ['row', 'row', 'row']. */
+  shapes: SkeletonShape[];
+  /** Announced to screen readers, e.g. “Loading pickup board”. */
+  label?: string;
+  /** Lay blocks out in a row of equal columns (count tiles). */
+  inline?: boolean;
+}
+
+/** First-load placeholder (design-system §7). Never a blank screen. */
+export function Skeleton({ shapes, label = 'Loading', inline }: SkeletonProps) {
   return (
-    <div
-      className={cx(styles.group, shape === 'tile' && styles.tiles)}
-      role="status"
-      aria-label={label}
-    >
-      {Array.from({ length: count }, (_, i) => (
-        <span key={i} className={cx(styles.block, styles[shape])} />
+    <div className={cx(styles.group, inline && styles.inline)} role="status" aria-busy="true">
+      <VisuallyHidden>{label}</VisuallyHidden>
+      {shapes.map((shape, index) => (
+        <SkeletonBlock key={index} shape={shape} />
       ))}
     </div>
   );

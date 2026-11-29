@@ -1,48 +1,52 @@
-import { Text } from '../Text/Text';
+import type { ReactNode } from 'react';
 import { TextLink } from '../TextLink/TextLink';
 import styles from './SummaryCard.module.css';
 
-export interface SummaryItem {
+export interface SummaryCardItem {
   id: string;
   title: string;
   detail?: string;
-  /** e.g. “Source: Elena · 3:01 PM →” */
+  /** “Source: Elena · 3:01 PM” */
   sourceLabel: string;
+  /** Link to the message behind the item. */
+  sourceTo: string;
 }
 
-export interface SummaryCardProps {
+/**
+ * AI summary (T16 inline, T17). Sky surface. Every item links to its source message, and the
+ * footer says a summary never changes pickup authorization (product-spec §2 rule 7).
+ */
+export function SummaryCard({
+  title,
+  meta,
+  items,
+  footer,
+  headingLevel = 2,
+}: {
   title: string;
-  items: SummaryItem[];
-  onOpenSource: (id: string) => void;
-  /** Always shown, e.g. “AI summaries never change pickup authorization.” */
-  disclaimer: string;
-}
-
-/** Sky “AI summary” surface. Every item links to the message behind it. */
-export function SummaryCard({ title, items, onOpenSource, disclaimer }: SummaryCardProps) {
+  /** “AI summary · Updated at 3:14 PM” */
+  meta?: ReactNode;
+  items: SummaryCardItem[];
+  footer: ReactNode;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <section className={styles.summary}>
-      <Text variant="label" uppercase muted>
-        AI summary
-      </Text>
-      <Text as="h2" variant="title">
-        {title}
-      </Text>
-      <ol>
+    <section className={styles.card} aria-label={title}>
+      <div className={styles.head}>
+        <Heading className={styles.title}>{title}</Heading>
+        {meta && <p className={styles.meta}>{meta}</p>}
+      </div>
+      <ol className={styles.items}>
         {items.map((item) => (
-          <li key={item.id}>
-            <strong>{item.title}</strong>
-            {item.detail && <span> {item.detail}</span>}
-            <br />
-            <TextLink flush onClick={() => onOpenSource(item.id)}>
-              {item.sourceLabel}
-            </TextLink>
+          <li key={item.id} className={styles.item}>
+            <span className={styles.itemTitle}>{item.title}</span>
+            {item.detail && <span>{item.detail}</span>}
+            <TextLink to={item.sourceTo}>{item.sourceLabel} →</TextLink>
           </li>
         ))}
       </ol>
-      <Text variant="caption" muted>
-        {disclaimer}
-      </Text>
+      <p className={styles.footer}>{footer}</p>
     </section>
   );
 }

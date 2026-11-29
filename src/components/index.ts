@@ -1,51 +1,67 @@
-// Shared components. One folder per component; names match the Figma component names (design-system §6).
-// Grouped here from smallest to largest so the list reads the same as /dev/components.
-
-// Elements: one job, no other components inside (beyond Icon / Spinner).
-export * from './Avatar/Avatar';
-export * from './Button/Button';
-export * from './Chip/Chip';
-export * from './Choice/Choice';
-export * from './Icon/Icon';
-export * from './Icon/iconNames';
-export * from './IconButton/IconButton';
-export * from './Input/Input';
-export * from './Logo/Logo';
-export * from './Skeleton/Skeleton';
-export * from './Spinner/Spinner';
-export * from './Stack/Stack';
-export * from './Text/Text';
-export * from './Text/textStyles';
-export * from './TextLink/TextLink';
-
-// Compositions: a few elements doing one job.
-export * from './ArrivalStatus/ArrivalStatus';
-export * from './AttentionCard/AttentionCard';
-export * from './CountTile/CountTile';
-export * from './EmptyState/EmptyState';
-export * from './Field/Field';
-export * from './IdentityPair/IdentityPair';
-export * from './ListRow/ListRow';
-export * from './MenuButton/MenuButton';
-export * from './MessageBubble/MessageBubble';
-export * from './Notice/Notice';
-export * from './OpenRow/OpenRow';
-export * from './ProgressSteps/ProgressSteps';
-export * from './SearchField/SearchField';
-export * from './SearchResult/SearchResult';
-
-// Sections of a screen.
-export * from './AppHeader/AppHeader';
-export * from './AppShell/AppShell';
-export * from './ApproachingResponse/ApproachingResponse';
-export * from './ArrivalQueue/ArrivalQueue';
-export * from './BottomNav/BottomNav';
-export * from './BottomSheet/BottomSheet';
-export * from './CampusMap/CampusMap';
-export * from './CountSelector/CountSelector';
-export * from './GuardianMatch/GuardianMatch';
-export * from './JourneyScene/JourneyScene';
-export * from './PickupPass/PickupPass';
-export * from './ReplyDialog/ReplyDialog';
-export * from './Scanner/Scanner';
-export * from './SummaryCard/SummaryCard';
+// Shared UI. Import from here: `import { Button, ListRow } from '../../components';`
+// Names match the Figma components (design-system.md §6). Preview them all at /dev/components.
+export { AppHeader, type AppHeaderProps } from './AppHeader/AppHeader';
+export {
+  AttentionCard,
+  type AttentionCardProps,
+  type AttentionKind,
+} from './AttentionCard/AttentionCard';
+export { Avatar, type AvatarProps } from './Avatar/Avatar';
+export { BottomSheet, type BottomSheetProps } from './BottomSheet/BottomSheet';
+export { ParentNav, TeacherNav } from './BottomNav/BottomNav';
+export { PARENT_NAV, TEACHER_NAV, type ParentTab, type TeacherTab } from './BottomNav/navItems';
+export { Button, type ButtonProps, type ButtonVariant } from './Button/Button';
+export { Chip, type ChipTone } from './Chip/Chip';
+export { Composer, type ComposerProps } from './Composer/Composer';
+export { CountTile, CountTiles, type CountTileProps } from './CountTile/CountTile';
+export { COUNT_LABELS, type CountKind } from './CountTile/countLabels';
+export { Icon, type IconProps } from './Icon/Icon';
+export { ICON_NAMES, type IconName } from './Icon/iconNames';
+export { IconButton, type IconButtonProps } from './IconButton/IconButton';
+export { List, ListRow, type ListRowProps, type ListRowVariant } from './ListRow/ListRow';
+export { Logo } from './Logo/Logo';
+export { MenuButton, type MenuButtonProps, type MenuItem } from './Menu/MenuButton';
+export { MessageBubble, type MessageBubbleProps } from './MessageBubble/MessageBubble';
+export { Notice, type NoticeProps, type NoticeTone } from './Notice/Notice';
+export { SearchField, type SearchFieldProps } from './SearchField/SearchField';
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentOption,
+} from './SegmentedControl/SegmentedControl';
+export {
+  Skeleton,
+  SkeletonBlock,
+  type SkeletonProps,
+  type SkeletonShape,
+} from './Skeleton/Skeleton';
+export { Spinner } from './Spinner/Spinner';
+export { TextLink, type TextLinkProps } from './TextLink/TextLink';
+export { VisuallyHidden } from './VisuallyHidden/VisuallyHidden';
+export { cx } from './cx';
+export {
+  CampusMap,
+  STALE_REPORT_MINUTES,
+  type CampusMapArea,
+  type CampusMapGate,
+  type CampusMapProps,
+  type CampusPerson,
+} from './CampusMap/CampusMap';
+export {
+  DragSheet,
+  SHEET_HALF_RATIO,
+  type DragSheetProps,
+  type SheetSnap,
+} from './DragSheet/DragSheet';
+export { GuardianMatch, type GuardianMatchProps } from './GuardianMatch/GuardianMatch';
+export { IdentityPair, type PersonSummary } from './IdentityPair/IdentityPair';
+export { Scanner, type ScannerProps, type ScannerState } from './Scanner/Scanner';
+export { type CameraProblem, type CameraStatus } from './Scanner/useQrCamera';
+export { SummaryCard, type SummaryCardItem } from './SummaryCard/SummaryCard';
+export {
+  JourneyScene,
+  type JourneySceneProps,
+  type JourneyState,
+} from './JourneyScene/JourneyScene';
+export { OpenRow, type OpenRowProps } from './OpenRow/OpenRow';
+export { PickupPass, type PickupPassProps } from './PickupPass/PickupPass';

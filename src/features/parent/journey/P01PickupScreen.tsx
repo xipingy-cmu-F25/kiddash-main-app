@@ -1,36 +1,48 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { api } from '../../../api/client';
-import { errorMessage } from '../../../api/errorMessage';
+import { api, isApiError } from '../../../api/client';
+import type { GuardianView, ParentToday } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
+import { PinnedAction } from '../../../app/AppShell';
 import {
-  AppShell,
-  ArrivalStatus,
   Avatar,
+  Chip,
   JourneyScene,
   MessageBubble,
   Notice,
   OpenRow,
-  ParentNav,
-  Skeleton,
-  Stack,
-  Text,
   TextLink,
 } from '../../../components';
-import { ParentHeader } from '../ParentHeader';
-import { journeyCopy } from './journeyCopy';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
+import parent from '../shared/parent.module.css';
+import { journeyCopy, sharingLabel } from './journeyCopy';
 
 /**
- * `/parent` — the Pickup tab: P01, P03–P07, P04a, P04b, P09, P11, P12, P16, chosen by `getToday().stage`.
- * Layout is always heading → JourneyScene → context text → primary open row → two links.
+ * `/parent` — the Pickup tab: P01, P03–P07, P04a, P04b, P09, P11, P12, P16, chosen by
+ * `getToday().stage` (product-spec §5.1). Heading → JourneyScene → context → main open row →
+ * two links. The open row stays pinned at the bottom.
  */
 export function P01PickupScreen() {
-  const navigate = useNavigate();
-  const today = useApi(() => api.parent.getToday(), []);
+  const state = useApi(
+    () =>
+      Promise.all([api.parent.getToday(), api.parent.me()]).then(([today, me]) => ({ today, me })),
+    [],
+  );
+  return (
+    <ApiContent state={state} shapes={['title', 'card', 'row', 'row']} backTo="/parent">
+      {({ today, me }) => <Journey today={today} me={me} />}
+    </ApiContent>
+  );
+}
+
+function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const data = today.data;
+  const copy = journeyCopy(today);
+  const trip = today.trip?.status === 'active' ? today.trip : null;
+  const { teacher, plan, student, stage } = today;
+  const reply = trip && today.teacherReply ? today.latestTeacherMessage : null;
+  const chip = sharingLabel(copy.sharing);
 
   /** One backend call at a time; the screen updates from the subscription refetch. */
   const run = async (work: () => Promise<unknown>) => {
@@ -39,148 +51,126 @@ export function P01PickupScreen() {
     try {
       await work();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(
+        isApiError(err) && err.code === 'OFFLINE'
+          ? 'You’re offline. School hasn’t been told yet. Try again when you’re connected.'
+          : 'That didn’t go through. Try again.',
+      );
     } finally {
       setBusy(false);
     }
   };
 
-  if (!data) {
-    return (
-      <AppShell header={<ParentHeader />} nav={<ParentNav current="Pickup" />}>
-        {today.error != null ? (
-          <Notice kind="warning" role="alert" title="We couldn’t load today’s pickup.">
-            {errorMessage(today.error)}
-          </Notice>
-        ) : (
-          <Stack>
-            <Skeleton shape="title" label="Loading pickup…" />
-            <Skeleton shape="card" count={2} />
-            <Skeleton shape="row" />
-          </Stack>
-        )}
-      </AppShell>
-    );
-  }
+  const action = (() => {
+    if (stage === 'not_started' || stage === 'trip_ended')
+      return (
+        <OpenRow
+          title="Start today’s pickup"
+          subtitle="Choose sharing or manual updates"
+          to="/parent/trip/start"
+        />
+      );
+    if (stage === 'manual_ready' && trip)
+      return (
+        <OpenRow
+          title="I’m on my way"
+          subtitle={`Send ${teacher.name} a heads-up`}
+          loading={busy}
+          onClick={() => void run(() => api.parent.sendOnMyWay(trip.id))}
+        />
+      );
+    if ((stage === 'on_the_way' || stage === 'approaching') && trip)
+      return (
+        <OpenRow
+          title={`I’m at the ${plan.gate}`}
+          subtitle="Tap when you’re at the gate"
+          loading={busy}
+          onClick={() => void run(() => api.parent.markArrived(trip.id))}
+        />
+      );
+    if (stage === 'arrived')
+      return (
+        <OpenRow
+          title="Show pickup pass"
+          subtitle={`${teacher.name} scans it at the gate`}
+          icon="qr"
+          to="/parent/pass"
+        />
+      );
+    if (stage === 'picked_up' && today.pickup)
+      return (
+        <OpenRow
+          title="View pickup receipt"
+          subtitle={`${today.pickup.guardian.label} · ${today.pickup.timeLabel}`}
+          to={`/parent/history/${today.pickup.id}`}
+        />
+      );
+    return null;
+  })();
 
-  const copy = journeyCopy(data);
-  const trip = data.trip?.status === 'active' ? data.trip : null;
-  const teacher = data.teacher.name;
-  const gate = data.plan.gate;
-  const reply =
-    trip && data.teacherReply && data.latestTeacherMessage ? data.latestTeacherMessage : null;
+  const chatLink = <TextLink to={`/parent/chat/${today.conversationId}`}>Message teacher</TextLink>;
+  const lateLink = <TextLink to="/parent/late">Running late?</TextLink>;
+  const optionsLink = <TextLink to="/parent/trip/options">Trip options</TextLink>;
+  const passLink = <TextLink to="/parent/pass">View pickup pass</TextLink>;
+  // The two links under the open row, per Figma frame (P09 swaps Figma's pair, see Q17).
+  const [left, right] =
+    copy.screen === 'P01'
+      ? [lateLink, passLink]
+      : copy.screen === 'P11'
+        ? [<TextLink to="/parent/trip/options">Back to options</TextLink>, passLink]
+        : copy.screen === 'P04a' || copy.screen === 'P04b' || copy.screen === 'P05'
+          ? [chatLink, optionsLink]
+          : copy.screen === 'P09'
+            ? [chatLink, <TextLink to="/parent/history">Pickup history</TextLink>]
+            : copy.screen === 'P16'
+              ? [chatLink, passLink]
+              : [lateLink, trip ? optionsLink : passLink];
 
   return (
-    <AppShell header={<ParentHeader />} nav={<ParentNav current="Pickup" />}>
-      <Stack data-screen={copy.screen}>
-        <div>
-          <Text as="h1" variant="heading">
-            {copy.heading}
-          </Text>
-          <Text muted>{copy.subtitle}</Text>
+    <>
+      <div className={styles.stack} data-screen={copy.screen}>
+        <div className={styles.intro}>
+          <h1 className={styles.heading}>{copy.heading}</h1>
+          <p className={styles.lead}>{copy.subtitle}</p>
         </div>
-        {error && (
-          <Notice kind="warning" role="alert">
-            {error}
-          </Notice>
-        )}
-
         <JourneyScene
           state={copy.scene}
           title={copy.sceneTitle}
           subtitle={copy.sceneSubtitle}
           etaMinutes={copy.eta}
-          etaLabel={`min to ${gate}`}
+          etaLabel={`min to ${plan.gate}`}
+          status={chip && <Chip tone={copy.sharing === 'sharing' ? 'info' : 'subtle'}>{chip}</Chip>}
+          traveller={{ initials: me.initials, avatarUrl: me.avatarUrl }}
+          child={{ initials: student.initials, avatarUrl: student.avatarUrl }}
         />
-        {data.stage !== 'picked_up' && <ArrivalStatus state={copy.sharing} />}
-        {copy.body && <Text muted>{copy.body}</Text>}
-
-        {reply && data.teacherReply && (
-          <Stack direction="row" gap={12} align="start">
-            <Avatar initials={data.teacher.initials} tone="sky" />
-            <MessageBubble meta={`${teacher} · ${reply.timeLabel}`} kind={data.teacherReply.type}>
+        {copy.body.length > 0 && (
+          <div className={styles.tight} role="status">
+            {copy.body.map((line) => (
+              <p key={line} className={styles.text}>
+                {line}
+              </p>
+            ))}
+          </div>
+        )}
+        {reply && (
+          <div className={parent.reply} role="status">
+            <Avatar initials={teacher.initials} size="small" />
+            <MessageBubble sender={teacher.name} time={reply.relativeLabel}>
               {reply.text}
             </MessageBubble>
-          </Stack>
+          </div>
         )}
-
-        {(data.stage === 'not_started' || data.stage === 'trip_ended') && (
-          <OpenRow
-            title="Start pickup"
-            subtitle={`Let ${teacher} know you’re on your way`}
-            onClick={() => navigate('/parent/trip/start')}
-          />
-        )}
-        {data.stage === 'manual_ready' && trip && (
-          <OpenRow
-            title="Send “I’m on my way”"
-            subtitle="Notify school for this pickup"
-            disabled={busy}
-            onClick={() => run(() => api.parent.sendOnMyWay(trip.id))}
-          />
-        )}
-        {(data.stage === 'on_the_way' || data.stage === 'approaching') && trip && (
-          <OpenRow
-            title={`I’m at the ${gate}`}
-            subtitle={
-              trip.mode === 'manual'
-                ? 'Send your arrival without sharing location'
-                : data.teacherReply
-                  ? 'Confirm only when you have arrived'
-                  : 'Tap when you have actually arrived'
-            }
-            disabled={busy}
-            onClick={() => run(() => api.parent.markArrived(trip.id))}
-          />
-        )}
-        {data.stage === 'arrived' && (
-          <OpenRow
-            title="Show pickup pass"
-            subtitle={
-              data.teacherReply?.type === 'wait'
-                ? 'Have it ready while you wait'
-                : data.teacherReply
-                  ? 'Let the teacher scan it'
-                  : 'Keep it ready for the teacher'
-            }
-            onClick={() => navigate('/parent/pass')}
-          />
-        )}
-        {data.stage === 'picked_up' && data.pickup && (
-          <OpenRow
-            title="See pickup receipt"
-            subtitle={`${data.student.displayName} · ${data.pickup.guardian.name} · ${data.pickup.timeLabel}`}
-            onClick={() => navigate(`/parent/history/${data.pickup!.id}`)}
-          />
-        )}
-
-        <Stack direction="row" justify="between" wrap>
-          {data.stage === 'not_started' ||
-          data.stage === 'on_the_way' ||
-          (data.stage === 'approaching' && !data.teacherReply) ? (
-            <TextLink flush to="/parent/late">
-              Running late?
-            </TextLink>
-          ) : (
-            <TextLink flush to={`/parent/chat/${data.conversationId}`}>
-              Message teacher
-            </TextLink>
-          )}
-          {trip ? (
-            <TextLink flush to="/parent/trip/options">
-              Trip options
-            </TextLink>
-          ) : data.stage === 'picked_up' ? (
-            <TextLink flush to="/parent/history">
-              Pickup history
-            </TextLink>
-          ) : (
-            <TextLink flush to="/parent/pass">
-              View pickup pass
-            </TextLink>
-          )}
-        </Stack>
-      </Stack>
-    </AppShell>
+        {error && <Notice tone="warning" role="alert" title={error} />}
+      </div>
+      <PinnedAction>
+        <div className={styles.tight}>
+          {action}
+          <div className={parent.links}>
+            <span>{left}</span>
+            <span>{right}</span>
+          </div>
+        </div>
+      </PinnedAction>
+    </>
   );
 }

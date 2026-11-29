@@ -1,9 +1,16 @@
-import logoUrl from '../../assets/brand/kiddash-logo.svg';
+import logoUrl from '../../assets/brand/kiddash-logo.svg?url';
+import { cx } from '../cx';
 import styles from './Logo.module.css';
 
-/** Official logo. Keep 2048 : 636, minimum width 128 px; never stretch, shadow or rebuild it in a font. */
-export function Logo({ size = 'header' }: { size?: 'header' | 'large' }) {
+/** Official logo (Figma 402-1285). Keeps 2048 : 636, never below 128px wide. */
+export function Logo({ className }: { className?: string }) {
   return (
-    <img className={size === 'large' ? styles.large : styles.header} src={logoUrl} alt="Kiddash" />
+    <img
+      className={cx(styles.logo, className)}
+      src={logoUrl}
+      alt="Kiddash"
+      width={128}
+      height={40}
+    />
   );
 }

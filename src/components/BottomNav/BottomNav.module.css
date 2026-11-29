@@ -1,13 +1,17 @@
 .nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
+  flex: none;
   justify-content: space-around;
   gap: var(--kd-space-4);
   min-height: var(--kd-nav-height);
-  padding: var(--kd-space-8);
+  padding: var(--kd-space-8) var(--kd-space-8) max(var(--kd-space-8), env(safe-area-inset-bottom));
+  border-top: var(--kd-hairline) solid var(--kd-neutral-100);
   background: var(--kd-surface);
-  border-top: 1px solid var(--kd-disabled);
-  flex: none;
 }
+
 .item {
   display: flex;
   flex: 1;
@@ -19,37 +23,42 @@
   padding: 0 var(--kd-space-4);
   border-radius: var(--kd-radius-16);
   color: var(--kd-text);
-  text-decoration: none;
   font-size: var(--kd-text-caption-size);
   line-height: var(--kd-text-caption-lh);
+  text-decoration: none;
 }
-.item[aria-current='page'] {
-  font-weight: var(--kd-weight-bold);
-}
+
 .glyph {
   display: grid;
   place-items: center;
-  width: var(--kd-space-48);
+  width: var(--kd-touch-min);
   height: var(--kd-space-40);
   border-radius: var(--kd-radius-16);
   transition:
-    background var(--kd-state-time),
-    transform var(--kd-press-time);
+    background var(--kd-state-time) var(--kd-ease),
+    transform var(--kd-press-time) var(--kd-ease);
 }
-.glyph[data-selected] {
+
+.item[aria-current='page'] {
+  font-weight: var(--kd-weight-bold);
+}
+
+.item[aria-current='page'] .glyph {
   background: var(--kd-mist);
 }
+
 .item:active .glyph {
+  background: var(--kd-neutral-100);
   transform: scale(0.92);
-  background: var(--kd-disabled);
 }
-@media (prefers-reduced-motion: reduce) {
-  .item:active .glyph {
-    transform: none;
-  }
-}
+
 @media (forced-colors: active) {
   .item[aria-current='page'] {
-    outline: 2px solid Highlight;
+    outline: calc(var(--kd-hairline) * 2) solid Highlight;
   }
+}
+
+/* While the on-screen keyboard is open (src/app/viewport.ts), give its space to the content. */
+:global(html[data-keyboard]) .nav {
+  display: none;
 }

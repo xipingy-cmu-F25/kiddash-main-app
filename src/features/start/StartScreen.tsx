@@ -1,97 +1,70 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, Avatar, Button, Logo, Stack, Text, TextLink } from '../../components';
+import { getLastRole, rememberRole, type DemoRole } from '../../app/session';
+import { Avatar, Button, Logo, SegmentedControl, TextLink } from '../../components';
 import styles from './StartScreen.module.css';
 
-type Role = 'teacher' | 'parent';
-const ROLE_KEY = 'kiddash:last-role';
-
+/** Demo accounts (product-spec §3.1). No password: the MVP is a demo on fictional data. */
 const ACCOUNTS: Record<
-  Role,
-  { title: string; name: string; initials: string; detail: string; cta: string; to: string }
+  DemoRole,
+  { heading: string; name: string; initials: string; detail: string; to: string }
 > = {
   teacher: {
-    title: 'Sign in as a teacher',
+    heading: 'Sign in as a teacher',
     name: 'Ms. Chen',
     initials: 'MC',
     detail: 'Grade 2 · Kiddash Demo School',
-    cta: 'Continue as Ms. Chen',
     to: '/teacher',
   },
   parent: {
-    title: 'Sign in as a parent',
+    heading: 'Sign in as a parent',
     name: 'David Han',
     initials: 'DH',
     detail: 'Dad of Justin H. · Grade 2',
-    cta: 'Continue as David Han',
     to: '/parent',
   },
 };
 
-/** `/` — Start page (demo sign-in, product-spec §3.1). No real authentication and no password. */
+/** `/` — login-style start page with Teacher / Parent variations (Q6). */
 export function StartScreen() {
   const navigate = useNavigate();
-  // sessionStorage only remembers which tab to preselect; it holds no app data.
-  const [role, setRole] = useState<Role>(() =>
-    sessionStorage.getItem(ROLE_KEY) === 'parent' ? 'parent' : 'teacher',
-  );
+  const [role, setRole] = useState<DemoRole>(getLastRole);
   const account = ACCOUNTS[role];
-  const choose = (next: Role) => {
-    setRole(next);
-    sessionStorage.setItem(ROLE_KEY, next);
-  };
 
   return (
-    <AppShell
-      action={
-        <Button
-          variant="primary"
-          onClick={() => {
-            sessionStorage.setItem(ROLE_KEY, role);
-            navigate(account.to);
-          }}
-        >
-          {account.cta}
-        </Button>
-      }
-    >
-      <Stack gap={32}>
-        <Logo size="large" />
-        <div className={styles.switch} role="tablist" aria-label="Choose a role">
-          {(['teacher', 'parent'] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              role="tab"
-              aria-selected={r === role}
-              className={styles.option}
-              onClick={() => choose(r)}
-            >
-              {r === 'teacher' ? 'Teacher' : 'Parent'}
-            </button>
-          ))}
+    <main className={styles.page}>
+      <Logo className={styles.logo} />
+      <SegmentedControl
+        label="Sign in as"
+        value={role}
+        onChange={setRole}
+        options={[
+          { value: 'teacher', label: 'Teacher' },
+          { value: 'parent', label: 'Parent' },
+        ]}
+      />
+      <h1 className={styles.heading}>{account.heading}</h1>
+      <div className={styles.account}>
+        <Avatar initials={account.initials} />
+        <div className={styles.accountText}>
+          <p className={styles.name}>{account.name}</p>
+          <p className={styles.detail}>{account.detail}</p>
         </div>
-        <Stack role="tabpanel" aria-label={account.title}>
-          <Text as="h1" variant="heading">
-            {account.title}
-          </Text>
-          <div className={styles.account}>
-            <Avatar initials={account.initials} tone={role === 'teacher' ? 'sky' : 'mist'} />
-            <div>
-              <Text variant="strong">{account.name}</Text>
-              <Text variant="caption" muted>
-                {account.detail}
-              </Text>
-            </div>
-          </div>
-          <Text variant="caption" muted>
-            Demo accounts · fictional data
-          </Text>
-        </Stack>
-        <TextLink flush to="/dev">
-          Demo controls
-        </TextLink>
-      </Stack>
-    </AppShell>
+      </div>
+      <Button
+        variant="primary"
+        fullWidth
+        onClick={() => {
+          rememberRole(role);
+          void navigate(account.to);
+        }}
+      >
+        Continue as {account.name}
+      </Button>
+      <p className={styles.footnote}>Demo accounts · fictional data</p>
+      <TextLink to="/dev" className={styles.devLink}>
+        Demo controls
+      </TextLink>
+    </main>
   );
 }

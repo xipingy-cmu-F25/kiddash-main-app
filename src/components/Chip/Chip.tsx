@@ -1,11 +1,18 @@
 import type { ReactNode } from 'react';
-import { cx } from '../../utils/cx';
+import { cx } from '../cx';
 import styles from './Chip.module.css';
 
-/** Names match the Figma “Chip / *” components. */
 export type ChipTone = 'subtle' | 'successSoft' | 'attention' | 'warning' | 'info';
 
-/** Supporting status label, not a button. Always a written status. */
-export function Chip({ tone = 'subtle', children }: { tone?: ChipTone; children: ReactNode }) {
-  return <span className={cx(styles.chip, styles[tone])}>{children}</span>;
+/** Status label, not a button. Always a written status (“Pass expired”, “Already recorded”). */
+export function Chip({
+  tone = 'subtle',
+  children,
+  className,
+}: {
+  tone?: ChipTone;
+  children: ReactNode;
+  className?: string;
+}) {
+  return <span className={cx(styles.chip, styles[tone], className)}>{children}</span>;
 }

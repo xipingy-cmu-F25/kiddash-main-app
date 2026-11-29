@@ -1,32 +1,41 @@
 import type { ParentToday } from '../../../api/types';
 import type { JourneyState } from '../../../components';
 
+export type SharingState = 'off' | 'sharing' | 'manual';
+
 export interface JourneyCopy {
-  /** Screen ID, for tests and tracing back to Figma. */
+  /** Screen ID, for tests and tracing back to Figma (product-spec §5.1). */
   screen: string;
   heading: string;
   subtitle: string;
   scene: JourneyState;
   sceneTitle: string;
   sceneSubtitle: string;
-  /** Minutes to the gate: only while a sharing trip is on the way. */
-  eta?: number | null;
-  sharing: 'off' | 'sharing' | 'manual';
-  body?: string;
+  /** Minutes to the gate, only while a sharing trip is on its way. */
+  eta: number | null;
+  sharing: SharingState;
+  /** Context lines under the scene. */
+  body: string[];
+  /** The journey in one line, for the pickup pass (P08 “Ms. Chen is bringing Justin”). */
+  passStatus: string;
 }
 
 /**
- * The Pickup tab is one screen whose content depends on `stage` and `teacherReply` (product-spec §5.1).
- * Copy is from the Figma frames P01–P12 and P16. A teacher reply changes the heading but never implies arrival.
+ * The Pickup tab is one screen whose content depends on `stage` and `teacherReply`
+ * (product-spec §5.1). Headings and body lines are from the Figma frames P01–P16; scene captions
+ * and pass status lines that Figma doesn't spell out are listed in open-questions Q17.
+ * A teacher reply changes the words but never implies the parent has arrived.
  */
 export function journeyCopy(t: ParentToday): JourneyCopy {
   const child = t.student.firstName;
   const name = t.student.displayName;
   const gate = t.plan.gate;
   const teacher = t.teacher.name;
-  const manual = t.trip?.mode === 'manual';
+  const trip = t.trip;
+  const manual = trip?.mode === 'manual';
   const reply = t.teacherReply?.type;
-  const sharing = manual ? 'manual' : 'sharing';
+  const sharing: SharingState = manual ? 'manual' : 'sharing';
+  const atSchool = `${child} is at school`;
 
   switch (t.stage) {
     case 'manual_ready':
@@ -36,9 +45,14 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
         subtitle: `${name} · Manual updates`,
         scene: 'manual',
         sceneTitle: 'Your own pace.',
-        sceneSubtitle: 'Manual updates',
+        sceneSubtitle: atSchool,
+        eta: null,
         sharing: 'manual',
-        body: `No heads-up sent yet. Tell ${teacher} when you leave. Your location won’t be shared.`,
+        body: [
+          'No heads-up sent yet.',
+          `Tell ${teacher} when you leave. Your location won’t be shared.`,
+        ],
+        passStatus: 'Manual updates · No heads-up sent yet',
       };
     case 'on_the_way':
       return manual
@@ -47,21 +61,26 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
             heading: 'School knows.',
             subtitle: `${name} · Manual updates`,
             scene: 'manual',
-            sceneTitle: 'Your own pace.',
-            sceneSubtitle: 'Manual updates',
+            sceneTitle: 'On your way.',
+            sceneSubtitle: atSchool,
+            eta: null,
             sharing,
-            body: `${teacher} knows you’re on your way. Tell her when you reach the ${gate}.`,
+            body: [`${teacher} knows you’re on your way. Tell her when you reach the ${gate}.`],
+            passStatus: `${teacher} knows you’re on your way`,
           }
         : {
             screen: 'P03',
             heading: 'You’re on your way.',
             subtitle: `${name} · ${gate}`,
             scene: 'moving',
-            sceneTitle: 'On the way',
+            sceneTitle: 'On your way.',
             sceneSubtitle: gate,
-            eta: t.trip?.etaMinutes,
+            eta: trip?.etaMinutes ?? null,
             sharing,
-            body: `${teacher} can see that you’re on your way. We’ll send a heads-up as you get closer.`,
+            body: [
+              `${teacher} can see that you’re on your way. We’ll send a heads-up as you get closer.`,
+            ],
+            passStatus: 'You’re on your way',
           };
     case 'approaching':
       return {
@@ -72,15 +91,19 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
             : reply === 'ready'
               ? `${teacher} is ready.`
               : 'Nearly there.',
-        subtitle: reply
-          ? `${name} · About ${t.trip?.etaMinutes ?? 2} min away`
-          : `${name} · ${gate}`,
-        scene: 'near',
-        sceneTitle: 'Nearly there',
+        subtitle: reply ? `${name} · About ${trip?.etaMinutes ?? 2} min away` : `${name} · ${gate}`,
+        scene: manual ? 'manual' : 'near',
+        sceneTitle: 'Nearly there.',
         sceneSubtitle: gate,
-        eta: t.trip?.etaMinutes,
+        eta: manual ? null : (trip?.etaMinutes ?? null),
         sharing,
-        body: reply ? undefined : `${teacher} has your heads-up. ${child} is still with the class.`,
+        body: reply ? [] : [`${teacher} has your heads-up. ${child} is still with the class.`],
+        passStatus:
+          reply === 'ready'
+            ? `${teacher} is bringing ${child} to the ${gate}`
+            : reply === 'wait'
+              ? `${teacher} needs a little more time`
+              : 'Nearly there',
       };
     case 'arrived':
       return {
@@ -95,10 +118,20 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
         scene: 'atGate',
         sceneTitle: 'You’re here.',
         sceneSubtitle: gate,
+        eta: null,
         sharing,
         body: reply
-          ? undefined
-          : `School received your arrival. Waiting for ${teacher}’s reply. ${child} is still with the class.`,
+          ? []
+          : [
+              'School received your arrival.',
+              `Waiting for ${teacher}’s reply. ${child} is still with the class.`,
+            ],
+        passStatus:
+          reply === 'ready'
+            ? `${teacher} is bringing ${child}`
+            : reply === 'wait'
+              ? `${teacher} needs a little more time`
+              : `Checked in at the ${gate}`,
       };
     case 'picked_up':
       return {
@@ -108,19 +141,27 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
         scene: 'complete',
         sceneTitle: 'Together.',
         sceneSubtitle: `Pickup confirmed · ${t.pickup?.timeLabel ?? ''}`,
+        eta: null,
         sharing: 'off',
-        body: `${teacher} confirmed the handoff to ${t.pickup?.guardian.name ?? 'you'}. Location sharing has ended.`,
+        body: [
+          `${teacher} confirmed the handoff to ${t.pickup?.guardian.name ?? 'you'}. Location sharing has ended.`,
+        ],
+        passStatus: `Picked up at ${t.pickup?.timeLabel ?? ''}`,
       };
     case 'trip_ended':
       return {
         screen: 'P16',
         heading: 'Trip ended.',
-        subtitle: `${name} · Today, ${t.plan.scheduledLabel}`,
+        subtitle: `${name} is still at school`,
         scene: 'start',
-        sceneTitle: 'A little closer.',
-        sceneSubtitle: `${child} is at school`,
+        sceneTitle: 'Trip ended.',
+        sceneSubtitle: atSchool,
+        eta: null,
         sharing: 'off',
-        body: `${name} is still at school. Location sharing is off.`,
+        body: [
+          'Location sharing is off. Your arrival request has ended. No pickup has been recorded.',
+        ],
+        passStatus: `Trip ended · ${atSchool}`,
       };
     default:
       return {
@@ -129,9 +170,19 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
         subtitle: `${name} · Today, ${t.plan.scheduledLabel}`,
         scene: 'start',
         sceneTitle: 'A little closer.',
-        sceneSubtitle: `${child} is at school`,
+        sceneSubtitle: atSchool,
+        eta: null,
         sharing: 'off',
-        body: 'Start this pickup when you’re ready. You choose whether to share your location.',
+        body: ['Start this pickup when you’re ready. You choose whether to share your location.'],
+        passStatus: `Pickup today · ${t.plan.scheduledLabel}`,
       };
   }
 }
+
+/** “Sharing for this trip” / “Location not shared” chip on the scene. */
+export const sharingLabel = (sharing: SharingState) =>
+  sharing === 'sharing'
+    ? 'Sharing for this trip'
+    : sharing === 'manual'
+      ? 'Location not shared'
+      : null;

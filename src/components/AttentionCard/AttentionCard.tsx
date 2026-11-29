@@ -2,40 +2,42 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import styles from './AttentionCard.module.css';
 
+export type AttentionKind = 'arrived' | 'approaching' | 'message';
+
 export interface AttentionCardProps {
+  kind: AttentionKind;
+  /** Student display name, e.g. “Justin H.” */
   name: string;
   initials: string;
   avatarUrl?: string | null;
-  /** Status line, e.g. “Dad arrived · Just now” or “New message · 2 min ago”. */
+  /** API `label`, e.g. “Dad arrived · Just now” or “New message · 2 min ago”. */
   status: ReactNode;
-  /** The quoted message or arrival detail. It wraps fully; it is never truncated. */
-  children?: ReactNode;
-  /** Cue for what tapping does. It is text inside the one button, not a nested button. */
-  cue?: string;
+  /** The parent's message. It wraps fully; never truncated. */
+  quote?: string | null;
   onOpen: () => void;
 }
 
-/** A full-width attention item. The whole card is one button. */
+/** “Needs attention” card. The whole card is one button; “Reply →” is its cue (Q5). */
 export function AttentionCard({
+  kind,
   name,
   initials,
   avatarUrl,
   status,
-  children,
-  cue = 'Reply →',
+  quote,
   onOpen,
 }: AttentionCardProps) {
   return (
-    <button type="button" className={styles.card} onClick={onOpen}>
+    <button type="button" className={styles.card} data-kind={kind} onClick={onOpen}>
       <span className={styles.head}>
-        <Avatar initials={initials} src={avatarUrl} tone="blush" />
-        <span>
-          <strong>{name}</strong>
-          <small>{status}</small>
+        <Avatar initials={initials} src={avatarUrl} />
+        <span className={styles.who}>
+          <span className={styles.name}>{name}</span>
+          <span className={styles.status}>{status}</span>
         </span>
       </span>
-      {children && <span className={styles.quote}>{children}</span>}
-      <span className={styles.cue}>{cue}</span>
+      {quote && <span className={styles.quote}>“{quote}”</span>}
+      <span className={styles.cue}>Reply →</span>
     </button>
   );
 }

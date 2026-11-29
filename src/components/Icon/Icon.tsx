@@ -1,39 +1,37 @@
-import { cx } from '../../utils/cx';
-import styles from './Icon.module.css';
+import { cx } from '../cx';
 import type { IconName } from './iconNames';
+import styles from './Icon.module.css';
+
+export type { IconName };
 
 const files = import.meta.glob<string>('../../assets/icons/icon-*.svg', {
   eager: true,
   query: '?url',
   import: 'default',
 });
-const urls = Object.fromEntries(
-  Object.entries(files).map(([path, url]) => [path.match(/icon-(.+)\.svg$/)![1], url]),
+const urls: Record<string, string> = Object.fromEntries(
+  Object.entries(files).map(([path, url]) => [/icon-(.+)\.svg$/.exec(path)?.[1] ?? path, url]),
 );
 
 export interface IconProps {
   name: IconName;
-  /** Leave empty when the control around the icon already has a name. */
+  /** Leave empty when the text or control next to the icon already names it. */
   alt?: string;
-  /** large = 48 px, for receipts and scanner windows. */
-  size?: 'default' | 'large';
-  /** quiet = greyscale (unselected nav); inverse = white on ink surfaces. */
-  tone?: 'default' | 'quiet' | 'inverse';
+  /** Greyed out (unselected nav item). */
+  muted?: boolean;
   className?: string;
 }
 
-/** 24 px icon from the shared set. Decorative by default; never the only state cue. */
-export function Icon({ name, alt = '', size = 'default', tone = 'default', className }: IconProps) {
+/** 24px icon from the Figma icon set. Decorative by default; never the only state cue. */
+export function Icon({ name, alt = '', muted, className }: IconProps) {
   return (
     <img
-      className={cx(
-        styles.icon,
-        size === 'large' && styles.large,
-        tone !== 'default' && styles[tone],
-        className,
-      )}
+      className={cx(styles.icon, muted && styles.muted, className)}
       src={urls[name]}
       alt={alt}
+      aria-hidden={alt ? undefined : true}
+      width={24}
+      height={24}
     />
   );
 }

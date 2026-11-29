@@ -1,53 +1,62 @@
 .sheet {
   width: 100%;
   max-width: var(--kd-screen-max);
-  max-height: calc(100dvh - var(--kd-space-48));
-  overflow: auto;
-  border: 1px solid var(--kd-border);
-  padding: var(--kd-space-24);
+  max-height: var(--kd-sheet-max-height);
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kd-radius-24) var(--kd-radius-24) 0 0;
   background: var(--kd-surface);
   color: var(--kd-text);
   box-shadow: var(--kd-floating);
+  overflow: auto;
 }
+
 .sheet::backdrop {
   background: var(--kd-scrim);
 }
-.bottom {
-  margin: auto auto 0;
-  border-radius: var(--kd-radius-24) var(--kd-radius-24) 0 0;
-  padding-bottom: max(var(--kd-space-24), env(safe-area-inset-bottom));
-}
-.center {
-  width: calc(100% - var(--kd-space-48));
-  max-width: calc(var(--kd-screen-max) - var(--kd-space-48));
-  border-radius: var(--kd-radius-24);
-}
-.ready {
-  background: var(--kd-success-soft);
-}
-.wait {
-  background: var(--kd-warning);
-}
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--kd-space-16);
-  margin-bottom: var(--kd-space-16);
-}
-.headOnlyClose {
-  justify-content: flex-end;
-}
-.head h2 {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--kd-text-title-size);
-  line-height: var(--kd-text-title-lh);
-}
-.body {
+
+.inner {
   display: flex;
   flex-direction: column;
   gap: var(--kd-space-16);
+  padding: var(--kd-space-24) var(--kd-gutter) max(var(--kd-space-24), env(safe-area-inset-bottom));
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kd-space-16);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--kd-text-title-size);
+  line-height: var(--kd-text-title-lh);
+  overflow-wrap: anywhere;
+}
+
+.hiddenTitle {
+  position: absolute;
+  width: var(--kd-hairline);
+  height: var(--kd-hairline);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: rise var(--kd-entrance-time) var(--kd-ease);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--kd-space-16));
+    opacity: 0;
+  }
 }

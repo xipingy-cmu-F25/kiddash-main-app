@@ -1,22 +1,24 @@
 import type { ReactNode } from 'react';
-import { cx } from '../../utils/cx';
+import { cx } from '../cx';
 import styles from './Notice.module.css';
 
+export type NoticeTone = 'default' | 'warning' | 'info';
+
 export interface NoticeProps {
-  /** default = mist + sage bar · warning = cream + clay bar · info = sky */
-  kind?: 'default' | 'warning' | 'info';
-  title?: string;
-  /** status = polite announcement · alert = something went wrong */
-  role?: 'status' | 'alert';
+  tone?: NoticeTone;
+  /** 16 bold, e.g. “Next: Justin H.” */
+  title?: ReactNode;
   children?: ReactNode;
+  /** `status` announces politely; `alert` for errors that block an action. */
+  role?: 'status' | 'alert';
 }
 
-/** “What happens next” explanation. Title 16 bold + body 16. */
-export function Notice({ kind = 'default', title, role, children }: NoticeProps) {
+/** “What happens next” box: default (mist + sage bar), warning (cream + clay bar), info (sky). */
+export function Notice({ tone = 'default', title, children, role }: NoticeProps) {
   return (
-    <div className={cx(styles.notice, styles[kind])} role={role}>
-      {title && <strong>{title}</strong>}
-      {children && <div>{children}</div>}
+    <div className={cx(styles.notice, styles[tone])} role={role}>
+      {title && <p className={styles.title}>{title}</p>}
+      {children && <div className={styles.body}>{children}</div>}
     </div>
   );
 }

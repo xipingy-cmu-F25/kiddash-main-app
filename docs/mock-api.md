@@ -5,7 +5,7 @@ The app has no server. All data comes from the mock backend already in this repo
 ## 1. Rules
 
 1. **Screens never import the backend directly.** Import only from `src/api/` (the client wrapper below). This is the one place we will later swap for real `fetch()` calls.
-2. **Never read or write `localStorage` for app data.** The backend owns `kiddash:mock-db`.
+2. **App code (`src/`) never reads or writes `localStorage` itself.** The mock backend stores its database in `localStorage` (key `kiddash:mock-db`) and is the only code allowed to touch it. Screens get and change data only through `api.*` calls, so swapping the mock for a real server later changes no screen. (Small per-tab UI preferences, like the last chosen role, use `sessionStorage` through `src/app/session.ts`.)
 3. **Never compute business state in the UI.** Counts, attention items, queue order, status lines, labels like “2 min ago” and parent `stage` come from the API. The UI only formats what is missing (use the backend's `format.js` helpers).
 4. **Every call is async and can fail.** Handle loading, success and the `ApiError` codes in §5 on every screen.
 5. **Live updates:** subscribe once per screen and refetch on change. This is how teacher and parent tabs stay in sync.
@@ -47,7 +47,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | T14 | `getStudent(studentId)` | `student, guardians[], pickupToday, plan, trip, pickup, conversationId` |
 | T04, T21 | `getPickupHistory({ query?, offset?, limit? })` | `{ total, offset, records: PickupView[] }` |
 | Teacher receipt | `getPickupRecord(pickupId)` | `PickupView` |
-| T11, T13 | `getCampusMap(classId?)` | `areas[] {id,name,count,students}`, `total`, `atGateCount`, `lastReportLabel` |
+| T11, T13 | `getCampusMap(classId?)` | `areas[] {id,name,count,students}`, `total`, `atGateCount`, `gate {id,name,families[]}` (families = arrival queue entries), `lastReportLabel`. Every `student.location` has `ageMinutes` (demo clock). |
 | (staff update) | `reportLocation(studentId, locationId)` | `StudentView` |
 | T15 | `getConversations()` | `atAGlance {changeCount, sinceLabel}`, `classes[]`, `pickupConversations[]` |
 | T16, T18, T22–T24 | `getConversation(id, { markAsRead = true })` | `ConversationView` with `messages[]`, `plan` |
@@ -58,7 +58,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | T05a → T06 / T08 | `confirmIdentity(verificationId, matches: boolean)` | matched → `{status:'matched'}`; mismatch → `{status:'mismatch', office, guidance}` |
 | T06 → T07 | `confirmHandoff(verificationId)` | `{ pickup, counts, nextInQueue, locationSharingEnded }` |
 | Alerts | `getAlerts(classId?)` | `{ attention[], events[] }` |
-| header | `me()` | staff + `classes[]` (class switcher) |
+| header | `me()` | staff + `classes[]` (not shown: the demo has no class switcher, the app uses `cls_g2`) |
 
 ### Parent — `api.parent`
 
@@ -82,7 +82,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 
 ### Dev controls — `api.dev` (sync, no latency, never offline)
 
-`reset(scenario)`, `scenarios()`, `setOffline(bool)`, `setLatency(ms)`, `setLocationPermission('granted' \| 'denied')`, `setSummaryAvailable(bool)`, `advanceClock(minutes)`, `simulateApproach(studentId, eta)`, `expirePass(studentId)`, `passCodeFor(studentId)`, `state()`, `now()`.
+`reset(scenario)`, `scenarios()`, `setOffline(bool)`, `setLatency(ms)`, `setLocationPermission('granted' \| 'denied')`, `setSummaryAvailable(bool)`, `advanceClock(minutes)`, `simulateApproach(studentId, eta)`, `moveStudent(studentId, locationId)` (staff report in another area, default Noah → Library), `expirePass(studentId)`, `passCodeFor(studentId)`, `state()`, `now()`.
 
 Scenarios: `teacher-start` (T01, default), `parent-start` (P01), `parent-approaching` (T19), `all-caught-up` (E05), `justin-picked-up` (T07 / P09).
 
@@ -152,6 +152,7 @@ Camera permission (E02) is a browser concern, not an API error: map `NotAllowedE
 
 - No message search API (T15 “Search messages”). Filter the `getConversations()` result client-side for the MVP.
 - No teacher class-switch persistence; pass `classId` explicitly from the header state.
+- The school office (name, phone) is only returned by `confirmIdentity` on a mismatch, so E04 can't offer “Call school office” while offline (open-questions Q15).
 - No pass-load failure simulation for P25 other than `OFFLINE`. Use `setOffline(true)` to demo P25.
 - Demo time in Figma P09/P24 says 3:24 PM while T07 says 3:15 PM. The app shows whatever the API returns (clock-driven).
 

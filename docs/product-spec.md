@@ -42,15 +42,16 @@ These apply to every screen. A PR that breaks one is not mergeable.
   - **Teacher variation:** “Sign in as a teacher”, read-only demo account card “Ms. Chen · Grade 2 · Kiddash Demo School”, primary button **Continue as Ms. Chen** → `/teacher`.
   - **Parent variation:** “Sign in as a parent”, demo account card “David Han · Dad of Justin H. · Grade 2”, primary button **Continue as David Han** → `/parent`.
   - No real authentication and no password field (MVP is a demo). A footnote: “Demo accounts · fictional data”. Small link “Demo controls” → `/dev`.
-  - Remember the last chosen role in `sessionStorage` only to preselect the switch. A “Sign out” item in each role's header menu returns to `/`. (Q6)
+  - Remember the last chosen role in `sessionStorage` only to preselect the switch. A “Sign out” item in each role's header menu returns to `/` (teacher: the “TEACHER” menu; parent: the “PARENT” menu). (Q6)
 - The role is chosen by URL prefix (`/teacher/*`, `/parent/*`). Teacher and parent can run in **two browser tabs at once**; they share the mock database and update live.
 - `/dev` — **Demo controls** panel (Figma “Teacher / Demo events” F(169-9601), “Parent / Demo events” F(168-3717)): reset scenario, go offline, deny location, simulate approach, expire pass, advance clock, turn AI summary off. Also reachable by tapping the “Demo” badge in the teacher header.
+- `/dev/components` — living style guide: every shared component in every state (roadmap M1).
 
 ### 3.2 Navigation
 
 | Role | Bottom nav (fixed order) | Header right |
 |---|---|---|
-| Teacher | **Map · Pickup · Chat · Alerts** (Pickup is home) | Class switcher “Grade 2 ⌄” (Grade 1 / Grade 2) + “Demo” badge |
+| Teacher | **Map · Pickup · Chat · Alerts** (Pickup is home) | “TEACHER” account menu (Sign out) + “Demo” badge. No class switcher: the demo teacher always sees Grade 2 (removed for the demo, Xiping 2026-11-29) |
 | Parent | **Pickup · Chat · My code** (Pickup is home) | “PARENT” label |
 
 Full-screen focused flows (scanner T05–T08, trip setup P02, end trip P15) hide the bottom nav and show a Close (×) that returns to where the user came from, at the same list position.
@@ -120,8 +121,8 @@ Screen content below is the real copy from Figma (demo data shown). Bind it to A
 
 **T04 · Pickup history** — F(19-346) and **T21 · Earlier pickups** — F(32-1147) — `/teacher/history`
 - “12 picked up · Today · Latest handoff first”, “Search pickup history” (F(169-9513); no result → F(169-9523)).
-- First 4 rows (“Ben L. · Mom · Vivian Lee · 3:11 PM ✓”), then “View earlier 8 pickups” → T21 (“‹ Back to latest pickups”, remaining 8). Together they show all 12.
-- API: `getPickupHistory({ limit: 4 })` then `{ offset: 4 }`.
+- One scrolling list of all pickups today, latest first (“Ben L. · Mom · Vivian Lee · 3:11 PM ✓”). Decided by Xiping in the M2 review: no “View earlier 8 pickups” split, so T21 is folded into T04. Back link, title and search stay fixed while the list scrolls.
+- API: `getPickupHistory({ query? })`.
 
 ### 4.2 Parent approaching (section “02 / Parent approaching”, F(55-3927))
 
@@ -159,13 +160,15 @@ Scan results: `verified` → T05a; `expired` → E03; `already_picked_up` → E0
 ### 4.4 Find a student (section “05”, F(55-3930))
 
 - **T11 · Campus map** — F(19-897) — `/teacher/map`: “Where’s everyone? Grade 2 · Last reports at 3:14 PM”, search, map with area counts (Classrooms 4, Playground 3, Library 1, Gym 0, North gate), “8 students on campus. Area totals reflect the latest staff update. Tap a location or search a student.” Area tap → area panel (F(169-9549) Classrooms, F(169-9568) Playground, F(169-9584) Library, F(169-9594) Gym). API `getCampusMap()`.
+  - **M2 redesign (Xiping):** the map is the illustrated campus (design-system §4 “Campus map”) and the map fills the page on load (“Grade 2 · Last reports at 3:14 PM” floats on it; the title and the “8 students on campus…” line are screen-reader only). A drag sheet pops up only on a pick: area tap → area list, gate tap → families in arrival order, search → T12/E01, typing → up to 4 suggestions (a tap goes straight to T13). ×, swipe down, a tap on the map or Escape closes it. Rows say “Reported at 3:14 PM by Ms. Chen”, plus “N min ago” when 10+ min old and “Parent here” when the family is at the gate.
 - **T12 · Search results** — F(19-994): “1 student found · Results in Grade 2”, row “Justin H. · Playground · With Ms. Chen”, “Location reported by Ms. Chen at 3:14 PM.”, **Show Justin on map**. No results → **E01** F(169-8346): “No matches for “Jusin””, “Try a different spelling”, “Clear search”, “View remaining students”. Keep the query in the field.
-- **T13 · Student located** — F(19-1069): “Here’s Justin.” only Justin highlighted, “Reported at 3:14 PM · Not a live GPS location”, **View student details**.
+- **T13 · Student located** — F(19-1069): “Here’s Justin.” only Justin highlighted, “Reported at 3:14 PM · Not a live GPS location”, **View student details**. M2 redesign: camera pans to Justin, ripple + pin; the sheet adds “This report is N min old. Check with {staff}.” when 10+ min old and “{guardian} · {relation} is at the North gate. Waiting since 3:12 PM.” when the family is there.
 - **T14 · Student details** — F(19-1164) — `/teacher/students/:id`: “Justin H. · Grade 2 · Ms. Chen”, Current location (“Playground · With Ms. Chen · Reported today at 3:14 PM”), Pickup today (“David Han · Dad · On approved pickup list ✓”), Today’s plan (“North gate · 3:15 PM · Parent has arrived.”), **Message guardian**. API `getStudent()`.
 
 ### 4.5 Messages and pickup changes (section “06”, F(55-3931))
 
 - **T15 · Messages** — F(19-1245) — `/teacher/chat`: “Class updates and pickup conversations”, “Search messages” (F(169-9533)), card “Today, at a glance · 2 pickup changes since 2:30 PM · Review summary →” (→ T17), “Your classes” (Grade 2 Dismissal, Grade 1 Dismissal), “Pickup conversations” (Sofia R. · Elena …). API `getConversations()`.
+- **Every chat screen** (teacher and parent): messages scroll between a fixed title and a fixed one-line composer with Send inside it. When the phone keyboard opens, the composer stays right above it, the message list is pushed up (newest message stays visible) and the bottom nav hides, like iMessage (Xiping, M2 review).
 - **T16 · Class chat** — F(19-1346): “Grade 2 Dismissal · 20 families · Class announcements”, messages, inline AI summary card, composer “Write to the class…” (F(169-9502)).
 - **T17 · Today’s pickup changes** — F(19-1413) — `/teacher/chat/summary`: “Pickup, at a glance · AI summary · Updated at 3:14 PM”, items with sources, disclaimer, **Review Sofia’s message**. Loading/unavailable → **E09** F(169-9068): “Gathering today’s updates…”, “Open class messages”. API `getPickupSummary()` (~1.2s).
 - **T18 · Summary source / Reply** — F(19-1481); **T22 · Noah** — F(169-9250); **T23 · David** — F(169-9315): private conversation with Today’s plan card (“Expected arrival: 3:35 PM · Sofia remains on the school roster.”) and composer “Message Elena…” (F(169-9485)). Opening marks it read.
@@ -190,6 +193,8 @@ Open attention items + recent activity log (handoffs, arrivals, mismatches). API
 
 Use the **integrated flow** (sections “Parent / 01–04”). Ignore the section “Archive · Parent v1 / reference only” — it uses old screen numbers.
 
+M3 (branch `feat/parent-screens`) builds every parent route. The frames' text layers are saved in [figma/parent-layer-text.md](./figma/parent-layer-text.md) (the Figma seat limit blocked screenshots); copy that Figma doesn't spell out (open-row labels, the location prompt, scene captions) is listed in open-questions Q17.
+
 ### 5.1 Pickup tab — `/parent`
 
 The Pickup tab is one screen whose content depends on `parent.getToday().stage` and `teacherReply`. Layout is always: heading + “Justin H. · …” subtitle → `JourneyScene` → context text → primary open row/button → links “Running late?” (→ `/parent/late`) and “Trip options” (→ `/parent/trip/options`).
@@ -209,11 +214,13 @@ The Pickup tab is one screen whose content depends on `parent.getToday().stage` 
 | `picked_up` | — | P09 · Pickup complete | F(94-2177) | “Together again.” “Justin H. · Picked up at {time}” “Ms. Chen confirmed the handoff to David Han. Location sharing has ended.” → receipt P24 |
 | `trip_ended` | — | P16 · Trip ended | F(94-2685) | “Trip ended.” “Justin H. is still at school. Location sharing is off.” “Message teacher”, “View pickup pass” |
 
+Links under the open row follow each Figma frame (P01 “Running late? · View pickup pass” because there is no trip yet; P11 “Back to options · View pickup pass”; P04a/P04b/P05 “Message teacher · Trip options”; P16 “Message teacher · View pickup pass”). P09 shows “Message teacher · Pickup history” instead of Figma's “Running late? · Trip options”, which don't apply after pickup (Q17).
+
 The teacher's exact reply text (`latestTeacherMessage`) is always shown with “Ms. Chen · Just now”.
 
 ### 5.2 Trip setup and management
 
-- **P02 · Choose arrival updates** — F(94-1321) — `/parent/trip/start`: “Your trip. Your choice. Only for today’s pickup · North gate. How should school hear from you?” Two choices: share location for this trip / manual updates (“No location shared. Messages and your pickup pass still work”). “Sharing stops after pickup or when you end this trip.” Sharing → demo permission prompt F(168-3593) → `startTrip({mode:'sharing'})`; `LOCATION_DENIED` → **P10 · Permission declined** F(108-2506): “You can still check in.” “Location settings” (F(168-3606)) and manual heads-up. Manual → `startTrip({mode:'manual'})` → P11.
+- **P02 · Choose arrival updates** — F(94-1321) — `/parent/trip/start`: “Your trip. Your choice. Only for today’s pickup · North gate. How should school hear from you?” Two choices: share location for this trip / manual updates (“No location shared. Messages and your pickup pass still work”). “Sharing stops after pickup or when you end this trip.” Sharing → demo permission prompt F(168-3593) (an in-app sheet “Allow Kiddash to use your location?” with **Allow for this trip** / **Don’t allow**; no real GPS is read) → `startTrip({mode:'sharing'})`; “Don’t allow” goes straight to P10; `LOCATION_DENIED` → **P10 · Permission declined** F(108-2506): “You can still check in.” “Location settings” (F(168-3606)) and manual heads-up. Manual → `startTrip({mode:'manual'})` → P11.
 - **P13 · Trip options / sharing on** F(108-2674) and **P14 · manual** F(108-2746) — `/parent/trip/options`: “This pickup. Justin H. · Trip active”, sharing status, “Message Ms. Chen”, “Pickup history”, and an **End trip** action.
 - **P15 · End trip confirmation** — F(94-2615): “End this pickup trip? Justin H. is still at school. Location sharing will stop and Ms. Chen will see that your arrival request has ended. Justin stays on the school’s remaining list.” Safe first action “Keep trip active”; “End trip” → `endTrip()` → P16.
 

@@ -1,7 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
-import { cx } from '../../utils/cx';
-import { Icon } from '../Icon/Icon';
-import type { IconName } from '../Icon/iconNames';
+import { cx } from '../cx';
+import { Icon, type IconName } from '../Icon/Icon';
 import styles from './IconButton.module.css';
 
 export interface IconButtonProps extends Omit<
@@ -13,6 +12,7 @@ export interface IconButtonProps extends Omit<
   label: string;
 }
 
+/** 48px round icon control (Close ×, Back ‹, menu). */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { icon, label, className, type = 'button', ...rest },
   ref,

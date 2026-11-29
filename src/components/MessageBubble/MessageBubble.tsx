@@ -1,24 +1,47 @@
 import type { ReactNode } from 'react';
-import { cx } from '../../utils/cx';
+import { cx } from '../cx';
 import styles from './MessageBubble.module.css';
 
 export interface MessageBubbleProps {
-  /** Sender · time line above the text, e.g. “Ms. Chen · Just now”. */
-  meta: ReactNode;
-  /** incoming = neutral-50, outgoing = mist; ready / wait colour a teacher's readiness reply. */
-  kind?: 'incoming' | 'outgoing' | 'ready' | 'wait';
+  /** Sender name, shown with the time above the text. */
+  sender: string;
+  /** API `timeLabel`, e.g. “3:14 PM”. */
+  time?: string;
+  outgoing?: boolean;
+  /** Not delivered: shows “Not sent” and the retry action. */
+  failed?: boolean;
+  onRetry?: () => void;
+  retryLabel?: string;
   children: ReactNode;
-  /** Separately named actions, e.g. a “Reply to David” TextLink. */
-  actions?: ReactNode;
 }
 
-/** A message. Max width 85%, radius 16. Bubbles are content; actions stay separately named. */
-export function MessageBubble({ meta, kind = 'incoming', children, actions }: MessageBubbleProps) {
+/** Incoming = neutral-50, outgoing = mist, failed = clay outline + “Not sent”. */
+export function MessageBubble({
+  sender,
+  time,
+  outgoing,
+  failed,
+  onRetry,
+  retryLabel = 'Try sending again',
+  children,
+}: MessageBubbleProps) {
   return (
-    <article className={cx(styles.bubble, styles[kind])}>
-      <small>{meta}</small>
-      <p>{children}</p>
-      {actions}
+    <article
+      className={cx(styles.bubble, outgoing && styles.outgoing, failed && styles.failed)}
+      aria-label={`${sender}${time ? ` · ${time}` : ''}`}
+    >
+      <p className={styles.meta}>{[sender, time].filter(Boolean).join(' · ')}</p>
+      <div className={styles.text}>{children}</div>
+      {failed && (
+        <p className={styles.failedRow} role="alert">
+          <span>Not sent</span>
+          {onRetry && (
+            <button type="button" className={styles.retry} onClick={onRetry}>
+              {retryLabel}
+            </button>
+          )}
+        </p>
+      )}
     </article>
   );
 }

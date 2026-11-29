@@ -1,19 +1,13 @@
 .icon {
+  display: inline-block;
+  flex: none;
   width: var(--kd-icon);
   height: var(--kd-icon);
-  display: inline-block;
   object-fit: contain;
-  flex: none;
   vertical-align: middle;
 }
-.large {
-  width: var(--kd-space-48);
-  height: var(--kd-space-48);
-}
-.quiet {
+
+.muted {
   filter: grayscale(1);
   opacity: 0.72;
-}
-.inverse {
-  filter: brightness(0) invert(1);
 }

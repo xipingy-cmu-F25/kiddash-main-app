@@ -1,0 +1,83 @@
+/* Map sheet (design-system §4 “Campus map”). Pops up on tap; heights 47% (SHEET_HALF_RATIO) or full. */
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  height: 47%;
+  border-radius: var(--kd-radius-24) var(--kd-radius-24) 0 0;
+  background: var(--kd-surface);
+  box-shadow: var(--kd-sheet-shadow);
+  transition: height var(--kd-entrance-time) var(--kd-ease);
+  animation: rise var(--kd-entrance-time) var(--kd-ease);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.sheet[data-snap='full'] {
+  height: calc(100% - var(--kd-space-12));
+}
+
+.sheet[data-dragging] {
+  transition: none;
+}
+
+.grab {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: var(--kd-space-8) 0 var(--kd-space-4);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  width: var(--kd-space-64);
+  height: var(--kd-space-24);
+  border: 0;
+  border-radius: var(--kd-radius-pill);
+  background: transparent;
+  cursor: grab;
+}
+
+.handle::before {
+  width: var(--kd-space-40);
+  height: calc(var(--kd-space-4) * 1.25);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-line);
+  content: '';
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  min-height: 0;
+  padding: 0 var(--kd-gutter) var(--kd-space-24);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.body > * {
+  flex-shrink: 0;
+}
+
+@media (forced-colors: active) {
+  .sheet {
+    border-top: var(--kd-hairline) solid CanvasText;
+  }
+
+  .handle::before {
+    background: CanvasText;
+  }
+}

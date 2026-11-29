@@ -1,115 +1,150 @@
 import { useState } from 'react';
-import { api } from '../../../api/client';
-import { errorMessage } from '../../../api/errorMessage';
+import { api, isApiError } from '../../../api/client';
+import type { ParentToday, PassView } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
-import {
-  AppShell,
-  Button,
-  Notice,
-  ParentNav,
-  PickupPass,
-  Skeleton,
-  Stack,
-  Text,
-  TextLink,
-} from '../../../components';
-import { ParentHeader } from '../ParentHeader';
+import { PinnedAction } from '../../../app/AppShell';
+import { Chip, Icon, Notice, OpenRow, PickupPass, TextLink } from '../../../components';
+import { LoadingState } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
+import { journeyCopy } from '../journey/journeyCopy';
+import parent from '../shared/parent.module.css';
 
 /**
- * `/parent/pass` (My code tab).
- * P08 · Pickup pass (F 94-1797) · P27 / E07 · Refresh pickup pass (F 168-3657) · P25 · Pickup pass unavailable (F 108-3153).
+ * `/parent/pass` (My code tab): P08 · Pickup pass — F(94-1797), P27 / E07 · Refresh pickup pass —
+ * F(168-3657), P25 · Pickup pass unavailable — F(108-3153). The QR encodes the API `qrPayload`,
+ * which the teacher's scanner (T05) reads. Showing the pass never records a pickup.
  */
 export function P08PassScreen() {
-  const pass = useApi(() => api.parent.getPass(), []);
+  const state = useApi(
+    () =>
+      Promise.all([api.parent.getPass(), api.parent.getToday()]).then(([pass, today]) => ({
+        pass,
+        today,
+      })),
+    [],
+  );
+  if (state.data) return <Pass pass={state.data.pass} today={state.data.today} />;
+  if (state.error)
+    return <Unavailable offline={state.error.code === 'OFFLINE'} onRetry={state.reload} />;
+  return <LoadingState shapes={['title', 'row', 'card']} label="Loading your pass" />;
+}
+
+function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const data = pass.data;
+  const { student } = pass;
+  const approval = `On ${student.firstName}’s approved pickup list`;
 
-  const refresh = async () => {
-    setRefreshing(true);
-    setError(null);
-    try {
-      await api.parent.refreshPass();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  return (
-    <AppShell header={<ParentHeader />} nav={<ParentNav current="My code" />}>
-      {!data ? (
-        pass.error != null ? (
-          <Stack>
-            <Text as="h1" variant="heading">
-              Let’s get your pass.
-            </Text>
-            <Notice kind="warning" role="alert" title="Your pass couldn’t load.">
-              Check your connection and try again.
-            </Notice>
-            <Button variant="secondary" onClick={pass.reload}>
-              Try again
-            </Button>
-            <TextLink to="/parent">Back to pickup</TextLink>
-          </Stack>
-        ) : (
-          <Stack>
-            <Skeleton shape="title" label="Loading your pass…" />
-            <Skeleton shape="card" count={2} />
-          </Stack>
-        )
-      ) : data.status !== 'active' ? (
-        <Stack>
-          <div>
-            <Text as="h1" variant="heading">
-              Let’s get a new pass.
-            </Text>
-            <Text muted>{data.student.firstName}’s approved pickup details haven’t changed.</Text>
-          </div>
-          {error && (
-            <Notice kind="warning" role="alert">
-              {error}
-            </Notice>
-          )}
-          <PickupPass
-            guardianLabel={data.guardian.label}
-            approval={`On ${data.student.firstName}’s approved pickup list`}
-            code={data.code}
-            status={data.status}
-          />
-          <Button
-            variant="secondary"
-            loading={refreshing}
-            loadingLabel="Getting a new pass…"
-            onClick={refresh}
-          >
-            Refresh pickup pass
-          </Button>
-        </Stack>
-      ) : (
-        <Stack>
-          <div>
-            <Text as="h1" variant="heading">
-              Your pickup pass.
-            </Text>
-            <Text muted>
-              {data.student.displayName} · Today · {data.gate}
-            </Text>
+  if (pass.status !== 'active') {
+    const refresh = async () => {
+      setRefreshing(true);
+      setError(null);
+      try {
+        await api.parent.refreshPass();
+      } catch (err) {
+        setError(
+          isApiError(err) && err.code === 'OFFLINE'
+            ? 'You’re offline. Connect, then refresh your pass.'
+            : 'We couldn’t refresh your pass. Try again.',
+        );
+      } finally {
+        setRefreshing(false);
+      }
+    };
+    return (
+      <>
+        <div className={styles.stack} data-screen="P27">
+          <Chip tone="warning">Pass expired</Chip>
+          <div className={styles.intro}>
+            <h1 className={styles.heading}>Let’s get a new pass.</h1>
+            <p className={styles.lead}>
+              {student.firstName}’s approved pickup details haven’t changed.
+            </p>
           </div>
           <PickupPass
-            guardianLabel={data.guardian.label}
-            approval={`On ${data.student.firstName}’s approved pickup list`}
-            code={data.code}
-            status={data.status}
+            payload={pass.qrPayload}
+            code={pass.code}
+            guardianLabel={pass.guardian.label}
+            approval={approval}
+            status={pass.status}
           />
-          <Text muted>
-            Show this to the teacher. Pickup is recorded only after the teacher confirms the
+          <p className={styles.text}>
+            Stay at the {pass.gate}. The teacher still needs to verify your new pass before the
             handoff.
-          </Text>
-          <TextLink to="/parent">Back to pickup</TextLink>
-        </Stack>
-      )}
-    </AppShell>
+          </p>
+          {error && <Notice tone="warning" role="alert" title={error} />}
+        </div>
+        <PinnedAction>
+          <OpenRow
+            title="Refresh pickup pass"
+            subtitle="Show the refreshed pass"
+            icon="qr"
+            loading={refreshing}
+            onClick={() => void refresh()}
+          />
+        </PinnedAction>
+      </>
+    );
+  }
+
+  const status = journeyCopy(today).passStatus;
+  return (
+    <div className={styles.stack} data-screen="P08">
+      <div className={styles.intro}>
+        <h1 className={styles.heading}>Your pickup pass.</h1>
+        <p className={styles.lead}>
+          {student.displayName} · Today · {pass.gate}
+        </p>
+      </div>
+      <p className={parent.preview} role="status">
+        <Icon name="pickup" />
+        {status}
+      </p>
+      <PickupPass
+        payload={pass.qrPayload}
+        code={pass.code}
+        guardianLabel={pass.guardian.label}
+        approval={approval}
+        status={pass.status}
+      />
+      <p className={styles.caption}>
+        Show this to the teacher. Pickup is recorded only after the teacher confirms the handoff.
+      </p>
+      <TextLink to="/parent" className={styles.center}>
+        Back to pickup
+      </TextLink>
+    </div>
+  );
+}
+
+function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
+  return (
+    <>
+      <div className={styles.stack} data-screen="P25">
+        <div className={styles.intro}>
+          <h1 className={styles.heading}>Let’s get your pass.</h1>
+          <p className={styles.lead}>{offline ? 'You’re offline' : 'Something went wrong'}</p>
+        </div>
+        <div className={parent.unavailable}>
+          <Icon name="qr" />
+          <p className={styles.subhead}>Pickup pass unavailable</p>
+        </div>
+        <Notice tone="warning" role="alert" title="Your pass couldn’t load.">
+          <p>
+            Check your connection and try again. If it still won’t load, ask the school office at
+            the gate.
+          </p>
+        </Notice>
+      </div>
+      <PinnedAction>
+        <div className={styles.tight}>
+          <OpenRow title="Try again" subtitle="Load your pickup pass" onClick={onRetry} />
+          <div className={parent.links}>
+            <TextLink to="/parent/chat">Message teacher</TextLink>
+            <TextLink to="/parent">Back to pickup</TextLink>
+          </div>
+        </div>
+      </PinnedAction>
+    </>
   );
 }

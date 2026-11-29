@@ -1,7 +1,8 @@
 import { Avatar } from '../Avatar/Avatar';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import styles from './IdentityPair.module.css';
 
-export interface Person {
+export interface PersonSummary {
   name: string;
   initials: string;
   avatarUrl?: string | null;
@@ -9,23 +10,37 @@ export interface Person {
   detail: string;
 }
 
-function Identity({ person }: { person: Person }) {
+function Person({ person, role }: { person: PersonSummary; role: string }) {
   return (
     <div className={styles.person}>
       <Avatar initials={person.initials} src={person.avatarUrl} />
-      <strong>{person.name}</strong>
-      <small>{person.detail}</small>
+      <span className={styles.name}>
+        <VisuallyHidden>{role} </VisuallyHidden>
+        {person.name}
+      </span>
+      <span className={styles.detail}>{person.detail}</span>
     </div>
   );
 }
 
-/** Child → approved guardian, always shown together. Both names stay visible. */
-export function IdentityPair({ student, guardian }: { student: Person; guardian: Person }) {
+/**
+ * Child + approved guardian, always shown together (product-spec §2 rule 3). Both names stay
+ * visible and wrap; never truncate.
+ */
+export function IdentityPair({
+  student,
+  guardian,
+}: {
+  student: PersonSummary;
+  guardian: PersonSummary;
+}) {
   return (
     <div className={styles.pair}>
-      <Identity person={student} />
-      <span aria-hidden="true">→</span>
-      <Identity person={guardian} />
+      <Person person={student} role="Child:" />
+      <span className={styles.arrow} aria-hidden="true">
+        →
+      </span>
+      <Person person={guardian} role="Picked up by:" />
     </div>
   );
 }
