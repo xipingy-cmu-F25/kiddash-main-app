@@ -57,3 +57,8 @@
     outline: calc(var(--kd-hairline) * 2) solid Highlight;
   }
 }
+
+/* While the on-screen keyboard is open (src/app/viewport.ts), give its space to the content. */
+:global(html[data-keyboard]) .nav {
+  display: none;
+}

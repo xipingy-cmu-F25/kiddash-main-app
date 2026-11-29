@@ -5,13 +5,26 @@
   box-sizing: border-box;
 }
 
+/*
+ * The page itself never scrolls, bounces or pulls to refresh (Xiping, M2 review). Only regions
+ * inside the app scroll (#root on the start/dev pages, the app shell's content and lists).
+ * src/app/viewport.ts keeps it locked on phones when the keyboard opens.
+ */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  position: fixed;
+  inset: 0;
   margin: 0;
-  min-height: 100dvh;
   background: var(--kd-surface);
   color: var(--kd-text);
   font-family: var(--kd-font-family);
@@ -21,7 +34,9 @@ body {
 }
 
 #root {
-  min-height: 100dvh;
+  height: var(--kd-app-height, 100dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }

@@ -22,7 +22,7 @@ export interface MenuButtonProps {
 }
 
 /**
- * Header menu (class switcher, Sign out). Arrow keys move, Enter selects,
+ * Header menu (e.g. Sign out; items can also be checkable choices). Arrow keys move, Enter selects,
  * Escape closes and returns focus to the trigger.
  */
 export function MenuButton({ label, trigger, items }: MenuButtonProps) {

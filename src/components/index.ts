@@ -39,3 +39,22 @@ export { Spinner } from './Spinner/Spinner';
 export { TextLink, type TextLinkProps } from './TextLink/TextLink';
 export { VisuallyHidden } from './VisuallyHidden/VisuallyHidden';
 export { cx } from './cx';
+export {
+  CampusMap,
+  STALE_REPORT_MINUTES,
+  type CampusMapArea,
+  type CampusMapGate,
+  type CampusMapProps,
+  type CampusPerson,
+} from './CampusMap/CampusMap';
+export {
+  DragSheet,
+  SHEET_HALF_RATIO,
+  type DragSheetProps,
+  type SheetSnap,
+} from './DragSheet/DragSheet';
+export { GuardianMatch, type GuardianMatchProps } from './GuardianMatch/GuardianMatch';
+export { IdentityPair, type PersonSummary } from './IdentityPair/IdentityPair';
+export { Scanner, type ScannerProps, type ScannerState } from './Scanner/Scanner';
+export { type CameraProblem, type CameraStatus } from './Scanner/useQrCamera';
+export { SummaryCard, type SummaryCardItem } from './SummaryCard/SummaryCard';

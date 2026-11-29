@@ -29,6 +29,8 @@ export interface LocationView {
   reportedBy: string;
   reportedAt: string;
   reportedLabel: string;
+  /** Whole minutes since the report, on the demo clock. */
+  ageMinutes: number;
 }
 
 export interface StudentView {
@@ -218,6 +220,8 @@ export interface CampusMap {
   total: number;
   areas: CampusArea[];
   atGateCount: number;
+  /** The class's pickup gate and the families waiting there, in arrival order. */
+  gate: { id: string; name: string; families: QueueEntry[] };
   lastReportAt: string | null;
   lastReportLabel: string;
 }

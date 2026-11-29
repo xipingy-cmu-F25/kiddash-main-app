@@ -23,4 +23,14 @@ describe('Composer', () => {
     await userEvent.click(send);
     expect(onSend).toHaveBeenCalledWith('On my way');
   });
+
+  it('is one line; Enter sends', async () => {
+    const onSend = vi.fn();
+    render(<Harness onSend={onSend} />);
+    const box = screen.getByRole('textbox', { name: 'Message to Ms. Chen' });
+    expect(box.tagName).toBe('INPUT');
+    expect(box).toHaveAttribute('enterkeyhint', 'send');
+    await userEvent.type(box, 'Hi{Enter}');
+    expect(onSend).toHaveBeenCalledWith('Hi');
+  });
 });

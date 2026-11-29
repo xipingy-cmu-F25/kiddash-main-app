@@ -5,12 +5,18 @@ import {
   AttentionCard,
   Avatar,
   BottomSheet,
+  CampusMap,
+  DragSheet,
+  type CampusMapArea,
+  type SheetSnap,
   Button,
   Chip,
   Composer,
+  GuardianMatch,
   CountTiles,
   Icon,
   ICON_NAMES,
+  IdentityPair,
   List,
   ListRow,
   Logo,
@@ -18,9 +24,11 @@ import {
   MessageBubble,
   Notice,
   ParentNav,
+  Scanner,
   SearchField,
   SegmentedControl,
   Skeleton,
+  SummaryCard,
   TeacherNav,
   TextLink,
   type CountKind,
@@ -53,6 +61,54 @@ function Specimen({
 
 const noop = () => undefined;
 
+const JUSTIN = { name: 'Justin H.', initials: 'JH', detail: 'Grade 2' };
+const DAVID = { name: 'David Han', initials: 'DH', detail: 'Dad · Authorized' };
+const person = (
+  id: string,
+  initials: string,
+  extra: { stale?: boolean; familyHere?: boolean } = {},
+) => ({
+  id,
+  name: initials,
+  initials,
+  ...extra,
+});
+const AREAS: CampusMapArea[] = [
+  {
+    id: 'loc_classroom',
+    name: 'Classrooms',
+    count: 4,
+    people: [
+      person('ava', 'AW'),
+      person('mia', 'MT'),
+      person('oliver', 'OM'),
+      person('sofia', 'SR'),
+    ],
+  },
+  { id: 'loc_library', name: 'Library', count: 1, people: [person('lucas', 'LP')] },
+  {
+    id: 'loc_playground',
+    name: 'Playground',
+    count: 3,
+    oldestMinutes: 13,
+    people: [
+      person('emma', 'EL', { stale: true, familyHere: true }),
+      person('justin', 'JH', { stale: true, familyHere: true }),
+      person('noah', 'NK', { stale: true }),
+    ],
+  },
+  { id: 'loc_gym', name: 'Gym', count: 0, people: [] },
+];
+const GATE = {
+  id: 'loc_north_gate',
+  name: 'North gate',
+  count: 2,
+  people: [
+    { id: 'g1', initials: 'DH' },
+    { id: 'g2', initials: 'AL' },
+  ],
+};
+
 /**
  * `/dev/components` — every shared component in every state, with demo copy from the spec.
  * Compare with the Figma component library (402-226) at 402 × 874.
@@ -62,6 +118,8 @@ export function ComponentsScreen() {
   const [query, setQuery] = useState('Jus');
   const [draft, setDraft] = useState('I’ll be 20 minutes late today.');
   const [sheet, setSheet] = useState(false);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
+  const [sheetOpen, setSheetOpen] = useState(true);
   const [role, setRole] = useState<'teacher' | 'parent'>('teacher');
   const [klass, setKlass] = useState('Grade 2');
 
@@ -164,6 +222,8 @@ export function ComponentsScreen() {
           <Avatar initials="JH" />
           <Avatar initials="DH" />
           <Avatar initials="MC" />
+          <Avatar size="small" initials="NK" />
+          <Avatar size="large" initials="JH" />
         </div>
       </Specimen>
 
@@ -333,6 +393,73 @@ export function ComponentsScreen() {
         <div className={styles.frameBox}>
           <ParentNav current="My code" />
         </div>
+      </Specimen>
+      <Specimen name="IdentityPair">
+        <IdentityPair student={JUSTIN} guardian={DAVID} />
+      </Specimen>
+
+      <Specimen name="GuardianMatch" frame="43-557">
+        <GuardianMatch student={JUSTIN} guardian={DAVID} onMatch={noop} onMismatch={noop} />
+      </Specimen>
+
+      <Specimen name="Scanner" frame="14-448">
+        {/* inactive: the gallery never turns the camera on */}
+        <Scanner active={false} onRead={noop} />
+        <Scanner active={false} onRead={noop} state="captured" />
+        <Scanner active={false} onRead={noop} state="invalid" />
+      </Specimen>
+
+      <Specimen name="CampusMap" frame="17-246">
+        <div className={styles.mapBox}>
+          <CampusMap areas={AREAS} gate={GATE} onSelect={noop} />
+        </div>
+        <div className={styles.mapBox}>
+          <CampusMap
+            areas={AREAS}
+            gate={GATE}
+            found={{ personId: 'justin', title: 'Justin H.', detail: '3:02 PM · 13 min ago' }}
+          />
+        </div>
+      </Specimen>
+
+      <Specimen name="DragSheet">
+        <div className={styles.sheetBox}>
+          <Button variant="outline" size="compact" onClick={() => setSheetOpen(true)}>
+            Open sheet
+          </Button>
+          {sheetOpen && (
+            <DragSheet
+              snap={sheetSnap}
+              onSnapChange={setSheetSnap}
+              onClose={() => setSheetOpen(false)}
+              labelledBy="dragsheet-demo"
+            >
+              <h3 id="dragsheet-demo" tabIndex={-1}>
+                Playground · 3
+              </h3>
+              <p>
+                Drag the handle (down past half closes), press it for half ↔ full, or press Escape.
+              </p>
+            </DragSheet>
+          )}
+        </div>
+      </Specimen>
+
+      <Specimen name="SummaryCard">
+        <SummaryCard
+          title="Pickup, at a glance"
+          meta="AI summary · Updated at 3:14 PM"
+          items={[
+            {
+              id: 'sofia',
+              title: 'Sofia R. · 20 minutes late',
+              detail: 'Elena will arrive at about 3:35 PM.',
+              sourceLabel: 'Source: Elena · 3:01 PM',
+              sourceTo: '/dev/components',
+            },
+          ]}
+          footer="AI summaries never change pickup authorization."
+        />
       </Specimen>
     </main>
   );

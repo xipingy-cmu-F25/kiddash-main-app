@@ -3,6 +3,19 @@ import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { ComponentsScreen } from '../features/dev/ComponentsScreen';
 import { DevScreen } from '../features/dev/DevScreen';
 import { StartScreen } from '../features/start/StartScreen';
+import { AlertsScreen } from '../features/teacher/alerts/AlertsScreen';
+import { T15MessagesScreen } from '../features/teacher/chat/T15MessagesScreen';
+import { T16ConversationScreen } from '../features/teacher/chat/T16ConversationScreen';
+import { T17SummaryScreen } from '../features/teacher/chat/T17SummaryScreen';
+import { T11CampusMapScreen } from '../features/teacher/map/T11CampusMapScreen';
+import { T14StudentDetailsScreen } from '../features/teacher/map/T14StudentDetailsScreen';
+import { T01PickupScreen } from '../features/teacher/pickup/T01PickupScreen';
+import { T02ArrivalOrderScreen } from '../features/teacher/pickup/T02ArrivalOrderScreen';
+import { T03StillAtSchoolScreen } from '../features/teacher/pickup/T03StillAtSchoolScreen';
+import { T04PickupHistoryScreen } from '../features/teacher/pickup/T04PickupHistoryScreen';
+import { TeacherReceiptScreen } from '../features/teacher/pickup/TeacherReceiptScreen';
+import { T09NeedMoreTimeScreen } from '../features/teacher/respond/T09NeedMoreTimeScreen';
+import { T05ScanScreen } from '../features/teacher/scan/T05ScanScreen';
 import { NotFound } from './NotFound';
 import { Placeholder } from './Placeholder';
 import { ParentLayout, TeacherLayout } from './RoleLayout';
@@ -18,6 +31,20 @@ const screens: Partial<Record<string, (route: RouteSpec) => ReactNode>> = {
   '/': () => <StartScreen />,
   '/dev': () => <DevScreen />,
   '/dev/components': () => <ComponentsScreen />,
+  // M2 · teacher slices T-A…T-F
+  '/teacher': () => <T01PickupScreen />,
+  '/teacher/arrivals': () => <T02ArrivalOrderScreen />,
+  '/teacher/remaining': () => <T03StillAtSchoolScreen />,
+  '/teacher/history': () => <T04PickupHistoryScreen />,
+  '/teacher/history/:pickupId': () => <TeacherReceiptScreen />,
+  '/teacher/respond/:studentId/wait': () => <T09NeedMoreTimeScreen />,
+  '/teacher/scan': () => <T05ScanScreen />,
+  '/teacher/students/:studentId': () => <T14StudentDetailsScreen />,
+  '/teacher/map': () => <T11CampusMapScreen />,
+  '/teacher/chat': () => <T15MessagesScreen />,
+  '/teacher/chat/summary': () => <T17SummaryScreen />,
+  '/teacher/chat/:conversationId': () => <T16ConversationScreen />,
+  '/teacher/alerts': () => <AlertsScreen />,
 };
 
 const toRoute = (route: RouteSpec): RouteObject => ({

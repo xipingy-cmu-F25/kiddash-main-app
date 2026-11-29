@@ -1,6 +1,4 @@
 import { Link, Outlet, useMatches, useNavigate } from 'react-router-dom';
-import { api } from '../api/client';
-import { useApi } from '../api/useApi';
 import {
   AppHeader,
   IconButton,
@@ -12,8 +10,8 @@ import {
 } from '../components';
 import { AppShell } from './AppShell';
 import type { RouteSpec } from './routes';
-import { clearSession, DEFAULT_CLASS_ID } from './session';
-import { TeacherClassProvider, useTeacherClass } from './TeacherClass';
+import { clearSession } from './session';
+import { TeacherClassProvider } from './TeacherClass';
 import styles from './RoleLayout.module.css';
 
 /** The RouteSpec of the deepest matched route (set as `handle` in router.tsx). */
@@ -51,27 +49,13 @@ function CloseButton({ home }: { home: string }) {
 }
 
 function TeacherHeaderControls() {
-  const { classId, setClassId } = useTeacherClass();
   const signOut = useSignOut();
-  const { data } = useApi(() => api.teacher.me(), []);
-  const classes = data?.classes ?? [];
-  const current =
-    classes.find((c) => c.id === classId)?.name ?? (classId === DEFAULT_CLASS_ID ? 'Grade 2' : '…');
-  const byName = [...classes].sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
       <MenuButton
-        label="Class and account"
-        trigger={current}
-        items={[
-          ...byName.map((c) => ({
-            key: c.id,
-            label: c.name,
-            checked: c.id === classId,
-            onSelect: () => setClassId(c.id),
-          })),
-          { key: 'sign-out', label: 'Sign out', separated: true, onSelect: signOut },
-        ]}
+        label="Account"
+        trigger={<span className={styles.roleLabel}>TEACHER</span>}
+        items={[{ key: 'sign-out', label: 'Sign out', onSelect: signOut }]}
       />
       <Link to="/dev" className={styles.demoBadge}>
         Demo
@@ -110,7 +94,7 @@ function TeacherShell() {
   );
 }
 
-/** Wraps every /teacher/* route: header (class switcher, Demo badge), content, TeacherNav. */
+/** Wraps every /teacher/* route: header (“TEACHER” menu, Demo badge), content, TeacherNav. */
 export function TeacherLayout() {
   return (
     <TeacherClassProvider>

@@ -82,6 +82,24 @@ export function DevScreen() {
           <Button
             variant="outline"
             size="compact"
+            onClick={() =>
+              run('Move a student', () => api.dev.moveStudent('stu_noah', 'loc_library'))
+            }
+          >
+            Noah reported in Library
+          </Button>
+          <Button
+            variant="outline"
+            size="compact"
+            onClick={() =>
+              run('Move a student', () => api.dev.moveStudent('stu_noah', 'loc_playground'))
+            }
+          >
+            Noah back to Playground
+          </Button>
+          <Button
+            variant="outline"
+            size="compact"
             onClick={() => run('Expire pass', () => api.dev.expirePass())}
           >
             Expire Justin’s pass

@@ -54,6 +54,8 @@ export interface DevApi {
   setLocationPermission(value?: MockSettings['locationPermission']): void;
   setSummaryAvailable(value?: boolean): void;
   advanceClock(minutes: number): void;
+  /** Report a student in another campus area now (default: Noah → Library). */
+  moveStudent(studentId?: string, locationId?: string): void;
   simulateApproach(studentId?: string, etaMinutes?: number): void;
   expirePass(studentId?: string, guardianId?: string): void;
   passCodeFor(studentId?: string, guardianId?: string): string | undefined;

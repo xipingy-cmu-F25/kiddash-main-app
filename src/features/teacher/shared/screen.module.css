@@ -1,0 +1,206 @@
+/* Layout pieces every teacher screen shares. Tokens only (design-system §2–5). */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+}
+
+.tight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  font-weight: var(--kd-weight-bold);
+  line-height: var(--kd-text-caption-lh);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  font-weight: var(--kd-weight-bold);
+  font-size: var(--kd-text-heading-size);
+  line-height: var(--kd-text-heading-lh);
+}
+
+.title {
+  margin: 0;
+  font-weight: var(--kd-weight-bold);
+  font-size: var(--kd-text-title-size);
+  line-height: var(--kd-text-title-lh);
+}
+
+.subhead {
+  margin: 0;
+  font-size: var(--kd-text-body-size);
+  font-weight: var(--kd-weight-bold);
+  line-height: var(--kd-text-body-lh);
+}
+
+.lead,
+.text {
+  margin: 0;
+}
+
+.lead,
+.muted {
+  color: var(--kd-muted);
+}
+
+.caption {
+  margin: 0;
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+
+.strong {
+  font-weight: var(--kd-weight-bold);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kd-space-8);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-16);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-surface);
+}
+
+.subtleCard {
+  composes: card;
+  border-color: transparent;
+  background: var(--kd-surface-subtle);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-12);
+}
+
+.center {
+  align-items: center;
+  text-align: center;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kd-touch-min);
+  height: var(--kd-touch-min);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-success-soft);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0;
+}
+
+.details > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-4);
+  padding-bottom: var(--kd-space-12);
+  border-bottom: var(--kd-hairline) solid var(--kd-border);
+}
+
+.details dt {
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  font-weight: var(--kd-weight-bold);
+  line-height: var(--kd-text-caption-lh);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.textarea {
+  width: 100%;
+  min-height: calc(var(--kd-touch-min) * 2);
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-surface);
+  resize: vertical;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--kd-control-height);
+  padding: 0 var(--kd-space-16);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-surface);
+  text-transform: uppercase;
+}
+
+.label {
+  font-weight: var(--kd-weight-bold);
+}
+
+@media (forced-colors: active) {
+  .card,
+  .textarea,
+  .input {
+    border-color: CanvasText;
+  }
+}
+
+/* Screen-reader-only heading for screens whose Figma frame has no visible title. */
+.srOnly {
+  position: absolute;
+  width: var(--kd-hairline);
+  height: var(--kd-hairline);
+  margin: calc(var(--kd-hairline) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

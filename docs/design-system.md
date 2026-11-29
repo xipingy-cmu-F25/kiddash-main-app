@@ -93,6 +93,29 @@ Reference canvas is **402 × 874** logical px (every Figma frame).
 - Main controls 56px high; compact controls 48px; every touch target ≥ 48 × 48.
 - Primary actions sit at the bottom of the content area, full width (354px).
 
+### Screen layout and scrolling (Xiping, M2 review)
+
+- **The page itself never scrolls** (no document scroll, rubber-band bounce or pull-to-refresh) on any screen. `global.css` locks `html`/`body` (`overflow: hidden`, `overscroll-behavior: none`, body `position: fixed`), and `lockViewport()` in `src/app/viewport.ts` (called in `main.tsx`) sizes the app to the visible viewport (`--kd-app-height`, falling back to `100dvh`) and scrolls the document back to the top if iOS moves it when an input gets focus. Only regions inside the app scroll: the shell's content, a ScrollScreen list, or `#root` on the start and dev pages. Never add `overflow` to `html`/`body` or make a screen taller than the shell.
+- The header and bottom nav stay put.
+- **List screens** use `ScrollScreen` from `src/app/AppShell.tsx`: `top` (back link, title, search, count tiles) and `bottom` (the main action) are fixed, and only the list in between scrolls. Never show “latest N” with a “View earlier” link; show the whole list.
+- **The Map tab** (T11–T13) is a fixed stage: search on top, the illustrated `CampusMap` fills the rest, and a `DragSheet` docks over it (see “Campus map” below). Nothing scrolls except the sheet's content.
+- **Chat screens** use `ScrollScreen` with `stickToBottom` and a `Composer` in `bottom`. The keyboard pushes the composer and messages up; the bottom nav hides while a text field has the keyboard (`html[data-keyboard]`). `index.html` sets `interactive-widget=resizes-content` for Android.
+
+### Campus map (Xiping, M2 review)
+
+Prototype: [Kiddash Map Prototype](https://claude.ai/artifact/CDu9f4CHWKsbGXAP2hWznj). Xiping picked “avatar huddles + Find” with chunky, Duolingo-like landmarks (our own drawings, token colours only).
+
+- **Landmarks** (`src/components/CampusMap/landmarks.tsx`): one inline SVG per area and the gate. Bold ink outline (3.25 units), round corners, flat colour blocks, and a darker 4-unit lip under each block (`Block`: the same shape again, shifted down, with an ink 22% overlay). Never import third-party art.
+- **Campus**: mist lawn with a white/line border, paper walkways (`--kd-walk-width` / `--kd-walk-edge`) joining every area to the gate, sage trees. Where each location sits is the `PLACES` table in `CampusMap.tsx` (percent boxes); a real school gets its own table.
+- **Labels**: white pill with `--kd-outline-bold` ink border and a `--kd-lip` ink bottom edge, count in an ink circle. In focus the label turns honey. The sheet's area chips use the same chunky style.
+- **Huddles**: up to three `Avatar size="small"` per area with a `--kd-avatar-ring` white ring, then “+N”. A report `STALE_REPORT_MINUTES` (10) or more old fades to `--kd-stale-opacity`; a honey ring means the family is at the gate. Huddles are per area, never positions inside a room.
+- **Focus**: picking an area, the gate or a student pans the camera (`--kd-camera-time`) so the target sits above the half sheet, dims the other areas, and lights a honey dotted route to the gate.
+- **Find** (T13): three honey ripples on the student, then a pin pops up with name and report time; a status line repeats it for screen readers. **No match** (E01): the areas shrug.
+- **Live**: a new staff report (`reportLocation`, or `/dev` “Noah reported in Library”) hops the avatar to its new area and bumps both counts.
+- **Full-screen map (Xiping)**: on load the campus fills the whole Map page; only a small “Grade 2 · Last reports at 3:14 PM” label floats on it (the “Where’s everyone?” heading and the “8 students on campus…” line are for screen readers). There is no list until something is picked.
+- **DragSheet**: pops up (slides in) only when an area or the gate is tapped, or a search / suggestion is used: half (47%, `SHEET_HALF_RATIO`) or full. It closes with its ×, a swipe down past half, a tap on the lawn, or Escape, and focus goes back to what opened it. The sheet is a region named by its heading and holds the full list for that pick, so the map is never the only way in.
+- Reduced motion: no ripples, hop, bump, shrug, glow or marching route; the camera jumps.
+
 ## 5. Elevation and touch
 
 Only controls get depth. Content and navigation stay flat.
@@ -124,13 +147,13 @@ Build each once under `src/components/` and reuse. Names match the Figma compone
 | `Notice` | “Notice / …” frames in screens | default (mist + sage left bar), warning (cream + clay bar), info (sky) | Title 16 bold + body 16. Used for “what happens next” explanations on every recovery state. |
 | `TeacherNav` | [Teacher nav](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-265) | selected: Map, Pickup, Chat, Alerts | Fixed order **Map · Pickup · Chat · Alerts**. Selected = mist glyph background + bold label, `aria-current="page"`. |
 | `ParentNav` | [Parent nav](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-364) | selected: Pickup, Chat, My code | Fixed order **Pickup · Chat · My code**. Same selected treatment. |
-| `AppHeader` | “App header” in every screen | teacher (class switcher “Grade 2 ⌄” + “Demo” badge), parent (“PARENT” label) | Brand mark + “kiddash” wordmark left. |
+| `AppHeader` | “App header” in every screen | teacher (“TEACHER” menu + “Demo” badge), parent (“PARENT” label) | Brand mark + “kiddash” wordmark left. |
 | `Scanner` | [Ready](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-448), [Captured](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=43-958) | ready, captured, invalid | Ink surface, honey scan window, radius 24. “Align the pickup code here.” Live rear-camera video fills the window; camera on only while open; stops after a read. |
 | `GuardianMatch` | [Guardian match](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=43-557) | default, swipeRight (sage, “Match”), swipeLeft (clay, “Check”), matched (mist, “Identity checked”) | Child + approved guardian side by side. Swipe **and** visible buttons “← Doesn’t match” / “Matches →”. Never records pickup. |
 | `ApproachingResponse` | [Approaching response](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=43-497) | prompt (cream), ready (mist), wait (honey) | Bottom sheet over Pickup with 28% scrim. Buttons “← Wait” / “Ready →”. “Your reply goes straight to David.” |
 | `MessageBubble` | [Incoming](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-772) / [Outgoing](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-775) | incoming (neutral-50), outgoing (mist), failed | Max width 85%, radius 16, 16 padding. Sender · time above (12/16). Failed shows “Not sent” + retry. |
 | `SummaryCard` | in T16/T17 | — | Sky surface, radius 24. “AI summary” label. Each item links to its source message (“Source: Elena · 3:01 PM →”). Footer: “AI summaries never change pickup authorization.” |
-| `CampusMap` | [Overview](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-246) / [Selected](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-269) | overview (area counts), selected (one student highlighted) | Areas: Classrooms, Library, Gym, Playground, North gate. Unselected areas stay neutral. Always show “Reported at 3:14 PM · Not a live GPS location”. |
+| `CampusMap` | [Overview](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-246) / [Selected](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-269) | overview, area/gate in focus, found student | Redesigned in M2 review (§4 “Campus map”): chunky landmarks, avatar huddles, walkways to the gate. The screen must always say in text who reported and when, and “Not a live GPS location”. |
 | `JourneyScene` | [Journey / Shared scene](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=93-1154) | start, moving, near, atGate, complete, manual | Parent Pickup tab hero (354 × 312). Illustrative progress, not a live map. Manual = greyed traveler. |
 | `OpenRow` | [Journey action / Open row](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1270) | default, pressed | 72px row, white, raised-small, radius 24. Title + subtitle (“Start today’s pickup / Choose sharing or manual updates”). Whole row is the button. |
 | `ArrivalStatus` | [Arrival status / Off](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=79-1130) | off, sharing, manual | Small row stating whether location sharing is on. |
@@ -141,7 +164,9 @@ Icons: 24px frame, consistent stroke, from the Figma icon set ([Icon / *](https:
 
 Photos: the four Figma portraits (Justin, Sofia, Noah, David) are fictional AI-generated assets. Everyone else uses initials avatars.
 
-Also shared (M1): `IconButton` (48px round, required `label`), `TextLink`, `Logo`, `MenuButton` (header menus), `SegmentedControl` (start page role switch, radio group), `Composer` (message box + Send), `BottomSheet` (native modal dialog, 28% scrim, scrim tap does nothing), `Skeleton`, `Spinner`, `VisuallyHidden`. Live gallery: `/dev/components`.
+Built in M2 under `src/components/`: `IdentityPair`, `GuardianMatch`, `Scanner` (+ `useQrCamera`), `CampusMap` (illustrated campus, see §4 “Campus map”), `DragSheet`, `SummaryCard`. `Avatar` has `size="small" | "large"`. `ApproachingResponse` is the T19 sheet in `src/features/teacher/respond/` (BottomSheet + cream / mist / honey panels).
+
+Also shared (M1): `IconButton` (48px round, required `label`), `TextLink`, `Logo`, `MenuButton` (header menus), `SegmentedControl` (start page role switch, radio group), `Composer` (one-line message bar, Send inside the pill, Enter sends), `BottomSheet` (native modal dialog, 28% scrim, scrim tap does nothing), `Skeleton`, `Spinner`, `VisuallyHidden`. Live gallery: `/dev/components`.
 
 ## 7. States every screen must handle
 
@@ -169,6 +194,8 @@ Also shared (M1): `IconButton` (48px round, required `label`), `TextLink`, `Logo
 | Press feedback | 120ms (inset shadow, 4px down) |
 | Handoff / state feedback | 180ms |
 | Card entrance, scan expansion | 240ms, 16px lift |
+| Map camera pan (`--kd-camera-time`) | 600ms |
+| Map hop, pin pop, count bump (`--kd-ease-spring`) | 420–820ms |
 
 Respect `prefers-reduced-motion`: state changes become immediate; keep focus and context. Motion never hides an error or reorders the queue unexpectedly.
 

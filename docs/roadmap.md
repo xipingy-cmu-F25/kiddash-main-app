@@ -21,7 +21,7 @@ Goal: an empty app that runs, with tooling everyone uses.
 
 **Done when:** `npm run dev` shows the start page placeholder, every route renders its placeholder, CI is green.
 
-## M1 · App shell and design system (one owner, blocks screens) ◐ (on `feat/m1-shell-components`, ported from Zexin’s `zexin-front-end` components)
+## M1 · App shell and design system (one owner, blocks screens) ☑ (ported from Zexin’s `zexin-front-end` components)
 
 Goal: every shared piece from [design-system.md §6](./design-system.md#6-components), so screen builders only compose.
 
@@ -36,16 +36,16 @@ Goal: every shared piece from [design-system.md §6](./design-system.md#6-compon
 
 ---
 
-## M2 · Teacher slices (parallel after M1)
+## M2 · Teacher slices (parallel after M1) ◐ (all six on `feat/teacher-screens`, in review; visual check against Figma still open)
 
 | Slice | Screens | Routes | Depends on | Status / owner |
 |---|---|---|---|---|
-| **T-A Pickup board** | T01, T02, T03, T04, T21, E05, teacher receipt | `/teacher`, `/arrivals`, `/remaining`, `/history` | M1 | ☐ |
-| **T-B Arrival replies** | T19, T19a, T20, T09, T10 | sheet on `/teacher`, `/teacher/respond/:id/wait` | T-A (cards) | ☐ |
-| **T-C Scan & handoff** | T05 (real camera + QR decode), T05a/b/c, T06, T07, T08, E02, E03, E04, E06 | `/teacher/scan` | M1 | ☐ |
-| **T-D Find a student** | T11, T12, T13, T14, E01, area panels | `/teacher/map`, `/teacher/students/:id` | M1 | ☐ |
-| **T-E Messages & summary** | T15, T16, T17, T18, T22, T23, T24, E09 | `/teacher/chat/*` | M1 | ☐ |
-| **T-F Alerts** | Alerts | `/teacher/alerts` | M1 | ☐ |
+| **T-A Pickup board** | T01, T02, T03, T04, T21, E05, teacher receipt | `/teacher`, `/arrivals`, `/remaining`, `/history` | M1 | ◐ Xiping (+ Claude) |
+| **T-B Arrival replies** | T19, T19a, T20, T09, T10 | sheet on `/teacher`, `/teacher/respond/:id/wait` | T-A (cards) | ◐ Xiping (+ Claude) |
+| **T-C Scan & handoff** | T05 (real camera + QR decode), T05a/b/c, T06, T07, T08, E02, E03, E04, E06 | `/teacher/scan` | M1 | ◐ Xiping (+ Claude) |
+| **T-D Find a student** | T11, T12, T13, T14, E01, area panels | `/teacher/map`, `/teacher/students/:id` | M1 | ◐ Xiping (+ Claude) |
+| **T-E Messages & summary** | T15, T16, T17, T18, T22, T23, T24, E09 | `/teacher/chat/*` | M1 | ◐ Xiping (+ Claude) |
+| **T-F Alerts** | Alerts | `/teacher/alerts` | M1 | ◐ Xiping (+ Claude) |
 
 Acceptance (each slice): every listed screen matches its Figma frame at 402px; all copy from the spec; loading / empty / error states; live updates from the parent tab; Playwright test for the slice's usability task(s) (Tasks 1–6).
 
