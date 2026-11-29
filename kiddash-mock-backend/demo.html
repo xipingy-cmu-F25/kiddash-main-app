@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiddash Mock Console</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e6e6ea; --card:#fafafb; --accent:#ff5a5f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --fg:#f2f2f4; --muted:#9a9aa2; --line:#2c2c31; --card:#1c1c20; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  main { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; padding:16px; }
+  section { border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--card); min-width:0; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  button, select { font:inherit; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:12px; max-height:420px; overflow:auto; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .err { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kiddash mock console</h1>
+  <select id="scenario"></select>
+  <button id="reset">Reset to scenario</button>
+  <label><input type="checkbox" id="offline"> Offline</label>
+  <label><input type="checkbox" id="noloc"> Deny location</label>
+  <span class="muted" id="clock"></span>
+</header>
+<main>
+  <section>
+    <h2>Teacher · Ms. Chen</h2>
+    <div class="row">
+      <button data-t="board">Pickup board</button>
+      <button data-t="queue">Arrival queue</button>
+      <button data-t="remaining">Still at school</button>
+      <button data-t="history">History</button>
+      <button data-t="map">Campus map</button>
+      <button data-t="summary">AI summary</button>
+      <button data-t="messages">Messages</button>
+    </div>
+    <div class="row">
+      <button data-t="ready">Reply “Ready” to Justin</button>
+      <button data-t="wait">Reply “Wait 5 min”</button>
+      <button data-t="scan">Scan David’s pass</button>
+      <button data-t="handoff">Match + confirm handoff</button>
+    </div>
+    <pre id="teacherOut">Pick an action.</pre>
+  </section>
+  <section>
+    <h2>Parent · David Han</h2>
+    <div class="row">
+      <button data-p="today">Today</button>
+      <button data-p="pass">Pickup pass</button>
+      <button data-p="history">History</button>
+      <button data-p="messages">Messages</button>
+    </div>
+    <div class="row">
+      <button data-p="startShare">Start trip (share)</button>
+      <button data-p="startManual">Start trip (manual)</button>
+      <button data-p="onMyWay">“I’m on my way”</button>
+      <button data-p="approach">Simulate 2 min away</button>
+      <button data-p="arrive">“I’m at the North gate”</button>
+      <button data-p="late">Late 20 min</button>
+      <button data-p="end">End trip</button>
+      <button data-p="expire">Expire pass</button>
+      <button data-p="refresh">Refresh pass</button>
+    </div>
+    <pre id="parentOut">Pick an action.</pre>
+  </section>
+</main>
+<script type="module">
+  import { createKiddashApi } from './src/index.js';
+  const api = createKiddashApi();
+  window.kiddash = api; // poke at it from DevTools
+  const $ = (id) => document.getElementById(id);
+  let verificationId = null;
+
+  for (const s of api.dev.scenarios()) $('scenario').add(new Option(s.label, s.id));
+  const syncControls = () => {
+    const st = api.dev.state();
+    $('scenario').value = st.scenario;
+    $('offline').checked = st.settings.offline;
+    $('noloc').checked = st.settings.locationPermission !== 'granted';
+  };
+  syncControls();
+  $('reset').onclick = () => { api.dev.reset($('scenario').value); syncControls(); };
+  $('offline').onchange = (e) => api.dev.setOffline(e.target.checked);
+  $('noloc').onchange = (e) => api.dev.setLocationPermission(e.target.checked ? 'denied' : 'granted');
+  setInterval(() => { $('clock').textContent = 'Demo time ' + new Date(api.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }, 1000);
+
+  async function show(el, fn) {
+    el.textContent = 'Loading…';
+    el.classList.remove('err');
+    try { el.textContent = JSON.stringify(await fn(), null, 2); }
+    catch (e) { el.classList.add('err'); el.textContent = `${e.code ?? 'ERROR'}: ${e.message}\n` + JSON.stringify(e.details ?? {}, null, 2); }
+  }
+  const activeTripId = async () => (await api.parent.getToday()).trip?.id;
+
+  const T = {
+    board: () => api.teacher.getPickupBoard(),
+    queue: () => api.teacher.getArrivalQueue(),
+    remaining: () => api.teacher.getRemainingStudents(),
+    history: () => api.teacher.getPickupHistory(),
+    map: () => api.teacher.getCampusMap(),
+    summary: () => api.teacher.getPickupSummary(),
+    messages: () => api.teacher.getConversations(),
+    ready: () => api.teacher.replyToArrival('stu_justin', { type: 'ready' }),
+    wait: () => api.teacher.replyToArrival('stu_justin', { type: 'wait', minutes: 5 }),
+    scan: async () => { const r = await api.teacher.scanPass(api.dev.passCodeFor('stu_justin')); verificationId = r.verificationId ?? null; return r; },
+    handoff: async () => {
+      if (!verificationId) throw Object.assign(new Error('Scan the pass first'), { code: 'INVALID_STATE' });
+      await api.teacher.confirmIdentity(verificationId, true);
+      const r = await api.teacher.confirmHandoff(verificationId);
+      verificationId = null;
+      return r;
+    },
+  };
+  const P = {
+    today: () => api.parent.getToday(),
+    pass: () => api.parent.getPass(),
+    history: () => api.parent.getPickupHistory(),
+    messages: () => api.parent.getConversations(),
+    startShare: () => api.parent.startTrip(undefined, { mode: 'sharing' }),
+    startManual: () => api.parent.startTrip(undefined, { mode: 'manual' }),
+    onMyWay: async () => api.parent.sendOnMyWay(await activeTripId()),
+    approach: async () => { api.dev.simulateApproach('stu_justin', 2); return api.parent.getToday(); },
+    arrive: async () => api.parent.markArrived(await activeTripId()),
+    late: () => api.parent.sendLateUpdate(undefined, 20),
+    end: async () => api.parent.endTrip(await activeTripId()),
+    expire: async () => { api.dev.expirePass('stu_justin'); return api.parent.getPass(); },
+    refresh: () => api.parent.refreshPass(),
+  };
+  document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => show($('teacherOut'), T[b.dataset.t])));
+  document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => show($('parentOut'), P[b.dataset.p])));
+  api.subscribe(syncControls); // also fires when another tab changes the data
+</script>
+</body>
+</html>

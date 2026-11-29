@@ -1,0 +1,264 @@
+// Seed data for the Kiddash prototype.
+// Every name, time and count here mirrors the Figma screens (T01–T24, P01–P27, E01–E10).
+// All people and the school are fictional demo data.
+
+export const SCHEMA_VERSION = 1;
+
+/** Today's date at a local "HH:MM" time, as an ISO string. */
+export function at(hhmm, base = new Date(), dayOffset = 0) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const d = new Date(base);
+  d.setDate(d.getDate() + dayOffset);
+  d.setHours(h, m, 0, 0);
+  return d.toISOString();
+}
+
+const initials = (first, last) => (first[0] + last[0]).toUpperCase();
+
+// [first, last, location, guardians[[first,last,relation]], pickedUpAt?]
+const GRADE_2 = [
+  // Still at school (T03 · 8 remaining)
+  ['Ava', 'Wong', 'loc_classroom', [['Mei', 'Wong', 'Mom']]],
+  ['Emma', 'Li', 'loc_playground', [['Alex', 'Li', 'Dad']]],
+  ['Justin', 'Han', 'loc_playground', [['David', 'Han', 'Dad'], ['Jenny', 'Han', 'Mom']]],
+  ['Lucas', 'Patel', 'loc_library', [['Raj', 'Patel', 'Dad']]],
+  ['Mia', 'Torres', 'loc_classroom', [['Ana', 'Torres', 'Mom']]],
+  ['Noah', 'Kim', 'loc_playground', [['Jordan', 'Kim', 'Mom']]],
+  ['Oliver', 'Martin', 'loc_classroom', [['Claire', 'Martin', 'Mom']]],
+  ['Sofia', 'Rossi', 'loc_classroom', [['Elena', 'Rossi', 'Mom']]],
+  // Picked up today (T04 + T21 · 12 records)
+  ['Ben', 'Lee', null, [['Vivian', 'Lee', 'Mom']], '15:11'],
+  ['Ella', 'Tan', null, [['Chris', 'Tan', 'Dad']], '15:09'],
+  ['Henry', 'Reed', null, [['Alex', 'Reed', 'Dad']], '15:07'],
+  ['Isla', 'Park', null, [['Sara', 'Park', 'Mom']], '15:05'],
+  ['Grace', 'Wu', null, [['Amy', 'Wu', 'Mom']], '14:59'],
+  ['Leo', 'Sun', null, [['Ben', 'Sun', 'Dad']], '14:57'],
+  ['Zoe', 'Cho', null, [['Kate', 'Cho', 'Mom']], '14:55'],
+  ['Ethan', 'Brown', null, [['Tom', 'Brown', 'Dad']], '14:54'],
+  ['Lily', 'Ali', null, [['Nina', 'Ali', 'Mom']], '14:52'],
+  ['Jack', 'Moss', null, [['Sam', 'Moss', 'Dad']], '14:50'],
+  ['Eva', 'Diaz', null, [['Rosa', 'Diaz', 'Mom']], '14:48'],
+  ['Max', 'Ford', null, [['Ian', 'Ford', 'Dad']], '14:46'],
+];
+
+/** The base world: matches "T01 · Pickup / Teacher start" at about 3:14 PM. */
+function baseSeed(now) {
+  const t = (hhmm, day = 0) => at(hhmm, now, day);
+  const state = {
+    schemaVersion: SCHEMA_VERSION,
+    scenario: 'teacher-start',
+    // Demo clock: "now" starts at 3:14 PM and then moves with real time.
+    clock: { demoAnchor: t('15:14'), realAnchor: Date.now() },
+    settings: { latencyMs: 250, offline: false, locationPermission: 'granted', cameraPermission: 'granted', summaryAvailable: true },
+    lastSyncAt: t('15:14'),
+
+    school: {
+      id: 'sch_demo',
+      name: 'Kiddash Demo School',
+      office: { name: 'School office', phone: '(555) 010-2000' },
+    },
+    locations: [
+      { id: 'loc_classroom', name: 'Classrooms', shortName: 'Classroom', kind: 'indoor' },
+      { id: 'loc_library', name: 'Library', shortName: 'Library', kind: 'indoor' },
+      { id: 'loc_gym', name: 'Gym', shortName: 'Gym', kind: 'indoor' },
+      { id: 'loc_playground', name: 'Playground', shortName: 'Playground', kind: 'outdoor' },
+      { id: 'loc_north_gate', name: 'North gate', shortName: 'North gate', kind: 'gate' },
+    ],
+    staff: [
+      { id: 'staff_chen', name: 'Ms. Chen', fullName: 'Lin Chen', role: 'teacher', initials: 'MC', avatarUrl: null },
+    ],
+    classes: [
+      { id: 'cls_g2', name: 'Grade 2', teacherId: 'staff_chen', gateId: 'loc_north_gate', dismissalTime: '15:15', channelName: 'Grade 2 Dismissal' },
+      { id: 'cls_g1', name: 'Grade 1', teacherId: 'staff_chen', gateId: 'loc_north_gate', dismissalTime: '15:15', channelName: 'Grade 1 Dismissal' },
+    ],
+    students: [],
+    guardians: [],
+    passes: [],
+    trips: [],
+    verifications: [],
+    pickups: [],
+    conversations: [],
+    messages: [],
+    events: [],
+  };
+
+  for (const [first, last, loc, gs, pickedAt] of GRADE_2) {
+    const sid = `stu_${first.toLowerCase()}`;
+    const familyId = `fam_${last.toLowerCase()}_${first.toLowerCase()}`;
+    const guardianIds = gs.map(([gf]) => `g_${gf.toLowerCase()}_${last.toLowerCase()}`);
+    state.students.push({
+      id: sid,
+      firstName: first,
+      lastName: last,
+      displayName: `${first} ${last[0]}.`,
+      initials: initials(first, last),
+      avatarUrl: null,
+      classId: 'cls_g2',
+      familyId,
+      guardianIds,
+      status: pickedAt ? 'picked_up' : 'at_school',
+      location: pickedAt ? null : { locationId: loc, withStaffId: 'staff_chen', reportedBy: 'staff_chen', reportedAt: t('15:14') },
+      plan: { gateId: 'loc_north_gate', scheduledAt: t('15:15'), expectedAt: null, note: null },
+    });
+    gs.forEach(([gf, gl, relation], i) => {
+      state.guardians.push({
+        id: guardianIds[i],
+        firstName: gf,
+        lastName: gl,
+        name: `${gf} ${gl}`,
+        initials: initials(gf, gl),
+        relation,
+        familyId,
+        studentIds: [sid],
+        approvedFor: [sid],
+        avatarUrl: null,
+      });
+    });
+    // Private pickup conversation, one per family.
+    state.conversations.push({
+      id: `conv_${first.toLowerCase()}`,
+      type: 'private',
+      classId: 'cls_g2',
+      studentId: sid,
+      title: `${first}’s pickup`,
+      participantIds: ['staff_chen', ...guardianIds],
+    });
+    if (pickedAt) {
+      state.pickups.push({
+        id: `pu_${first.toLowerCase()}_today`,
+        studentId: sid,
+        guardianId: guardianIds[0],
+        confirmedBy: 'staff_chen',
+        gateId: 'loc_north_gate',
+        at: t(pickedAt),
+        method: 'pass_and_teacher_check',
+      });
+    }
+  }
+
+  // Justin's earlier pickups (parent pickup history, previous school days).
+  [['15:17', -1], ['15:21', -2], ['15:16', -3]].forEach(([hhmm, d], i) => {
+    state.pickups.push({
+      id: `pu_justin_prev${i + 1}`, studentId: 'stu_justin', guardianId: 'g_david_han',
+      confirmedBy: 'staff_chen', gateId: 'loc_north_gate', at: t(hhmm, d), method: 'pass_and_teacher_check',
+    });
+  });
+
+  // Class announcement channels.
+  state.conversations.push(
+    { id: 'conv_cls_g2', type: 'class', classId: 'cls_g2', studentId: null, title: 'Grade 2 Dismissal', participantIds: ['staff_chen'] },
+    { id: 'conv_cls_g1', type: 'class', classId: 'cls_g1', studentId: null, title: 'Grade 1 Dismissal', participantIds: ['staff_chen'] },
+  );
+
+  const msg = (id, conversationId, senderId, time, text, extra = {}) =>
+    state.messages.push({ id, conversationId, senderId, sentAt: t(time), text, status: 'delivered', kind: 'text', pickupChange: null, readBy: {}, ...extra });
+
+  msg('msg_g2_morning', 'conv_cls_g2', 'staff_chen', '09:41',
+    'Today’s dismissal is at 3:15 PM. Please meet us at the North gate and have your pickup pass ready.',
+    { readBy: { g_david_han: t('15:02') } });
+  msg('msg_g2_gate', 'conv_cls_g2', 'staff_chen', '14:45',
+    'Today’s pickup is at the North gate. Please have your pickup pass ready.');
+  msg('msg_g1_pass', 'conv_cls_g1', 'staff_chen', '14:45',
+    'Please have your pickup pass ready at dismissal.', { readBy: { staff_chen: t('14:45') } });
+  msg('msg_justin_morning', 'conv_justin', 'staff_chen', '09:41',
+    'Please meet us at the North gate today.', { readBy: { g_david_han: t('10:02') } });
+  msg('msg_noah_coat', 'conv_noah', 'g_jordan_kim', '14:58',
+    'Please bring Noah’s blue coat home today.',
+    { readBy: { staff_chen: t('15:00') }, pickupChange: { type: 'note', title: 'Bring his coat', detail: 'Jordan asked for Noah’s blue coat.' } });
+  msg('msg_sofia_late', 'conv_sofia', 'g_elena_rossi', '15:01',
+    'I’ll be 20 minutes late to pick up Sofia today.',
+    { pickupChange: { type: 'late', minutes: 20, expectedAt: t('15:35') } });
+  state.students.find((s) => s.id === 'stu_sofia').plan.expectedAt = t('15:35');
+  state.students.find((s) => s.id === 'stu_noah').plan.note = 'Bring Noah’s blue coat.';
+
+  // Pickup passes (QR payload is a demo string, never a live credential).
+  for (const g of state.guardians) {
+    state.passes.push({
+      id: `pass_${g.id}`,
+      guardianId: g.id,
+      studentId: g.studentIds[0],
+      code: `KD-${g.firstName.slice(0, 3)}-${g.studentIds[0].slice(4, 7)}-1`.toUpperCase(),
+      issuedAt: t('15:00'),
+      expiresAt: t('16:30'),
+      revoked: false,
+    });
+  }
+
+  // Families already at the North gate (T02 · arrival order).
+  addTrip(state, { student: 'justin', guardian: 'g_david_han', mode: 'sharing', start: t('15:02'), arrive: t('15:12'), ack: null });
+  addTrip(state, { student: 'noah', guardian: 'g_jordan_kim', mode: 'manual', start: t('15:04'), arrive: t('15:13'), ack: t('15:13') });
+  addTrip(state, { student: 'emma', guardian: 'g_alex_li', mode: 'sharing', start: t('15:05'), arrive: t('15:14'), ack: t('15:14') });
+  msg('msg_justin_arrived', 'conv_justin', 'g_david_han', '15:12', 'I’m at the North gate.', { kind: 'arrival' });
+
+  return state;
+}
+
+function addTrip(state, { student, guardian, mode, start, arrive, ack }) {
+  state.trips.push({
+    id: `trip_${student}`,
+    studentId: `stu_${student}`,
+    guardianId: guardian,
+    mode, // 'sharing' | 'manual'
+    status: 'active', // 'active' | 'ended' | 'completed'
+    stage: arrive ? 'arrived' : 'on_the_way', // 'planned' | 'on_the_way' | 'approaching' | 'arrived'
+    etaMinutes: arrive ? 0 : 8,
+    startedAt: start,
+    headsUpAt: start,
+    arrivedAt: arrive,
+    stageChangedAt: arrive || start,
+    endedAt: null,
+    teacherReply: ack ? { type: 'ready', minutes: null, at: ack } : null,
+  });
+}
+
+// Scenarios: named starting points that line up with specific Figma frames.
+export const SCENARIOS = {
+  'teacher-start': { label: 'T01 · Teacher start (2 attention · 3 at gate)', apply: () => {} },
+  'parent-start': {
+    label: 'P01 · Parent start (Justin’s trip not started)',
+    apply: (s) => {
+      s.trips = s.trips.filter((tr) => tr.id !== 'trip_justin');
+      s.messages = s.messages.filter((m) => m.id !== 'msg_justin_arrived');
+    },
+  },
+  'parent-approaching': {
+    label: 'T19 · Justin’s dad about 2 min away',
+    apply: (s) => {
+      s.messages = s.messages.filter((m) => m.id !== 'msg_justin_arrived');
+      Object.assign(s.trips.find((tr) => tr.id === 'trip_justin'), {
+        stage: 'approaching', etaMinutes: 2, arrivedAt: null, stageChangedAt: s.clock.demoAnchor,
+      });
+    },
+  },
+  'all-caught-up': {
+    label: 'E05 · Nothing needs a reply',
+    apply: (s) => {
+      s.trips.find((tr) => tr.id === 'trip_justin').teacherReply = { type: 'ready', minutes: null, at: s.clock.demoAnchor };
+      for (const m of s.messages) if (m.senderId.startsWith('g_')) m.readBy.staff_chen = s.clock.demoAnchor;
+    },
+  },
+  'justin-picked-up': {
+    label: 'T07 / P09 · Justin handed to David at 3:15 PM',
+    apply: (s) => {
+      const anchor = new Date(s.clock.demoAnchor);
+      const t1515 = at('15:15', anchor);
+      s.clock.demoAnchor = at('15:16', anchor);
+      const trip = s.trips.find((tr) => tr.id === 'trip_justin');
+      Object.assign(trip, { status: 'completed', endedAt: t1515, teacherReply: { type: 'ready', minutes: null, at: t1515 } });
+      const stu = s.students.find((x) => x.id === 'stu_justin');
+      stu.status = 'picked_up';
+      stu.location = null;
+      for (const m of s.messages) if (m.conversationId === 'conv_justin') m.readBy.staff_chen = t1515;
+      s.pickups.push({ id: 'pu_justin_today', studentId: 'stu_justin', guardianId: 'g_david_han', confirmedBy: 'staff_chen', gateId: 'loc_north_gate', at: t1515, method: 'pass_and_teacher_check' });
+    },
+  },
+};
+
+export function buildSeed(scenario = 'teacher-start', now = new Date()) {
+  const def = SCENARIOS[scenario];
+  if (!def) throw new Error(`Unknown scenario "${scenario}". Try: ${Object.keys(SCENARIOS).join(', ')}`);
+  const state = baseSeed(now);
+  def.apply(state);
+  state.scenario = scenario;
+  return state;
+}
