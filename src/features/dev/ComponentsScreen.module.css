@@ -73,3 +73,17 @@
 .frameBox > * {
   position: static;
 }
+
+.mapBox,
+.sheetBox {
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--kd-space-64) * 7);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-16);
+}
+
+.sheetBox {
+  height: calc(var(--kd-space-64) * 5);
+  background: var(--kd-surface-subtle);
+}

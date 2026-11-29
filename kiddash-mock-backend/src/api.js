@@ -87,6 +87,8 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       reportedBy: staff(stu.location.reportedBy).name,
       reportedAt: stu.location.reportedAt,
       reportedLabel: formatTime(stu.location.reportedAt),
+      // Whole minutes since the report, on the demo clock (T11 fades reports 10+ min old).
+      ageMinutes: Math.max(0, Math.floor((Date.parse(now()) - Date.parse(stu.location.reportedAt)) / 60000)),
     };
   }
 
@@ -295,7 +297,9 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         return { id: l.id, name: l.name, count: kids.length, students: kids.map(studentView) };
       });
       const lastReportAt = here.map((s) => s.location?.reportedAt).filter(Boolean).sort().pop() ?? null;
-      return { class: klass(classId), total: here.length, areas, atGateCount: arrivalQueue(classId).length, lastReportAt, lastReportLabel: formatTime(lastReportAt) };
+      const families = arrivalQueue(classId);
+      const gate = location(klass(classId).gateId);
+      return { class: klass(classId), total: here.length, areas, atGateCount: families.length, gate: { id: gate.id, name: gate.name, families }, lastReportAt, lastReportLabel: formatTime(lastReportAt) };
     }),
 
     reportLocation: (studentId, locationId) => call(() => {
@@ -646,6 +650,16 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     setSummaryAvailable: (value = false) => db.update((s) => { s.settings.summaryAvailable = value; }),
     /** Jump the demo clock forward (e.g. to let passes expire or "2 min ago" labels age). */
     advanceClock: (minutes) => db.update((s) => { s.clock.demoAnchor = new Date(Date.parse(s.clock.demoAnchor) + minutes * 60000).toISOString(); }),
+    /** A staff member reports a student in another area (T11 map hop). Same write as reportLocation. */
+    moveStudent: (studentId = 'stu_noah', locationId = 'loc_library') => {
+      const stu = student(studentId);
+      location(locationId);
+      if (stu.status !== 'at_school') throw new ApiError('INVALID_STATE', `${stu.displayName} is not at school`);
+      db.update((s) => {
+        s.students.find((x) => x.id === studentId).location = { locationId, withStaffId: teacherId, reportedBy: teacherId, reportedAt: now() };
+        s.lastSyncAt = now();
+      });
+    },
     /** Sharing trip gets close: P03 → P04 on the parent side, T19 on the teacher side. */
     simulateApproach: (studentId = 'stu_justin', etaMinutes = 2) => {
       const t = activeTrip(studentId);

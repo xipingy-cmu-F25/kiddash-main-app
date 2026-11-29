@@ -121,8 +121,8 @@ Screen content below is the real copy from Figma (demo data shown). Bind it to A
 
 **T04 · Pickup history** — F(19-346) and **T21 · Earlier pickups** — F(32-1147) — `/teacher/history`
 - “12 picked up · Today · Latest handoff first”, “Search pickup history” (F(169-9513); no result → F(169-9523)).
-- First 4 rows (“Ben L. · Mom · Vivian Lee · 3:11 PM ✓”), then “View earlier 8 pickups” → T21 (“‹ Back to latest pickups”, remaining 8). Together they show all 12.
-- API: `getPickupHistory({ limit: 4 })` then `{ offset: 4 }`.
+- One scrolling list of all pickups today, latest first (“Ben L. · Mom · Vivian Lee · 3:11 PM ✓”). Decided by Xiping in the M2 review: no “View earlier 8 pickups” split, so T21 is folded into T04. Back link, title and search stay fixed while the list scrolls.
+- API: `getPickupHistory({ query? })`.
 
 ### 4.2 Parent approaching (section “02 / Parent approaching”, F(55-3927))
 
@@ -160,13 +160,15 @@ Scan results: `verified` → T05a; `expired` → E03; `already_picked_up` → E0
 ### 4.4 Find a student (section “05”, F(55-3930))
 
 - **T11 · Campus map** — F(19-897) — `/teacher/map`: “Where’s everyone? Grade 2 · Last reports at 3:14 PM”, search, map with area counts (Classrooms 4, Playground 3, Library 1, Gym 0, North gate), “8 students on campus. Area totals reflect the latest staff update. Tap a location or search a student.” Area tap → area panel (F(169-9549) Classrooms, F(169-9568) Playground, F(169-9584) Library, F(169-9594) Gym). API `getCampusMap()`.
+  - **M2 redesign (Xiping):** the map is the illustrated campus (design-system §4 “Campus map”) and everything else sits in a drag sheet: overview (title, area chips incl. North gate, the line above, all students by area), area tap → area list, gate tap → families in arrival order, typing → up to 4 suggestions (a tap goes straight to T13). Rows say “Reported at 3:14 PM by Ms. Chen”, plus “N min ago” when 10+ min old and “Parent here” when the family is at the gate.
 - **T12 · Search results** — F(19-994): “1 student found · Results in Grade 2”, row “Justin H. · Playground · With Ms. Chen”, “Location reported by Ms. Chen at 3:14 PM.”, **Show Justin on map**. No results → **E01** F(169-8346): “No matches for “Jusin””, “Try a different spelling”, “Clear search”, “View remaining students”. Keep the query in the field.
-- **T13 · Student located** — F(19-1069): “Here’s Justin.” only Justin highlighted, “Reported at 3:14 PM · Not a live GPS location”, **View student details**.
+- **T13 · Student located** — F(19-1069): “Here’s Justin.” only Justin highlighted, “Reported at 3:14 PM · Not a live GPS location”, **View student details**. M2 redesign: camera pans to Justin, ripple + pin; the sheet adds “This report is N min old. Check with {staff}.” when 10+ min old and “{guardian} · {relation} is at the North gate. Waiting since 3:12 PM.” when the family is there.
 - **T14 · Student details** — F(19-1164) — `/teacher/students/:id`: “Justin H. · Grade 2 · Ms. Chen”, Current location (“Playground · With Ms. Chen · Reported today at 3:14 PM”), Pickup today (“David Han · Dad · On approved pickup list ✓”), Today’s plan (“North gate · 3:15 PM · Parent has arrived.”), **Message guardian**. API `getStudent()`.
 
 ### 4.5 Messages and pickup changes (section “06”, F(55-3931))
 
 - **T15 · Messages** — F(19-1245) — `/teacher/chat`: “Class updates and pickup conversations”, “Search messages” (F(169-9533)), card “Today, at a glance · 2 pickup changes since 2:30 PM · Review summary →” (→ T17), “Your classes” (Grade 2 Dismissal, Grade 1 Dismissal), “Pickup conversations” (Sofia R. · Elena …). API `getConversations()`.
+- **Every chat screen** (teacher and parent): messages scroll between a fixed title and a fixed one-line composer with Send inside it. When the phone keyboard opens, the composer stays right above it, the message list is pushed up (newest message stays visible) and the bottom nav hides, like iMessage (Xiping, M2 review).
 - **T16 · Class chat** — F(19-1346): “Grade 2 Dismissal · 20 families · Class announcements”, messages, inline AI summary card, composer “Write to the class…” (F(169-9502)).
 - **T17 · Today’s pickup changes** — F(19-1413) — `/teacher/chat/summary`: “Pickup, at a glance · AI summary · Updated at 3:14 PM”, items with sources, disclaimer, **Review Sofia’s message**. Loading/unavailable → **E09** F(169-9068): “Gathering today’s updates…”, “Open class messages”. API `getPickupSummary()` (~1.2s).
 - **T18 · Summary source / Reply** — F(19-1481); **T22 · Noah** — F(169-9250); **T23 · David** — F(169-9315): private conversation with Today’s plan card (“Expected arrival: 3:35 PM · Sofia remains on the school roster.”) and composer “Message Elena…” (F(169-9485)). Opening marks it read.

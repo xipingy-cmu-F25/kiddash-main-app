@@ -1,12 +1,19 @@
+/*
+ * The shell is exactly the visible viewport (--kd-app-height from src/app/viewport.ts, else
+ * 100dvh). Header and nav stay put; only .content (or a ScrollScreen region) scrolls.
+ */
 .shell {
+  position: fixed;
+  top: var(--kd-app-top, 0);
+  right: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  max-width: var(--kd-screen-max);
+  height: var(--kd-app-height, 100dvh);
+  margin-inline: auto;
+  overflow: hidden;
   background: var(--kd-surface);
-}
-
-.shell[data-nav] {
-  --shell-nav-offset: calc(var(--kd-nav-height) + env(safe-area-inset-bottom));
 }
 
 .content {
@@ -14,12 +21,15 @@
   flex: 1;
   flex-direction: column;
   gap: var(--kd-space-16);
+  min-height: 0;
   padding: var(--kd-space-16) var(--kd-gutter) var(--kd-space-24);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .action {
   position: sticky;
-  bottom: var(--shell-nav-offset, 0);
+  bottom: 0;
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -30,4 +40,58 @@
 
 .action > * {
   width: 100%;
+}
+
+/* ScrollScreen: fills .content edge to edge (cancels its padding). */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: calc(var(--kd-space-16) * -1) calc(var(--kd-gutter) * -1) calc(var(--kd-space-24) * -1);
+}
+
+.top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+  padding: var(--kd-space-16) var(--kd-gutter) var(--kd-space-12);
+  border-bottom: var(--kd-hairline) solid var(--kd-neutral-100);
+}
+
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+  min-height: 0;
+  padding: var(--kd-space-16) var(--kd-gutter) var(--kd-space-24);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.scroll:focus-visible {
+  outline-offset: calc(var(--kd-focus-width) * -1);
+}
+
+.bottom {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-12) var(--kd-gutter);
+  border-top: var(--kd-hairline) solid var(--kd-neutral-100);
+  background: var(--kd-surface);
+}
+
+.bottom > button {
+  width: 100%;
+}
+
+@media (forced-colors: active) {
+  .top,
+  .bottom {
+    border-color: CanvasText;
+  }
 }

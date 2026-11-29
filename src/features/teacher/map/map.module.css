@@ -1,0 +1,154 @@
+/* T11–T13 layout: fixed search on top, the campus fills the rest, a DragSheet docks over it. */
+
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: calc(var(--kd-space-16) * -1) calc(var(--kd-gutter) * -1) calc(var(--kd-space-24) * -1);
+}
+
+.top {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  padding: var(--kd-space-12) var(--kd-gutter);
+  border-bottom: var(--kd-hairline) solid var(--kd-neutral-100);
+  background: var(--kd-surface);
+}
+
+.pad {
+  padding: var(--kd-space-16) var(--kd-gutter);
+}
+
+.stage {
+  --campus-inset: var(--kd-sheet-peek);
+
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.suggest {
+  position: absolute;
+  top: calc(100% - var(--kd-space-8));
+  right: var(--kd-gutter);
+  left: var(--kd-gutter);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--kd-space-8);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-surface);
+  box-shadow: var(--kd-floating);
+  list-style: none;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  width: 100%;
+  min-height: var(--kd-touch-min);
+  padding: var(--kd-space-4) var(--kd-space-8);
+  border: 0;
+  border-radius: var(--kd-radius-16);
+  background: transparent;
+  color: var(--kd-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  background: var(--kd-surface-subtle);
+}
+
+.suggestion b,
+.suggestion small {
+  display: block;
+}
+
+.suggestion small {
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kd-space-8);
+}
+
+.head h1:focus,
+.head h2:focus {
+  outline: none;
+}
+
+.chips {
+  display: flex;
+  gap: var(--kd-space-8);
+  margin: 0 calc(var(--kd-gutter) * -1);
+  padding: calc(var(--kd-space-4) / 2) var(--kd-gutter) var(--kd-space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--kd-space-4) * 1.5);
+  min-height: calc(var(--kd-space-40) + var(--kd-space-4));
+  padding: 0 var(--kd-space-16);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-surface);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+  color: var(--kd-text);
+  font: inherit;
+  font-weight: var(--kd-weight-semibold);
+  cursor: pointer;
+}
+
+.chip:active {
+  box-shadow: none;
+  transform: translateY(var(--kd-lip));
+}
+
+.chip b {
+  font-variant-numeric: tabular-nums;
+}
+
+.gateChip {
+  background: var(--kd-honey);
+}
+
+.found {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-16);
+}
+
+.foundAvatar {
+  border: var(--kd-focus-width) solid var(--kd-honey);
+}
+
+.family {
+  margin: 0;
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-honey);
+  font-weight: var(--kd-weight-semibold);
+}
+
+@media (forced-colors: active) {
+  .chip,
+  .suggest {
+    border-color: CanvasText;
+  }
+}

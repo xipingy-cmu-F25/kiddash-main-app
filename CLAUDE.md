@@ -46,8 +46,10 @@ npm run test:e2e     # Playwright smoke tests at 402 × 874
 M0 (scaffold) is merged. M1 adds the shared pieces:
 
 - `src/components/` — every shared component (import from `src/components/index.ts`); see them all at `/dev/components`.
-- `src/app/RoleLayout.tsx` — teacher and parent layouts (header, bottom nav, Close × on focused flows). A screen renders only its content; use `PinnedAction` from `src/app/AppShell.tsx` for the main action and `useTeacherClass()` for the selected class.
+- `src/app/RoleLayout.tsx` — teacher and parent layouts (header, bottom nav, Close × on focused flows). A screen renders only its content; use `PinnedAction` from `src/app/AppShell.tsx` for the main action and `useTeacherClass()` for the selected class. List and chat screens use `ScrollScreen` (fixed top and bottom, only the list scrolls; see design-system.md “Screen layout and scrolling”).
 - `/` start page and `/dev` demo controls.
 - A test fails if any `*.module.css` contains a raw hex colour or px value.
 
 To build a screen, add it to the `screens` map in `src/app/router.tsx` for the routes your slice owns.
+
+M2 (teacher screens, branch `feat/teacher-screens`) adds every teacher route under `src/features/teacher/` (`pickup/`, `respond/`, `scan/`, `map/`, `chat/`, `alerts/`), plus `shared/` helpers: `ApiContent` (loading / error / offline chip for a `useApi` result), `screen.module.css` (headings, cards, stacks), `pickupFlash.ts` (T07 / T10 results passed to the Pickup tab as router state). New shared components: `IdentityPair`, `GuardianMatch` (swipe + buttons), `Scanner` (real camera via `qr-scanner`), `CampusMap` (illustrated campus with avatar huddles, design-system §4 “Campus map”), `DragSheet` (map sheet), `SummaryCard`. Copy that Figma didn't spell out is listed in docs/open-questions.md Q14.

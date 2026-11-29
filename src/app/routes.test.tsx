@@ -5,8 +5,13 @@ import { ROUTES } from './routes';
 
 const renderAt = (path: string) => renderApp(path);
 
-/** Routes whose real screen is built (M1); the rest still show placeholders. */
-const BUILT = new Set(['/', '/dev', '/dev/components']);
+/** Routes whose real screen is built (M1 + M2 teacher); the rest still show placeholders. */
+const BUILT = new Set([
+  '/',
+  '/dev',
+  '/dev/components',
+  ...ROUTES.filter((r) => r.role === 'teacher').map((r) => r.path),
+]);
 
 /** Fill `:params` with sample values so every route can be visited. */
 const samplePath = (path: string) => path.replace(/:([A-Za-z]+)/g, 'sample-$1');
@@ -44,8 +49,8 @@ describe('route map (product-spec §3.3)', () => {
   });
 
   it('passes route params through', () => {
-    renderAt('/teacher/students/stu_justin');
-    expect(screen.getByText('studentId = stu_justin')).toBeInTheDocument();
+    renderAt('/parent/history/pu_sample');
+    expect(screen.getByText('pickupId = pu_sample')).toBeInTheDocument();
   });
 
   it('shows a not-found page for unknown paths', () => {

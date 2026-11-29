@@ -47,7 +47,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | T14 | `getStudent(studentId)` | `student, guardians[], pickupToday, plan, trip, pickup, conversationId` |
 | T04, T21 | `getPickupHistory({ query?, offset?, limit? })` | `{ total, offset, records: PickupView[] }` |
 | Teacher receipt | `getPickupRecord(pickupId)` | `PickupView` |
-| T11, T13 | `getCampusMap(classId?)` | `areas[] {id,name,count,students}`, `total`, `atGateCount`, `lastReportLabel` |
+| T11, T13 | `getCampusMap(classId?)` | `areas[] {id,name,count,students}`, `total`, `atGateCount`, `gate {id,name,families[]}` (families = arrival queue entries), `lastReportLabel`. Every `student.location` has `ageMinutes` (demo clock). |
 | (staff update) | `reportLocation(studentId, locationId)` | `StudentView` |
 | T15 | `getConversations()` | `atAGlance {changeCount, sinceLabel}`, `classes[]`, `pickupConversations[]` |
 | T16, T18, T22–T24 | `getConversation(id, { markAsRead = true })` | `ConversationView` with `messages[]`, `plan` |
@@ -82,7 +82,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 
 ### Dev controls — `api.dev` (sync, no latency, never offline)
 
-`reset(scenario)`, `scenarios()`, `setOffline(bool)`, `setLatency(ms)`, `setLocationPermission('granted' \| 'denied')`, `setSummaryAvailable(bool)`, `advanceClock(minutes)`, `simulateApproach(studentId, eta)`, `expirePass(studentId)`, `passCodeFor(studentId)`, `state()`, `now()`.
+`reset(scenario)`, `scenarios()`, `setOffline(bool)`, `setLatency(ms)`, `setLocationPermission('granted' \| 'denied')`, `setSummaryAvailable(bool)`, `advanceClock(minutes)`, `simulateApproach(studentId, eta)`, `moveStudent(studentId, locationId)` (staff report in another area, default Noah → Library), `expirePass(studentId)`, `passCodeFor(studentId)`, `state()`, `now()`.
 
 Scenarios: `teacher-start` (T01, default), `parent-start` (P01), `parent-approaching` (T19), `all-caught-up` (E05), `justin-picked-up` (T07 / P09).
 
@@ -152,6 +152,7 @@ Camera permission (E02) is a browser concern, not an API error: map `NotAllowedE
 
 - No message search API (T15 “Search messages”). Filter the `getConversations()` result client-side for the MVP.
 - No teacher class-switch persistence; pass `classId` explicitly from the header state.
+- The school office (name, phone) is only returned by `confirmIdentity` on a mismatch, so E04 can't offer “Call school office” while offline (open-questions Q15).
 - No pass-load failure simulation for P25 other than `OFFLINE`. Use `setOffline(true)` to demo P25.
 - Demo time in Figma P09/P24 says 3:24 PM while T07 says 3:15 PM. The app shows whatever the API returns (clock-driven).
 

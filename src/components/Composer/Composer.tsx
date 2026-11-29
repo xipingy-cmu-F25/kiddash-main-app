@@ -3,7 +3,7 @@ import { Button } from '../Button/Button';
 import styles from './Composer.module.css';
 
 export interface ComposerProps {
-  /** Accessible label of the text box, e.g. “Message to David”. */
+  /** Accessible label of the text box, e.g. “Message to David”. Not shown; use `placeholder`. */
   label: string;
   placeholder?: string;
   value: string;
@@ -17,7 +17,10 @@ export interface ComposerProps {
   note?: string;
 }
 
-/** Message box + Send. Send is disabled while the box is empty; Enter adds a new line. */
+/**
+ * Message bar (iMessage-style): one-line pill with Send inside it, at the bottom of a chat
+ * (ScrollScreen `bottom`). Enter or the keyboard's Send key sends; Send is disabled while empty.
+ */
 export function Composer({
   label,
   placeholder,
@@ -40,31 +43,36 @@ export function Composer({
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
-      <textarea
-        id={id}
-        className={styles.input}
-        value={value}
-        placeholder={placeholder}
-        rows={2}
-        disabled={disabled}
-        aria-describedby={note ? `${id}-note` : undefined}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <div className={styles.bar} data-disabled={disabled || undefined}>
+        <input
+          id={id}
+          type="text"
+          className={styles.input}
+          value={value}
+          placeholder={placeholder}
+          disabled={disabled}
+          autoComplete="off"
+          enterKeyHint="send"
+          aria-describedby={note ? `${id}-note` : undefined}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="compact"
+          className={styles.send}
+          disabled={empty || disabled}
+          loading={sending}
+          loadingLabel="Sending…"
+        >
+          {sendLabel}
+        </Button>
+      </div>
       {note && (
         <p id={`${id}-note`} className={styles.note}>
           {note}
         </p>
       )}
-      <Button
-        type="submit"
-        variant="primary"
-        size="compact"
-        disabled={empty || disabled}
-        loading={sending}
-        loadingLabel="Sending…"
-      >
-        {sendLabel}
-      </Button>
     </form>
   );
 }
