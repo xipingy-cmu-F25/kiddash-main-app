@@ -1,0 +1,12 @@
+.links {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--kd-gutter) var(--kd-space-32);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--kd-touch-min);
+  font-weight: var(--kd-weight-semibold);
+}

@@ -1,0 +1,58 @@
+/* App-wide base styles. Values come only from design/tokens.css (var(--kd-*)). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--kd-surface);
+  color: var(--kd-text);
+  font-family: var(--kd-font-family);
+  font-size: var(--kd-text-body-size);
+  line-height: var(--kd-text-body-lh);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* Adaptive layout: phone-width column, centred on tablets and desktops (design-system §5). */
+@media (min-width: 768px) {
+  body {
+    background: var(--kd-paper);
+  }
+
+  #root {
+    max-width: var(--kd-screen-max);
+    margin-inline: auto;
+    background: var(--kd-surface);
+    box-shadow: var(--kd-raised);
+  }
+}
+
+:focus-visible {
+  outline: var(--kd-focus-width) solid var(--kd-focus-color);
+  outline-offset: var(--kd-focus-offset);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}

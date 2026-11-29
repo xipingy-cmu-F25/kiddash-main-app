@@ -105,6 +105,11 @@
   --kd-header-height: 3.25rem;       /* 52px app header */
   --kd-nav-height: 5rem;             /* nav min-height; + safe-area inset */
 
+  /* ---------- Focus (design-system §10) ---------- */
+  --kd-focus-color: var(--kd-ink);
+  --kd-focus-width: 0.1875rem;       /* 3px ink outline */
+  --kd-focus-offset: 0.25rem;        /* 4px offset */
+
   /* ---------- Motion ---------- */
   --kd-press-time: 120ms;     /* button/count press */
   --kd-state-time: 180ms;     /* handoff feedback, state change */

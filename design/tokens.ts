@@ -68,6 +68,8 @@ export const layout = {
   control: 56,
   controlCompact: 48,
   touchMin: 48,
+  focusWidth: 3,
+  focusOffset: 4,
 } as const;
 
 export type PaletteName = keyof typeof palette;

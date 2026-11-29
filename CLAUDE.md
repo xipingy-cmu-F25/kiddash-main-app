@@ -27,16 +27,20 @@ Kiddash is a school-dismissal pickup app with a **teacher** side and a **parent*
 
 File key `7rW83A3evUKDuRe08XmO6A`. Frame links are in product-spec.md. When using the Figma MCP, call `get_design_context` on the specific frame you are building, adapt its output to our components and tokens, and never paste generated Tailwind/absolute-positioned code. The free Figma seat has a low tool-call limit: fetch only the frames you need.
 
-## Commands (after the scaffold exists)
+## Commands
 
 ```bash
+nvm use             # Node 22 (.nvmrc)
 npm install
 npm run dev          # app at http://localhost:5173
-npm run lint && npm run typecheck && npm test
-npm run test:e2e     # Playwright
-cd kiddash-mock-backend && npm test   # backend smoke test
+npm run dev:https    # same, on your LAN over HTTPS, to test the camera on a phone
+npm run lint && npm run format:check && npm run typecheck && npm test
+npm run test:backend # mock backend smoke test
+npm run build
+npx playwright install chromium   # once
+npm run test:e2e     # Playwright smoke tests at 402 × 874
 ```
 
 ## Status
 
-The app is **not scaffolded yet**. Only the mock backend and these docs exist. Don't scaffold until the docs are approved (roadmap M0).
+M0 scaffold is in place: every route in product-spec §3.3 renders a placeholder (`src/app/routes.ts`), and `src/api/` is wired to the mock backend. Next is M1 (app shell, shared components, start page, `/dev`). To build a screen, add it to the `screens` map in `src/app/router.tsx` for the routes your slice owns.
