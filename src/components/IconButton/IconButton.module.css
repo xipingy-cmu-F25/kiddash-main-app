@@ -1,0 +1,17 @@
+.iconButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--kd-touch-min);
+  height: var(--kd-touch-min);
+  padding: 0;
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: 50%;
+  background: var(--kd-surface);
+  box-shadow: var(--kd-raised-small);
+  cursor: pointer;
+}
+
+.iconButton:active:not(:disabled) {
+  box-shadow: var(--kd-pressed);
+}

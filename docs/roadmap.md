@@ -6,7 +6,7 @@ Status legend: ☐ not started · ◐ in progress · ☑ done. Update the status
 
 ---
 
-## M0 · Scaffold (one owner, blocks everything) ◐ (built on `chore/m0-scaffold`; CI goes green on the first PR)
+## M0 · Scaffold (one owner, blocks everything) ☑
 
 Goal: an empty app that runs, with tooling everyone uses.
 
@@ -21,7 +21,7 @@ Goal: an empty app that runs, with tooling everyone uses.
 
 **Done when:** `npm run dev` shows the start page placeholder, every route renders its placeholder, CI is green.
 
-## M1 · App shell and design system (one owner, blocks screens) ☐
+## M1 · App shell and design system (one owner, blocks screens) ◐ (on `feat/m1-shell-components`, ported from Zexin’s `zexin-front-end` components)
 
 Goal: every shared piece from [design-system.md §6](./design-system.md#6-components), so screen builders only compose.
 

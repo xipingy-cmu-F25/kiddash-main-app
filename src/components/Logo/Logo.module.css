@@ -1,0 +1,7 @@
+.logo {
+  display: block;
+  flex: none;
+  width: 8rem; /* 128px minimum logo width */
+  height: auto;
+  aspect-ratio: 2048 / 636;
+}

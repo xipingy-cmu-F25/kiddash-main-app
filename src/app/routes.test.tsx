@@ -1,13 +1,12 @@
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { routeObjects } from './router';
+import { renderApp } from '../test/render';
 import { ROUTES } from './routes';
 
-function renderAt(path: string) {
-  const router = createMemoryRouter(routeObjects, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-}
+const renderAt = (path: string) => renderApp(path);
+
+/** Routes whose real screen is built (M1); the rest still show placeholders. */
+const BUILT = new Set(['/', '/dev', '/dev/components']);
 
 /** Fill `:params` with sample values so every route can be visited. */
 const samplePath = (path: string) => path.replace(/:([A-Za-z]+)/g, 'sample-$1');
@@ -18,10 +17,30 @@ describe('route map (product-spec §3.3)', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it.each(ROUTES.map((r) => [r.path, r] as const))('renders %s', (_path, route) => {
+  it.each(ROUTES.filter((r) => !BUILT.has(r.path)).map((r) => [r.path, r] as const))(
+    'renders the placeholder for %s',
+    (_path, route) => {
+      renderAt(samplePath(route.path));
+      expect(screen.getByRole('heading', { level: 1, name: route.title })).toBeInTheDocument();
+      expect(screen.getAllByText(route.screens).length).toBeGreaterThan(0);
+    },
+  );
+
+  it.each(
+    ROUTES.filter((r) => r.role === 'teacher' || r.role === 'parent').map(
+      (r) => [r.path, r] as const,
+    ),
+  )('shows the right nav for %s', (_path, route) => {
     renderAt(samplePath(route.path));
-    expect(screen.getByRole('heading', { level: 1, name: route.title })).toBeInTheDocument();
-    expect(screen.getAllByText(route.screens).length).toBeGreaterThan(0);
+    const nav = screen.queryByRole('navigation', { name: /navigation/ });
+    if (route.nav === null) {
+      expect(nav).toBeNull();
+      expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    } else {
+      expect(nav).not.toBeNull();
+      const current = within(nav as HTMLElement).getByRole('link', { current: 'page' });
+      expect(current).toHaveTextContent(route.nav);
+    }
   });
 
   it('passes route params through', () => {
@@ -32,12 +51,5 @@ describe('route map (product-spec §3.3)', () => {
   it('shows a not-found page for unknown paths', () => {
     renderAt('/nope');
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
-  });
-
-  it('links the start page to both roles and demo controls', () => {
-    renderAt('/');
-    expect(screen.getByRole('link', { name: /Teacher/ })).toHaveAttribute('href', '/teacher');
-    expect(screen.getByRole('link', { name: /Parent/ })).toHaveAttribute('href', '/parent');
-    expect(screen.getByRole('link', { name: 'Demo controls' })).toHaveAttribute('href', '/dev');
   });
 });

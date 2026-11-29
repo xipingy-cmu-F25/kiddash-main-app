@@ -1,0 +1,13 @@
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--kd-avatar);
+  height: var(--kd-avatar);
+  border-radius: 50%;
+  background: var(--kd-mist);
+  color: var(--kd-text);
+  font-size: var(--kd-text-body-size);
+  font-weight: var(--kd-weight-bold);
+  object-fit: cover;
+}

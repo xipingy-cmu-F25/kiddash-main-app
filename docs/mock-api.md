@@ -5,7 +5,7 @@ The app has no server. All data comes from the mock backend already in this repo
 ## 1. Rules
 
 1. **Screens never import the backend directly.** Import only from `src/api/` (the client wrapper below). This is the one place we will later swap for real `fetch()` calls.
-2. **Never read or write `localStorage` for app data.** The backend owns `kiddash:mock-db`.
+2. **App code (`src/`) never reads or writes `localStorage` itself.** The mock backend stores its database in `localStorage` (key `kiddash:mock-db`) and is the only code allowed to touch it. Screens get and change data only through `api.*` calls, so swapping the mock for a real server later changes no screen. (Small per-tab UI preferences, like the last chosen role, use `sessionStorage` through `src/app/session.ts`.)
 3. **Never compute business state in the UI.** Counts, attention items, queue order, status lines, labels like “2 min ago” and parent `stage` come from the API. The UI only formats what is missing (use the backend's `format.js` helpers).
 4. **Every call is async and can fail.** Handle loading, success and the `ApiError` codes in §5 on every screen.
 5. **Live updates:** subscribe once per screen and refetch on change. This is how teacher and parent tabs stay in sync.

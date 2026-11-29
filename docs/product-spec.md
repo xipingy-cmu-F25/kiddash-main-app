@@ -42,9 +42,10 @@ These apply to every screen. A PR that breaks one is not mergeable.
   - **Teacher variation:** “Sign in as a teacher”, read-only demo account card “Ms. Chen · Grade 2 · Kiddash Demo School”, primary button **Continue as Ms. Chen** → `/teacher`.
   - **Parent variation:** “Sign in as a parent”, demo account card “David Han · Dad of Justin H. · Grade 2”, primary button **Continue as David Han** → `/parent`.
   - No real authentication and no password field (MVP is a demo). A footnote: “Demo accounts · fictional data”. Small link “Demo controls” → `/dev`.
-  - Remember the last chosen role in `sessionStorage` only to preselect the switch. A “Sign out” item in each role's header menu returns to `/`. (Q6)
+  - Remember the last chosen role in `sessionStorage` only to preselect the switch. A “Sign out” item in each role's header menu returns to `/` (teacher: at the bottom of the “Grade 2 ⌄” class menu; parent: the “PARENT” menu). (Q6)
 - The role is chosen by URL prefix (`/teacher/*`, `/parent/*`). Teacher and parent can run in **two browser tabs at once**; they share the mock database and update live.
 - `/dev` — **Demo controls** panel (Figma “Teacher / Demo events” F(169-9601), “Parent / Demo events” F(168-3717)): reset scenario, go offline, deny location, simulate approach, expire pass, advance clock, turn AI summary off. Also reachable by tapping the “Demo” badge in the teacher header.
+- `/dev/components` — living style guide: every shared component in every state (roadmap M1).
 
 ### 3.2 Navigation
 

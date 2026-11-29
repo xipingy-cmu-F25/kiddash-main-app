@@ -141,6 +141,8 @@ Icons: 24px frame, consistent stroke, from the Figma icon set ([Icon / *](https:
 
 Photos: the four Figma portraits (Justin, Sofia, Noah, David) are fictional AI-generated assets. Everyone else uses initials avatars.
 
+Also shared (M1): `IconButton` (48px round, required `label`), `TextLink`, `Logo`, `MenuButton` (header menus), `SegmentedControl` (start page role switch, radio group), `Composer` (message box + Send), `BottomSheet` (native modal dialog, 28% scrim, scrim tap does nothing), `Skeleton`, `Spinner`, `VisuallyHidden`. Live gallery: `/dev/components`.
+
 ## 7. States every screen must handle
 
 | State | Pattern |
