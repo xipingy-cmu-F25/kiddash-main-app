@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import type { HandoffResult } from '../../../api/types';
 import { Button, Chip, Notice } from '../../../components';
-import styles from '../shared/screen.module.css';
+import styles from '../../shared/screen.module.css';
 
 /**
  * T07 · Handoff complete — F(19-596). Shown on the Pickup tab (with nav) right after

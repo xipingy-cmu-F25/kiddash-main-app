@@ -1,0 +1,88 @@
+/* The parent's pickup pass (chunky card, real QR). Tokens only. */
+
+.pass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-16);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-28);
+  background: var(--kd-honey);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+  text-align: center;
+}
+
+.code {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, calc(var(--kd-space-64) * 3.25));
+  aspect-ratio: 1;
+  padding: var(--kd-space-8);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-white);
+}
+
+.qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.paper {
+  fill: var(--kd-white);
+}
+
+.ink {
+  fill: var(--kd-ink);
+}
+
+.pass[data-status='expired'] .qr,
+.pass[data-status='revoked'] .qr {
+  opacity: var(--kd-stale-opacity);
+}
+
+.codeText,
+.guardian,
+.approval {
+  margin: 0;
+}
+
+.codeText {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  font-weight: var(--kd-weight-bold);
+  letter-spacing: 0.08em;
+}
+
+.muted {
+  font-weight: var(--kd-weight-regular);
+  letter-spacing: 0;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-white);
+}
+
+.guardian {
+  font-weight: var(--kd-weight-bold);
+}
+
+.approval {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+
+@media (forced-colors: active) {
+  .pass {
+    border-color: CanvasText;
+  }
+}

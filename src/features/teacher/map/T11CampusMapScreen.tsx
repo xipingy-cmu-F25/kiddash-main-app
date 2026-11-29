@@ -18,8 +18,8 @@ import {
   type CampusMapArea,
   type SheetSnap,
 } from '../../../components';
-import { ErrorState, LoadingState, OfflineChip } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ErrorState, LoadingState, OfflineChip } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 import m from './map.module.css';
 
 /**

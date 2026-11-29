@@ -4,8 +4,8 @@ import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { useTeacherClass } from '../../../app/TeacherClass';
 import { Avatar, Button, List, ListRow, SearchField, TextLink } from '../../../components';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /**
  * T04 · Pickup history — F(19-346), with T21 · Earlier pickups — F(32-1147) folded in: one

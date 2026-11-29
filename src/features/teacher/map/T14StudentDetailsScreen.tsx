@@ -2,8 +2,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { Avatar, Button, TextLink } from '../../../components';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /** T14 · Student details — F(19-1164) — `/teacher/students/:studentId`. */
 export function T14StudentDetailsScreen() {

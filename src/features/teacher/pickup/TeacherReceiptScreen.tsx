@@ -2,9 +2,9 @@ import { useParams } from 'react-router-dom';
 import { api } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { Chip, IdentityPair, TextLink } from '../../../components';
-import { guardianSummary, studentSummary } from '../shared/people';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { guardianSummary, studentSummary } from '../../shared/people';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /** Teacher pickup receipt — F(169-9475) — `/teacher/history/:pickupId`. */
 export function TeacherReceiptScreen() {

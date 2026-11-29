@@ -5,9 +5,9 @@ import type { StudentDetails } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { Button, MessageBubble, Notice, SegmentedControl, TextLink } from '../../../components';
 import type { PickupFlash } from '../shared/pickupFlash';
-import { familyPhrase } from '../shared/people';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { familyPhrase } from '../../shared/people';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 type Minutes = '2' | '5';
 const MINUTE_OPTIONS = [

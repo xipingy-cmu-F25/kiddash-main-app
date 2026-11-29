@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ApiError } from '../../../api/client';
-import { Button, Chip, Notice, Skeleton, TextLink, type SkeletonShape } from '../../../components';
+import type { ApiError } from '../../api/client';
+import { Button, Chip, Notice, Skeleton, TextLink, type SkeletonShape } from '../../components';
 import styles from './screen.module.css';
 
 /** First load of a screen (design-system §7). Later refetches keep the old data on screen. */

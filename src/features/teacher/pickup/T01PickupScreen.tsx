@@ -18,8 +18,8 @@ import { T10WaitSentSheet } from '../respond/T10WaitSentSheet';
 import { T19ApproachingSheet } from '../respond/T19ApproachingSheet';
 import { T07HandoffComplete } from '../scan/T07HandoffComplete';
 import { readPickupFlash } from '../shared/pickupFlash';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 const COUNT_ROUTES: Partial<Record<CountKind, string>> = {
   remaining: '/teacher/remaining',

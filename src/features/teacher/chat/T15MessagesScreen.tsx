@@ -4,8 +4,8 @@ import type { ConversationView } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { Avatar, Chip, List, ListRow, SearchField, TextLink } from '../../../components';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /** Client-side message search (mock-api §6: no search API yet). */
 const matches = (conversation: ConversationView, q: string) =>

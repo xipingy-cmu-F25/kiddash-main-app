@@ -4,8 +4,8 @@ import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { useTeacherClass } from '../../../app/TeacherClass';
 import { Button, List, ListRow, Notice, TextLink } from '../../../components';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /**
  * T02 · Arrival order — F(19-134). Only families who checked in at the gate, in check-in order

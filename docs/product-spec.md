@@ -193,6 +193,8 @@ Open attention items + recent activity log (handoffs, arrivals, mismatches). API
 
 Use the **integrated flow** (sections “Parent / 01–04”). Ignore the section “Archive · Parent v1 / reference only” — it uses old screen numbers.
 
+M3 (branch `feat/parent-screens`) builds every parent route. The frames' text layers are saved in [figma/parent-layer-text.md](./figma/parent-layer-text.md) (the Figma seat limit blocked screenshots); copy that Figma doesn't spell out (open-row labels, the location prompt, scene captions) is listed in open-questions Q17.
+
 ### 5.1 Pickup tab — `/parent`
 
 The Pickup tab is one screen whose content depends on `parent.getToday().stage` and `teacherReply`. Layout is always: heading + “Justin H. · …” subtitle → `JourneyScene` → context text → primary open row/button → links “Running late?” (→ `/parent/late`) and “Trip options” (→ `/parent/trip/options`).
@@ -212,11 +214,13 @@ The Pickup tab is one screen whose content depends on `parent.getToday().stage` 
 | `picked_up` | — | P09 · Pickup complete | F(94-2177) | “Together again.” “Justin H. · Picked up at {time}” “Ms. Chen confirmed the handoff to David Han. Location sharing has ended.” → receipt P24 |
 | `trip_ended` | — | P16 · Trip ended | F(94-2685) | “Trip ended.” “Justin H. is still at school. Location sharing is off.” “Message teacher”, “View pickup pass” |
 
+Links under the open row follow each Figma frame (P01 “Running late? · View pickup pass” because there is no trip yet; P11 “Back to options · View pickup pass”; P04a/P04b/P05 “Message teacher · Trip options”; P16 “Message teacher · View pickup pass”). P09 shows “Message teacher · Pickup history” instead of Figma's “Running late? · Trip options”, which don't apply after pickup (Q17).
+
 The teacher's exact reply text (`latestTeacherMessage`) is always shown with “Ms. Chen · Just now”.
 
 ### 5.2 Trip setup and management
 
-- **P02 · Choose arrival updates** — F(94-1321) — `/parent/trip/start`: “Your trip. Your choice. Only for today’s pickup · North gate. How should school hear from you?” Two choices: share location for this trip / manual updates (“No location shared. Messages and your pickup pass still work”). “Sharing stops after pickup or when you end this trip.” Sharing → demo permission prompt F(168-3593) → `startTrip({mode:'sharing'})`; `LOCATION_DENIED` → **P10 · Permission declined** F(108-2506): “You can still check in.” “Location settings” (F(168-3606)) and manual heads-up. Manual → `startTrip({mode:'manual'})` → P11.
+- **P02 · Choose arrival updates** — F(94-1321) — `/parent/trip/start`: “Your trip. Your choice. Only for today’s pickup · North gate. How should school hear from you?” Two choices: share location for this trip / manual updates (“No location shared. Messages and your pickup pass still work”). “Sharing stops after pickup or when you end this trip.” Sharing → demo permission prompt F(168-3593) (an in-app sheet “Allow Kiddash to use your location?” with **Allow for this trip** / **Don’t allow**; no real GPS is read) → `startTrip({mode:'sharing'})`; “Don’t allow” goes straight to P10; `LOCATION_DENIED` → **P10 · Permission declined** F(108-2506): “You can still check in.” “Location settings” (F(168-3606)) and manual heads-up. Manual → `startTrip({mode:'manual'})` → P11.
 - **P13 · Trip options / sharing on** F(108-2674) and **P14 · manual** F(108-2746) — `/parent/trip/options`: “This pickup. Justin H. · Trip active”, sharing status, “Message Ms. Chen”, “Pickup history”, and an **End trip** action.
 - **P15 · End trip confirmation** — F(94-2615): “End this pickup trip? Justin H. is still at school. Location sharing will stop and Ms. Chen will see that your arrival request has ended. Justin stays on the school’s remaining list.” Safe first action “Keep trip active”; “End trip” → `endTrip()` → P16.
 

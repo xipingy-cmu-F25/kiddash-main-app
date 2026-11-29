@@ -16,6 +16,16 @@ import { T04PickupHistoryScreen } from '../features/teacher/pickup/T04PickupHist
 import { TeacherReceiptScreen } from '../features/teacher/pickup/TeacherReceiptScreen';
 import { T09NeedMoreTimeScreen } from '../features/teacher/respond/T09NeedMoreTimeScreen';
 import { T05ScanScreen } from '../features/teacher/scan/T05ScanScreen';
+import { P18ConversationScreen } from '../features/parent/chat/P18ConversationScreen';
+import { P17MessagesScreen } from '../features/parent/chat/P17MessagesScreen';
+import { P23HistoryScreen } from '../features/parent/history/P23HistoryScreen';
+import { P24ReceiptScreen } from '../features/parent/history/P24ReceiptScreen';
+import { P01PickupScreen } from '../features/parent/journey/P01PickupScreen';
+import { P20LateScreen } from '../features/parent/late/P20LateScreen';
+import { P08PassScreen } from '../features/parent/pass/P08PassScreen';
+import { P02TripStartScreen } from '../features/parent/trip/P02TripStartScreen';
+import { P13TripOptionsScreen } from '../features/parent/trip/P13TripOptionsScreen';
+import { P15EndTripScreen } from '../features/parent/trip/P15EndTripScreen';
 import { NotFound } from './NotFound';
 import { Placeholder } from './Placeholder';
 import { ParentLayout, TeacherLayout } from './RoleLayout';
@@ -45,6 +55,17 @@ const screens: Partial<Record<string, (route: RouteSpec) => ReactNode>> = {
   '/teacher/chat/summary': () => <T17SummaryScreen />,
   '/teacher/chat/:conversationId': () => <T16ConversationScreen />,
   '/teacher/alerts': () => <AlertsScreen />,
+  // M3 · parent slices P-A…P-E
+  '/parent': () => <P01PickupScreen />,
+  '/parent/trip/start': () => <P02TripStartScreen />,
+  '/parent/trip/options': () => <P13TripOptionsScreen />,
+  '/parent/trip/end': () => <P15EndTripScreen />,
+  '/parent/late': () => <P20LateScreen />,
+  '/parent/pass': () => <P08PassScreen />,
+  '/parent/chat': () => <P17MessagesScreen />,
+  '/parent/chat/:conversationId': () => <P18ConversationScreen />,
+  '/parent/history': () => <P23HistoryScreen />,
+  '/parent/history/:pickupId': () => <P24ReceiptScreen />,
 };
 
 const toRoute = (route: RouteSpec): RouteObject => ({

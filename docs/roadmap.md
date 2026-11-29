@@ -49,15 +49,15 @@ Goal: every shared piece from [design-system.md §6](./design-system.md#6-compon
 
 Acceptance (each slice): every listed screen matches its Figma frame at 402px; all copy from the spec; loading / empty / error states; live updates from the parent tab; Playwright test for the slice's usability task(s) (Tasks 1–6).
 
-## M3 · Parent slices (parallel after M1)
+## M3 · Parent slices (parallel after M1) ◐ (all five on `feat/parent-screens`, in review)
 
 | Slice | Screens | Routes | Depends on | Status / owner |
 |---|---|---|---|---|
-| **P-A Pickup journey** | P01, P03–P07, P04a, P04b, P09, P11, P12, P16, `JourneyScene`, `OpenRow` | `/parent` | M1 | ☐ |
-| **P-B Trip setup & options** | P02, permission prompt, P10, P13, P14, P15 | `/parent/trip/*` | P-A | ☐ |
-| **P-C Pickup pass** | P08, P25, P27/E07 | `/parent/pass` | M1 | ☐ |
-| **P-D Messages & late update** | P17, P18, P19, P20, P21, P22, P26/E10 | `/parent/chat/*`, `/parent/late` | M1 | ☐ |
-| **P-E History & receipt** | P23, P24/E08 | `/parent/history/*` | M1 | ☐ |
+| **P-A Pickup journey** | P01, P03–P07, P04a, P04b, P09, P11, P12, P16, `JourneyScene`, `OpenRow` | `/parent` | M1 | ◐ Xiping (+ Claude) |
+| **P-B Trip setup & options** | P02, permission prompt, P10, P13, P14, P15 | `/parent/trip/*` | P-A | ◐ Xiping (+ Claude) |
+| **P-C Pickup pass** | P08, P25, P27/E07 | `/parent/pass` | M1 | ◐ Xiping (+ Claude) |
+| **P-D Messages & late update** | P17, P18, P19, P20, P21, P22, P26/E10 | `/parent/chat/*`, `/parent/late` | M1 | ◐ Xiping (+ Claude) |
+| **P-E History & receipt** | P23, P24/E08 | `/parent/history/*` | M1 | ◐ Xiping (+ Claude) |
 
 Acceptance: same as M2, covering usability Tasks 7–10.
 

@@ -4,8 +4,8 @@ import { api, isApiError } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { Composer, MessageBubble, Notice, TextLink } from '../../../components';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /**
  * `/teacher/chat/:conversationId` — T16 · Class chat — F(19-1346), T24 · Grade 1 — F(169-9380),

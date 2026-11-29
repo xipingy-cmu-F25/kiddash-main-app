@@ -58,3 +58,10 @@ export { IdentityPair, type PersonSummary } from './IdentityPair/IdentityPair';
 export { Scanner, type ScannerProps, type ScannerState } from './Scanner/Scanner';
 export { type CameraProblem, type CameraStatus } from './Scanner/useQrCamera';
 export { SummaryCard, type SummaryCardItem } from './SummaryCard/SummaryCard';
+export {
+  JourneyScene,
+  type JourneySceneProps,
+  type JourneyState,
+} from './JourneyScene/JourneyScene';
+export { OpenRow, type OpenRowProps } from './OpenRow/OpenRow';
+export { PickupPass, type PickupPassProps } from './PickupPass/PickupPass';

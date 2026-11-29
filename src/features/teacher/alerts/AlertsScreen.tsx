@@ -7,8 +7,8 @@ import { ScrollScreen } from '../../../app/AppShell';
 import { useTeacherClass } from '../../../app/TeacherClass';
 import { AttentionCard, List, ListRow } from '../../../components';
 import { T19ApproachingSheet } from '../respond/T19ApproachingSheet';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /** Alerts — F(169-9445) — `/teacher/alerts`: open attention items + recent activity. */
 export function AlertsScreen() {

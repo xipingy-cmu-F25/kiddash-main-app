@@ -17,13 +17,17 @@ import {
   Icon,
   ICON_NAMES,
   IdentityPair,
+  JourneyScene,
+  type JourneyState,
   List,
   ListRow,
   Logo,
   MenuButton,
   MessageBubble,
   Notice,
+  OpenRow,
   ParentNav,
+  PickupPass,
   Scanner,
   SearchField,
   SegmentedControl,
@@ -115,6 +119,7 @@ const GATE = {
  */
 export function ComponentsScreen() {
   const [count, setCount] = useState<CountKind>('attention');
+  const [journey, setJourney] = useState<JourneyState>('moving');
   const [query, setQuery] = useState('Jus');
   const [draft, setDraft] = useState('I’ll be 20 minutes late today.');
   const [sheet, setSheet] = useState(false);
@@ -459,6 +464,51 @@ export function ComponentsScreen() {
             },
           ]}
           footer="AI summaries never change pickup authorization."
+        />
+      </Specimen>
+
+      <Specimen name="JourneyScene" frame="93-1154">
+        <SegmentedControl
+          label="Journey state"
+          options={(['start', 'moving', 'near', 'atGate', 'complete', 'manual'] as const).map(
+            (value) => ({ value, label: value }),
+          )}
+          value={journey}
+          onChange={setJourney}
+        />
+        <JourneyScene
+          state={journey}
+          title="A little closer."
+          subtitle="Justin is at school"
+          etaMinutes={journey === 'moving' ? 8 : journey === 'near' ? 2 : null}
+          etaLabel="min to North gate"
+          status={journey === 'manual' ? <Chip>Location not shared</Chip> : undefined}
+          traveller={{ initials: 'DH' }}
+          child={{ initials: 'JH' }}
+        />
+      </Specimen>
+
+      <Specimen name="OpenRow" frame="199-1270">
+        <OpenRow title="Start today’s pickup" subtitle="Choose sharing or manual updates" />
+        <OpenRow title="Show pickup pass" subtitle="Ms. Chen scans it at the gate" icon="qr" />
+        <OpenRow title="Sending…" subtitle="Loading state" loading />
+        <OpenRow title="Disabled" subtitle="Not available right now" disabled />
+      </Specimen>
+
+      <Specimen name="PickupPass" frame="14-452">
+        <PickupPass
+          payload="kiddash-demo://pass/KD-DAV-JUS-1"
+          code="KD-DAV-JUS-1"
+          guardianLabel="David Han · Dad"
+          approval="On Justin’s approved pickup list"
+          status="active"
+        />
+        <PickupPass
+          payload="kiddash-demo://pass/KD-DAV-JUS-1"
+          code="KD-DAV-JUS-1"
+          guardianLabel="David Han · Dad"
+          approval="On Justin’s approved pickup list"
+          status="expired"
         />
       </Specimen>
     </main>
