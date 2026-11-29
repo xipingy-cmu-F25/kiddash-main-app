@@ -118,7 +118,8 @@ export function ComponentsScreen() {
   const [query, setQuery] = useState('Jus');
   const [draft, setDraft] = useState('I’ll be 20 minutes late today.');
   const [sheet, setSheet] = useState(false);
-  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('peek');
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
+  const [sheetOpen, setSheetOpen] = useState(true);
   const [role, setRole] = useState<'teacher' | 'parent'>('teacher');
   const [klass, setKlass] = useState('Grade 2');
 
@@ -423,10 +424,24 @@ export function ComponentsScreen() {
 
       <Specimen name="DragSheet">
         <div className={styles.sheetBox}>
-          <DragSheet snap={sheetSnap} onSnapChange={setSheetSnap} labelledBy="dragsheet-demo">
-            <h3 id="dragsheet-demo">8 still at school</h3>
-            <p>Drag the handle, or press it to step peek → half → full.</p>
-          </DragSheet>
+          <Button variant="outline" size="compact" onClick={() => setSheetOpen(true)}>
+            Open sheet
+          </Button>
+          {sheetOpen && (
+            <DragSheet
+              snap={sheetSnap}
+              onSnapChange={setSheetSnap}
+              onClose={() => setSheetOpen(false)}
+              labelledBy="dragsheet-demo"
+            >
+              <h3 id="dragsheet-demo" tabIndex={-1}>
+                Playground · 3
+              </h3>
+              <p>
+                Drag the handle (down past half closes), press it for half ↔ full, or press Escape.
+              </p>
+            </DragSheet>
+          )}
         </div>
       </Specimen>
 

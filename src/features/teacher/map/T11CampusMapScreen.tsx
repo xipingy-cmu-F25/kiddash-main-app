@@ -48,7 +48,7 @@ export function T11CampusMapScreen() {
   );
 
   const [area, setArea] = useState<string | null>(null);
-  const [snap, setSnap] = useState<SheetSnap>(() => (q || studentId ? 'half' : 'peek'));
+  const [snap, setSnap] = useState<SheetSnap>('half');
   const [query, setQuery] = useState(q);
   const [typing, setTyping] = useState(false);
   // Keep the field in step with the URL (back/forward, links from rows).
@@ -66,7 +66,7 @@ export function T11CampusMapScreen() {
   };
   const overview = () => {
     setQuery('');
-    go({}, 'peek');
+    go({}, 'half');
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -222,7 +222,7 @@ export function T11CampusMapScreen() {
       <AreaSheet titleId={titleId} area={selected} familyIds={familyIds} onClose={overview} />
     ) : null;
   } else {
-    sheet = <Overview titleId={titleId} data={data} familyIds={familyIds} onSelect={selectArea} />;
+    sheet = null;
   }
 
   return (
@@ -245,11 +245,27 @@ export function T11CampusMapScreen() {
           onSelect={selectArea}
           shrugKey={noMatch}
           coverRatio={SHEET_HALF_RATIO}
+          onDismiss={sheet ? overview : undefined}
         />
-        <DragSheet snap={snap} onSnapChange={setSnap} labelledBy={titleId}>
+        {/* T11: the map fills the page; only the class line floats on it. */}
+        <div className={m.badge}>
+          {sheet ? null : <h1 className={styles.srOnly}>Where’s everyone?</h1>}
+          <p className={m.badgeText}>
+            {data.class.name} · Last reports at {data.lastReportLabel}
+          </p>
+          {sheet ? null : (
+            <p className={styles.srOnly}>
+              {data.total} students on campus. Area totals reflect the latest staff update. Tap a
+              location or search a student.
+            </p>
+          )}
           <OfflineChip error={map.error} />
-          {sheet}
-        </DragSheet>
+        </div>
+        {sheet && (
+          <DragSheet snap={snap} onSnapChange={setSnap} onClose={overview} labelledBy={titleId}>
+            {sheet}
+          </DragSheet>
+        )}
       </div>
       <p className={styles.srOnly} role="status">
         {found
@@ -326,58 +342,6 @@ function Head({
       </div>
       {onClose && <IconButton icon="close" label={closeLabel} onClick={onClose} />}
     </div>
-  );
-}
-
-function Overview({
-  titleId,
-  data,
-  familyIds,
-  onSelect,
-}: {
-  titleId: string;
-  data: CampusMapData;
-  familyIds: Set<string>;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <>
-      <Head
-        titleId={titleId}
-        level={1}
-        title="Where’s everyone?"
-        lead={`${data.class.name} · Last reports at ${data.lastReportLabel}`}
-      />
-      <div className={m.chips} role="group" aria-label="Areas">
-        {data.areas.map((a) => (
-          <button key={a.id} type="button" className={m.chip} onClick={() => onSelect(a.id)}>
-            {a.name} <b>{a.count}</b>
-          </button>
-        ))}
-        <button
-          type="button"
-          className={`${m.chip} ${m.gateChip}`}
-          onClick={() => onSelect(data.gate.id)}
-        >
-          {data.gate.name} <b>{data.atGateCount}</b>
-        </button>
-      </div>
-      <p className={styles.text}>
-        {data.total} students on campus. Area totals reflect the latest staff update. Tap a location
-        or search a student.
-      </p>
-      {data.areas
-        .filter((a) => a.count > 0)
-        .map((a) => (
-          <section key={a.id} className={styles.tight} aria-label={`${a.name} · ${a.count}`}>
-            <h2 className={styles.eyebrow}>
-              {a.name} · {a.count}
-            </h2>
-            <StudentRows students={a.students} familyIds={familyIds} label={a.name} />
-          </section>
-        ))}
-      {honest}
-    </>
   );
 }
 
@@ -497,6 +461,8 @@ function SearchResults({
           level={1}
           title={`No matches for “${q}”`}
           lead="Try a different spelling"
+          onClose={onClear}
+          closeLabel="Close"
         />
         <div className={styles.actions}>
           <Button variant="secondary" size="compact" onClick={onClear}>

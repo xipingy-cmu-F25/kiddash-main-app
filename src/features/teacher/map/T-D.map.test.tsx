@@ -15,9 +15,23 @@ describe('T-D · Find a student', () => {
     expect(await screen.findByRole('heading', { name: 'Where’s everyone?' })).toBeInTheDocument();
     expect(screen.getByText('Grade 2 · Last reports at 3:14 PM')).toBeInTheDocument();
     expect(screen.getByText(/8 students on campus/)).toBeInTheDocument();
+    // The map fills the page: no list until an area is tapped.
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Playground, 3 students' }));
     const panel = screen.getByRole('region', { name: 'Playground · 3' });
     expect(within(panel).getByText('Justin H.')).toBeInTheDocument();
+    // × closes it and gives the full map back.
+    await userEvent.click(within(panel).getByRole('button', { name: 'Back to map' }));
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Where’s everyone?' })).toBeInTheDocument();
+  });
+
+  it('Escape closes the list', async () => {
+    renderApp('/teacher/map');
+    await userEvent.click(await screen.findByRole('button', { name: 'Library, 1 student' }));
+    expect(screen.getByRole('region', { name: 'Library · 1' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('Task 6: T11 → T12 → T13 → T14', async () => {

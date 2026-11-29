@@ -112,7 +112,8 @@ Prototype: [Kiddash Map Prototype](https://claude.ai/artifact/CDu9f4CHWKsbGXAP2h
 - **Focus**: picking an area, the gate or a student pans the camera (`--kd-camera-time`) so the target sits above the half sheet, dims the other areas, and lights a honey dotted route to the gate.
 - **Find** (T13): three honey ripples on the student, then a pin pops up with name and report time; a status line repeats it for screen readers. **No match** (E01): the areas shrug.
 - **Live**: a new staff report (`reportLocation`, or `/dev` “Noah reported in Library”) hops the avatar to its new area and bumps both counts.
-- **DragSheet**: peek (`--kd-sheet-peek`), half (47%, `SHEET_HALF_RATIO`) or full. Drag the handle, or press it to step through. The sheet is a region named by its heading and always holds the full list, so the map is never the only way in.
+- **Full-screen map (Xiping)**: on load the campus fills the whole Map page; only a small “Grade 2 · Last reports at 3:14 PM” label floats on it (the “Where’s everyone?” heading and the “8 students on campus…” line are for screen readers). There is no list until something is picked.
+- **DragSheet**: pops up (slides in) only when an area or the gate is tapped, or a search / suggestion is used: half (47%, `SHEET_HALF_RATIO`) or full. It closes with its ×, a swipe down past half, a tap on the lawn, or Escape, and focus goes back to what opened it. The sheet is a region named by its heading and holds the full list for that pick, so the map is never the only way in.
 - Reduced motion: no ripples, hop, bump, shrug, glow or marching route; the camera jumps.
 
 ## 5. Elevation and touch

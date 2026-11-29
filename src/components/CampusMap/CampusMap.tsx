@@ -54,6 +54,8 @@ export interface CampusMapProps {
    * keeps the target above it. Matches DragSheet's half height.
    */
   coverRatio?: number;
+  /** Tap on the lawn (not an area or the gate), e.g. to close a sheet. Escape does the same. */
+  onDismiss?: () => void;
 }
 
 type Box = readonly [x: number, y: number, w: number, h: number];
@@ -134,6 +136,7 @@ export function CampusMap({
   onSelect,
   shrugKey = null,
   coverRatio = 0.47,
+  onDismiss,
 }: CampusMapProps) {
   const root = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -321,7 +324,15 @@ export function CampusMap({
   const walks = ['M53 2V81', 'M3.5 35.5H96.5', ...placed.map(({ place }) => place.route)];
 
   return (
-    <div ref={root} className={styles.map} data-focus={focusId ? true : undefined}>
+    <div
+      ref={root}
+      className={styles.map}
+      data-focus={focusId ? true : undefined}
+      // Mouse/touch convenience only; keyboard users close the sheet with its × or Escape.
+      onClick={(event) => {
+        if (onDismiss && !(event.target as Element).closest('[data-zone]')) onDismiss();
+      }}
+    >
       <div ref={layer} className={styles.campus}>
         <div className={styles.lawn} aria-hidden="true" />
         <svg

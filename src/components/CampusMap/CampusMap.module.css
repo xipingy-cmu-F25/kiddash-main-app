@@ -1,7 +1,7 @@
 /*
  * Illustrated campus (design-system §5 “Campus map”). Chunky landmarks: bold ink outline,
  * round corners, flat token colour blocks with a darker lip. Tokens only.
- * The parent sizes .map; set --campus-inset on it to keep the drawing above a peeking sheet.
+ * The parent sizes .map; set --campus-top / --campus-inset on it to leave room above / below.
  */
 
 .map {
@@ -15,10 +15,10 @@
 
 .campus {
   position: absolute;
-  top: 0;
+  top: var(--campus-top, 0rem);
   right: 0;
   left: 0;
-  height: calc(100% - var(--campus-inset, 0rem));
+  height: calc(100% - var(--campus-top, 0rem) - var(--campus-inset, 0rem));
   transform-origin: 0 0;
   transition: transform var(--kd-camera-time) var(--kd-ease);
 }

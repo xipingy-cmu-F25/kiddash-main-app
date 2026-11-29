@@ -83,7 +83,6 @@ export const layout = {
   lip: 3,
   walkWidth: 12,
   walkEdge: 15,
-  sheetPeek: 172,
 } as const;
 
 export const staleOpacity = 0.45;

@@ -121,7 +121,6 @@
   --kd-lip: 0.1875rem;               /* chunky 3D bottom edge under map labels */
   --kd-walk-width: 0.75rem;          /* campus walkway */
   --kd-walk-edge: 0.9375rem;         /* walkway incl. its border */
-  --kd-sheet-peek: 10.75rem;         /* map sheet, collapsed */
   --kd-sheet-shadow: 0 -8px 24px #3e322a1f;
 
   /* ---------- Focus (design-system §10) ---------- */

@@ -104,18 +104,31 @@ test('map: a staff report in another tab hops Noah to the Library', async ({ con
   await expect(map.getByRole('button', { name: 'Playground, 2 students' })).toBeVisible();
 });
 
-test('map: the sheet drags up and the handle steps through heights', async ({ page }) => {
+test('map: the list pops up from an area and closes by swipe or a tap on the map', async ({
+  page,
+}) => {
   await page.goto('/teacher/map');
-  const sheet = page.getByRole('region', { name: 'Where’s everyone?' });
-  const before = (await sheet.boundingBox())!.height;
+  await expect(page.getByRole('button', { name: 'Playground, 3 students' })).toBeVisible();
+  await expect(page.getByRole('region')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Playground, 3 students' }).click();
+  const sheet = page.getByRole('region', { name: 'Playground · 3' });
+  await expect(sheet).toBeVisible();
+  // Handle press: half → full.
+  const half = (await sheet.boundingBox())!.height;
   await page.getByRole('button', { name: 'Show more' }).click();
-  await expect.poll(async () => (await sheet.boundingBox())!.height).toBeGreaterThan(before + 100);
-  const handle = (await page.getByRole('button', { name: 'Show more' }).boundingBox())!;
+  await expect.poll(async () => (await sheet.boundingBox())!.height).toBeGreaterThan(half + 100);
+  // Swipe the handle down to the bottom: closes.
+  const handle = (await page.getByRole('button', { name: 'Show less' }).boundingBox())!;
   await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
   await page.mouse.down();
-  await page.mouse.move(handle.x + handle.width / 2, 60, { steps: 8 });
+  await page.mouse.move(handle.x + handle.width / 2, 860, { steps: 10 });
   await page.mouse.up();
-  await expect(page.getByRole('button', { name: 'Show less' })).toBeVisible();
+  await expect(page.getByRole('region')).toHaveCount(0);
+  // Open again, then tap the lawn: closes.
+  await page.getByRole('button', { name: 'Library, 1 student' }).click();
+  await expect(page.getByRole('region', { name: 'Library · 1' })).toBeVisible();
+  await page.mouse.click(200, 200);
+  await expect(page.getByRole('region')).toHaveCount(0);
 });
 
 test('two tabs stay in sync: a handoff in one tab updates the other', async ({ context }) => {

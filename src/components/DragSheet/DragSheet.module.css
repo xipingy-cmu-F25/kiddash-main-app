@@ -1,4 +1,4 @@
-/* Map sheet (design-system §5 “Campus map”). Heights: peek token, 47% (SHEET_HALF_RATIO), full. */
+/* Map sheet (design-system §4 “Campus map”). Pops up on tap; heights 47% (SHEET_HALF_RATIO) or full. */
 .sheet {
   position: absolute;
   right: 0;
@@ -7,16 +7,18 @@
   z-index: 4;
   display: flex;
   flex-direction: column;
-  height: var(--kd-sheet-peek);
-  min-height: var(--kd-sheet-peek);
+  height: 47%;
   border-radius: var(--kd-radius-24) var(--kd-radius-24) 0 0;
   background: var(--kd-surface);
   box-shadow: var(--kd-sheet-shadow);
   transition: height var(--kd-entrance-time) var(--kd-ease);
+  animation: rise var(--kd-entrance-time) var(--kd-ease);
 }
 
-.sheet[data-snap='half'] {
-  height: 47%;
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 .sheet[data-snap='full'] {

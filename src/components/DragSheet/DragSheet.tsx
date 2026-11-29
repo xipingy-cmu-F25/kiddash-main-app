@@ -1,7 +1,7 @@
-import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import styles from './DragSheet.module.css';
 
-export type SheetSnap = 'peek' | 'half' | 'full';
+export type SheetSnap = 'half' | 'full';
 
 /** Half height as a share of the parent (CampusMap's `coverRatio` uses the same value). */
 export const SHEET_HALF_RATIO = 0.47;
@@ -9,28 +9,38 @@ export const SHEET_HALF_RATIO = 0.47;
 export interface DragSheetProps {
   snap: SheetSnap;
   onSnapChange: (snap: SheetSnap) => void;
+  /** Swipe down past half, or Escape. The screen unmounts the sheet. */
+  onClose: () => void;
   /** id of the heading inside the sheet that names it (the sheet is a region). */
   labelledBy: string;
   children: ReactNode;
 }
 
-const NEXT: Record<SheetSnap, SheetSnap> = { peek: 'half', half: 'full', full: 'peek' };
-
 /**
- * Non-modal sheet docked over a map (T11–T13, like Find My): peek, half or full height.
- * Drag the handle, or press it (keyboard and screen readers) to step through the heights.
- * The parent must be positioned; the sheet fills its width.
+ * Non-modal sheet that pops up over a map (T11–T13, like Find My): half or full height.
+ * Render it only while something is selected; it slides up on mount and takes focus to its
+ * heading, and gives focus back on close. Drag the handle (down past half closes it), press
+ * the handle to switch half ↔ full, or press Escape. The parent must be positioned.
  */
-export function DragSheet({ snap, onSnapChange, labelledBy, children }: DragSheetProps) {
+export function DragSheet({ snap, onSnapChange, onClose, labelledBy, children }: DragSheetProps) {
   const sheet = useRef<HTMLElement>(null);
   const dragged = useRef(false);
 
+  // Move focus to the heading on open; give it back to the trigger on close.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    document.getElementById(labelledBy)?.focus({ preventScroll: true });
+    return () => {
+      if (before?.isConnected && before !== document.body) before.focus({ preventScroll: true });
+    };
+    // Only on mount/unmount: a new heading inside the same sheet keeps the current focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const heights = () => {
-    const el = sheet.current;
-    const parent = el?.parentElement?.clientHeight ?? 0;
-    const peek = el ? parseFloat(getComputedStyle(el).minHeight) || 0 : 0;
+    const parent = sheet.current?.parentElement?.clientHeight ?? 0;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    return { peek, half: parent * SHEET_HALF_RATIO, full: parent - 0.75 * rem };
+    return { half: parent * SHEET_HALF_RATIO, full: parent - 0.75 * rem };
   };
 
   // Track the drag on the window: a tap stays a click on the handle button, and the finger can
@@ -47,8 +57,7 @@ export function DragSheet({ snap, onSnapChange, labelledBy, children }: DragShee
         el.dataset.dragging = 'true';
       }
       if (!d.moved) return;
-      const h = heights();
-      el.style.height = `${Math.min(h.full, Math.max(h.peek, d.h - dy))}px`;
+      el.style.height = `${Math.min(heights().full, Math.max(0, d.h - dy))}px`;
     };
     const end = () => {
       window.removeEventListener('pointermove', move);
@@ -59,11 +68,9 @@ export function DragSheet({ snap, onSnapChange, labelledBy, children }: DragShee
       dragged.current = true;
       const now = el.getBoundingClientRect().height;
       const h = heights();
-      const best = (Object.keys(h) as SheetSnap[]).reduce((a, b) =>
-        Math.abs(h[a] - now) <= Math.abs(h[b] - now) ? a : b,
-      );
       el.style.height = '';
-      onSnapChange(best);
+      if (now < h.half * 0.7) onClose();
+      else onSnapChange(Math.abs(h.half - now) <= Math.abs(h.full - now) ? 'half' : 'full');
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
@@ -71,19 +78,30 @@ export function DragSheet({ snap, onSnapChange, labelledBy, children }: DragShee
   };
 
   return (
-    <section ref={sheet} className={styles.sheet} data-snap={snap} aria-labelledby={labelledBy}>
+    <section
+      ref={sheet}
+      className={styles.sheet}
+      data-snap={snap}
+      aria-labelledby={labelledBy}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
+    >
       <div className={styles.grab} onPointerDown={onPointerDown}>
         <button
           type="button"
           className={styles.handle}
           aria-label={snap === 'full' ? 'Show less' : 'Show more'}
-          aria-expanded={snap !== 'peek'}
+          aria-expanded={snap === 'full'}
           onClick={() => {
             if (dragged.current) {
               dragged.current = false;
               return;
             }
-            onSnapChange(NEXT[snap]);
+            onSnapChange(snap === 'full' ? 'half' : 'full');
           }}
         />
       </div>
