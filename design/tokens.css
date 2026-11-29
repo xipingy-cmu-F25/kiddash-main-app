@@ -104,6 +104,13 @@
   --kd-gutter: 1.5rem;               /* 24px side margin → 354px content at 402px */
   --kd-header-height: 3.25rem;       /* 52px app header */
   --kd-nav-height: 5rem;             /* nav min-height; + safe-area inset */
+  --kd-hairline: 0.0625rem;          /* 1px separators and borders */
+  --kd-accent-bar: 0.25rem;          /* 4px Notice / error left bar */
+  --kd-count-height: 7rem;           /* 112px count tile */
+  --kd-open-row-height: 4.5rem;      /* 72px open row */
+  --kd-row-height: 3.5rem;           /* 56px list row minimum */
+  --kd-press-shift: 0.25rem;         /* 4px pressed translateY */
+  --kd-sheet-max-height: 85dvh;      /* bottom sheet cap */
 
   /* ---------- Focus (design-system §10) ---------- */
   --kd-focus-color: var(--kd-ink);

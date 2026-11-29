@@ -1,12 +1,54 @@
-.links {
+.page {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--kd-gutter) var(--kd-space-32);
+  gap: var(--kd-space-24);
+  min-height: 100dvh;
+  padding: max(var(--kd-space-48), env(safe-area-inset-top)) var(--kd-gutter)
+    max(var(--kd-space-32), env(safe-area-inset-bottom));
 }
 
-.links a {
+.logo {
+  align-self: center;
+  margin-bottom: var(--kd-space-16);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--kd-text-heading-size);
+  line-height: var(--kd-text-heading-lh);
+}
+
+.account {
   display: flex;
   align-items: center;
-  min-height: var(--kd-touch-min);
-  font-weight: var(--kd-weight-semibold);
+  gap: var(--kd-space-16);
+  padding: var(--kd-space-16);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-24);
+}
+
+.accountText {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-weight: var(--kd-weight-bold);
+}
+
+.detail {
+  margin: 0;
+  color: var(--kd-muted);
+}
+
+.footnote {
+  margin: auto 0 0;
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  text-align: center;
+}
+
+.devLink {
+  align-self: center;
 }

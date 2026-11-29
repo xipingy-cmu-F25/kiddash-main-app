@@ -69,6 +69,12 @@ export const layout = {
   controlCompact: 48,
   touchMin: 48,
   focusWidth: 3,
+  hairline: 1,
+  accentBar: 4,
+  countHeight: 112,
+  openRowHeight: 72,
+  rowHeight: 56,
+  pressShift: 4,
   focusOffset: 4,
 } as const;
 

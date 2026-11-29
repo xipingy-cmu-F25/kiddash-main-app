@@ -1,0 +1,58 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+
+.inline {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.block {
+  display: block;
+  border-radius: var(--kd-radius-8);
+  background: var(--kd-neutral-100);
+}
+
+.line {
+  height: var(--kd-text-body-lh);
+}
+
+.title {
+  width: 60%;
+  height: var(--kd-text-title-lh);
+}
+
+.card {
+  height: var(--kd-count-height);
+  border-radius: var(--kd-radius-24);
+}
+
+.tile {
+  height: var(--kd-count-height);
+  border-radius: var(--kd-radius-24);
+}
+
+.row {
+  height: var(--kd-row-height);
+}
+
+.avatar {
+  width: var(--kd-avatar);
+  height: var(--kd-avatar);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .block {
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}

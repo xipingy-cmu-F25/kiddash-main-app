@@ -1,0 +1,41 @@
+// Shared UI. Import from here: `import { Button, ListRow } from '../../components';`
+// Names match the Figma components (design-system.md §6). Preview them all at /dev/components.
+export { AppHeader, type AppHeaderProps } from './AppHeader/AppHeader';
+export {
+  AttentionCard,
+  type AttentionCardProps,
+  type AttentionKind,
+} from './AttentionCard/AttentionCard';
+export { Avatar, type AvatarProps } from './Avatar/Avatar';
+export { BottomSheet, type BottomSheetProps } from './BottomSheet/BottomSheet';
+export { ParentNav, TeacherNav } from './BottomNav/BottomNav';
+export { PARENT_NAV, TEACHER_NAV, type ParentTab, type TeacherTab } from './BottomNav/navItems';
+export { Button, type ButtonProps, type ButtonVariant } from './Button/Button';
+export { Chip, type ChipTone } from './Chip/Chip';
+export { Composer, type ComposerProps } from './Composer/Composer';
+export { CountTile, CountTiles, type CountTileProps } from './CountTile/CountTile';
+export { COUNT_LABELS, type CountKind } from './CountTile/countLabels';
+export { Icon, type IconProps } from './Icon/Icon';
+export { ICON_NAMES, type IconName } from './Icon/iconNames';
+export { IconButton, type IconButtonProps } from './IconButton/IconButton';
+export { List, ListRow, type ListRowProps, type ListRowVariant } from './ListRow/ListRow';
+export { Logo } from './Logo/Logo';
+export { MenuButton, type MenuButtonProps, type MenuItem } from './Menu/MenuButton';
+export { MessageBubble, type MessageBubbleProps } from './MessageBubble/MessageBubble';
+export { Notice, type NoticeProps, type NoticeTone } from './Notice/Notice';
+export { SearchField, type SearchFieldProps } from './SearchField/SearchField';
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentOption,
+} from './SegmentedControl/SegmentedControl';
+export {
+  Skeleton,
+  SkeletonBlock,
+  type SkeletonProps,
+  type SkeletonShape,
+} from './Skeleton/Skeleton';
+export { Spinner } from './Spinner/Spinner';
+export { TextLink, type TextLinkProps } from './TextLink/TextLink';
+export { VisuallyHidden } from './VisuallyHidden/VisuallyHidden';
+export { cx } from './cx';

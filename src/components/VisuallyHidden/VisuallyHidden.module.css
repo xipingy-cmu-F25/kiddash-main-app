@@ -1,0 +1,11 @@
+.hidden {
+  position: absolute;
+  width: var(--kd-hairline);
+  height: var(--kd-hairline);
+  padding: 0;
+  margin: calc(var(--kd-hairline) * -1);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

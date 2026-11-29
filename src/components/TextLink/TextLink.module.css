@@ -1,0 +1,10 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  min-height: var(--kd-touch-min);
+  color: var(--kd-text);
+  font-weight: var(--kd-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--kd-space-4);
+}

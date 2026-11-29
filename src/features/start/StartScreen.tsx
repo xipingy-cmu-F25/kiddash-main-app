@@ -1,21 +1,70 @@
-import { Link } from 'react-router-dom';
-import { Placeholder } from '../../app/Placeholder';
-import type { RouteSpec } from '../../app/routes';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getLastRole, rememberRole, type DemoRole } from '../../app/session';
+import { Avatar, Button, Logo, SegmentedControl, TextLink } from '../../components';
 import styles from './StartScreen.module.css';
 
-/**
- * M0 placeholder for the start page (product-spec §3.1). M1 replaces this with the
- * login-style page: Teacher / Parent switch, demo account card, "Continue as …".
- */
-export function StartScreen({ route }: { route: RouteSpec }) {
+/** Demo accounts (product-spec §3.1). No password: the MVP is a demo on fictional data. */
+const ACCOUNTS: Record<
+  DemoRole,
+  { heading: string; name: string; initials: string; detail: string; to: string }
+> = {
+  teacher: {
+    heading: 'Sign in as a teacher',
+    name: 'Ms. Chen',
+    initials: 'MC',
+    detail: 'Grade 2 · Kiddash Demo School',
+    to: '/teacher',
+  },
+  parent: {
+    heading: 'Sign in as a parent',
+    name: 'David Han',
+    initials: 'DH',
+    detail: 'Dad of Justin H. · Grade 2',
+    to: '/parent',
+  },
+};
+
+/** `/` — login-style start page with Teacher / Parent variations (Q6). */
+export function StartScreen() {
+  const navigate = useNavigate();
+  const [role, setRole] = useState<DemoRole>(getLastRole);
+  const account = ACCOUNTS[role];
+
   return (
-    <>
-      <Placeholder route={route} />
-      <nav aria-label="Demo roles" className={styles.links}>
-        <Link to="/teacher">Teacher · Ms. Chen</Link>
-        <Link to="/parent">Parent · David Han</Link>
-        <Link to="/dev">Demo controls</Link>
-      </nav>
-    </>
+    <main className={styles.page}>
+      <Logo className={styles.logo} />
+      <SegmentedControl
+        label="Sign in as"
+        value={role}
+        onChange={setRole}
+        options={[
+          { value: 'teacher', label: 'Teacher' },
+          { value: 'parent', label: 'Parent' },
+        ]}
+      />
+      <h1 className={styles.heading}>{account.heading}</h1>
+      <div className={styles.account}>
+        <Avatar initials={account.initials} />
+        <div className={styles.accountText}>
+          <p className={styles.name}>{account.name}</p>
+          <p className={styles.detail}>{account.detail}</p>
+        </div>
+      </div>
+      <Button
+        variant="primary"
+        fullWidth
+        onClick={() => {
+          rememberRole(role);
+          void navigate(account.to);
+        }}
+      >
+        Continue as {account.name}
+      </Button>
+      <p className={styles.footnote}>Demo accounts · fictional data</p>
+      <TextLink to="/dev" className={styles.devLink}>
+        Demo controls
+      </TextLink>
+    </main>
   );
 }

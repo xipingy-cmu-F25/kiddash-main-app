@@ -1,0 +1,33 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--kd-surface);
+}
+
+.shell[data-nav] {
+  --shell-nav-offset: calc(var(--kd-nav-height) + env(safe-area-inset-bottom));
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--kd-space-16);
+  padding: var(--kd-space-16) var(--kd-gutter) var(--kd-space-24);
+}
+
+.action {
+  position: sticky;
+  bottom: var(--shell-nav-offset, 0);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  margin: auto calc(var(--kd-gutter) * -1) calc(var(--kd-space-24) * -1);
+  padding: var(--kd-space-12) var(--kd-gutter);
+  background: var(--kd-surface);
+}
+
+.action > * {
+  width: 100%;
+}

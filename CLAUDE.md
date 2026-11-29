@@ -16,7 +16,7 @@ Kiddash is a school-dismissal pickup app with a **teacher** side and a **parent*
 - **Safety rules in product-spec §2 are non-negotiable.** Only `confirmHandoff` records a pickup. Never show approaching as arrived. Never compute counts in the UI.
 - **Tokens only.** No raw hex, px spacing, radius or shadow in components. Use `var(--kd-*)` from `design/tokens.css`. Need a new value? Add a token in its own PR.
 - **Reuse components** from `src/components/` (names match Figma). Don't create a one-off button, card or list row. If a shared component can't express the design, extend it (with a story on `/dev/components`) instead of forking it.
-- **Data only through `src/api/`.** Never import `kiddash-mock-backend` from a screen, never touch `localStorage` for app data, always handle loading / empty / error / offline.
+- **Data only through `src/api/`.** Never import `kiddash-mock-backend` from a screen, never read or write `localStorage` yourself (only the mock backend does, behind `src/api/`), always handle loading / empty / error / offline.
 - **Copy comes from Figma** exactly as written in product-spec.md (curly quotes, “·”). Don't invent labels.
 - **Stay in your slice.** Only edit routes/screens your roadmap slice owns. Changes to shared components, tokens, the API wrapper, routes or the mock backend go in a separate, small PR and need a reviewer.
 - **Name things by screen ID**: `T01PickupScreen.tsx`, tests `T01.pickup.spec.ts`, branch `feat/T-A-pickup-board`, PR title `T-A: T01–T04 pickup board`.
@@ -43,4 +43,11 @@ npm run test:e2e     # Playwright smoke tests at 402 × 874
 
 ## Status
 
-M0 scaffold is in place: every route in product-spec §3.3 renders a placeholder (`src/app/routes.ts`), and `src/api/` is wired to the mock backend. Next is M1 (app shell, shared components, start page, `/dev`). To build a screen, add it to the `screens` map in `src/app/router.tsx` for the routes your slice owns.
+M0 (scaffold) is merged. M1 adds the shared pieces:
+
+- `src/components/` — every shared component (import from `src/components/index.ts`); see them all at `/dev/components`.
+- `src/app/RoleLayout.tsx` — teacher and parent layouts (header, bottom nav, Close × on focused flows). A screen renders only its content; use `PinnedAction` from `src/app/AppShell.tsx` for the main action and `useTeacherClass()` for the selected class.
+- `/` start page and `/dev` demo controls.
+- A test fails if any `*.module.css` contains a raw hex colour or px value.
+
+To build a screen, add it to the `screens` map in `src/app/router.tsx` for the routes your slice owns.
