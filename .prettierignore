@@ -1,0 +1,9 @@
+dist
+coverage
+playwright-report
+test-results
+package-lock.json
+kiddash-mock-backend
+docs
+# Hand-aligned token tables (source of truth for values)
+design

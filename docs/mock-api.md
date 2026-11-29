@@ -11,7 +11,7 @@ The app has no server. All data comes from the mock backend already in this repo
 5. **Live updates:** subscribe once per screen and refetch on change. This is how teacher and parent tabs stay in sync.
 6. **Changing the backend** (new call, new field, seed change) is its own PR that also updates this doc and `npm test` in `kiddash-mock-backend/`. Keep function names stable; add, don't rename.
 
-## 2. Wiring (to be created in the scaffold step)
+## 2. Wiring
 
 ```ts
 // src/api/client.ts — the only file that imports the mock

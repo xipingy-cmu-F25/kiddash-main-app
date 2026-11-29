@@ -6,17 +6,17 @@ Status legend: ☐ not started · ◐ in progress · ☑ done. Update the status
 
 ---
 
-## M0 · Scaffold (one owner, blocks everything) ☐
+## M0 · Scaffold (one owner, blocks everything) ◐ (built on `chore/m0-scaffold`; CI goes green on the first PR)
 
 Goal: an empty app that runs, with tooling everyone uses.
 
-- Vite + React 18 + TypeScript (strict), npm, Node 20 LTS (`.nvmrc`).
-- React Router v6 with the route map from [product-spec.md §3.3](./product-spec.md#33-route-map) as placeholder pages titled with their screen IDs.
+- Vite 8 + React 19 + TypeScript 6 (strict, `noUncheckedIndexedAccess`), npm, Node 22 LTS (`.nvmrc`). TypeScript stays on 6.0.x until typescript-eslint supports 7.
+- React Router 7 (`react-router-dom`) with the route map from [product-spec.md §3.3](./product-spec.md#33-route-map) as placeholder pages titled with their screen IDs. The table lives in `src/app/routes.ts`; slices swap in screens in `src/app/router.tsx`.
 - Styling: plain CSS + CSS Modules, `design/tokens.css` imported once in `src/main.tsx`. No Tailwind, no CSS-in-JS, no UI kit.
 - Nunito Sans self-hosted via `@fontsource/nunito-sans` (400/600/700).
-- `src/api/client.ts`, `src/api/useApi.ts`, `src/api/types.ts`, `kiddash-mock-backend/src/index.d.ts` as described in [mock-api.md §2](./mock-api.md#2-wiring-to-be-created-in-the-scaffold-step).
+- `src/api/client.ts`, `src/api/useApi.ts`, `src/api/types.ts`, `kiddash-mock-backend/src/index.d.ts` as described in [mock-api.md §2](./mock-api.md#2-wiring).
 - Quality gates: ESLint + Prettier, `tsc --noEmit`, Vitest + React Testing Library, Playwright (one smoke test), GitHub Actions CI running lint, typecheck, unit tests, `kiddash-mock-backend` `npm test`, and build.
-- Scripts: `dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `test:e2e`.
+- Scripts: `dev`, `dev:https` (LAN + self-signed HTTPS so phone cameras work), `build`, `preview`, `lint`, `format`, `format:check`, `typecheck`, `test`, `test:backend`, `test:e2e`.
 - Deploy preview: GitHub Pages or Vercel (decide in PR; see open question Q7).
 
 **Done when:** `npm run dev` shows the start page placeholder, every route renders its placeholder, CI is green.
