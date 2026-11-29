@@ -1,0 +1,117 @@
+/* Layout pieces the parent screens share (on top of features/shared/screen.module.css). Tokens only. */
+
+.child {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-surface-subtle);
+}
+
+.childText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.childName {
+  margin: 0;
+  font-weight: var(--kd-weight-bold);
+}
+
+.childDetail {
+  margin: 0;
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+
+/* Two text links under the main open row (“Running late?” · “Trip options”). */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--kd-space-8) var(--kd-space-16);
+}
+
+/* Teacher reply: avatar + bubble, like a chat line. */
+.reply {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--kd-space-8);
+}
+
+.reply > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The two journey choices on P02, each with its footnote. */
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  text-align: center;
+}
+
+.promptIcon {
+  display: grid;
+  place-items: center;
+  width: var(--kd-space-56);
+  height: var(--kd-space-56);
+  margin: 0 auto;
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: 50%;
+  background: var(--kd-honey);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+}
+
+/* Read-only class announcement footer and private-chat privacy line. */
+.footnote {
+  margin: 0;
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  text-align: center;
+}
+
+.preview {
+  display: flex;
+  margin: 0;
+  font-size: var(--kd-text-body-size);
+  line-height: var(--kd-text-body-lh);
+  align-items: center;
+  gap: var(--kd-space-8);
+  font-weight: var(--kd-weight-bold);
+}
+
+.unavailable {
+  display: grid;
+  place-items: center;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-24) var(--kd-space-16);
+  border: var(--kd-outline-bold) dashed var(--kd-line);
+  border-radius: var(--kd-radius-28);
+  text-align: center;
+}
+
+/* A link-looking button for in-screen steps (“Edit draft”), matching TextLink. */
+.linkButton {
+  min-height: var(--kd-touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-text);
+  font: inherit;
+  font-weight: var(--kd-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--kd-space-4);
+  cursor: pointer;
+}

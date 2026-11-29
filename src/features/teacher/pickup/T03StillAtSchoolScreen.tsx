@@ -4,8 +4,8 @@ import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { useTeacherClass } from '../../../app/TeacherClass';
 import { Avatar, List, ListRow, SearchField, TextLink } from '../../../components';
-import { ApiContent } from '../shared/ScreenStates';
-import styles from '../shared/screen.module.css';
+import { ApiContent } from '../../shared/ScreenStates';
+import styles from '../../shared/screen.module.css';
 
 /** T03 · Still at school — F(19-223). Alphabetical roster with the API's status line. */
 export function T03StillAtSchoolScreen() {

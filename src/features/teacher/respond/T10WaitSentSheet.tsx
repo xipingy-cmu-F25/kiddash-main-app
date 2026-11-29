@@ -1,5 +1,5 @@
 import { BottomSheet, Button } from '../../../components';
-import styles from '../shared/screen.module.css';
+import styles from '../../shared/screen.module.css';
 import sheet from './respond.module.css';
 
 /** T10 · Wait update delivered — F(44-3161). Sheet on T01 after T09 “Send update”. */

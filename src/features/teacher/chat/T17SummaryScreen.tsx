@@ -3,7 +3,7 @@ import { api } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { useTeacherClass } from '../../../app/TeacherClass';
 import { Button, List, ListRow, Notice, Spinner, SummaryCard, TextLink } from '../../../components';
-import styles from '../shared/screen.module.css';
+import styles from '../../shared/screen.module.css';
 
 /**
  * T17 · Today’s pickup changes — F(19-1413) — `/teacher/chat/summary`, and

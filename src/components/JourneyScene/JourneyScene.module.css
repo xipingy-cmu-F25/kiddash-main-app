@@ -1,0 +1,229 @@
+/*
+ * Parent journey hero (design-system §5 “Journey scene”). Same chunky style as the campus map:
+ * bold ink outline, round corners, flat token colours, a darker lip. Tokens only.
+ */
+
+.journey {
+  margin: 0;
+  overflow: hidden;
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-28);
+  background: var(--kd-surface);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+}
+
+.caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-12) var(--kd-space-16) var(--kd-space-8);
+}
+
+.captionText {
+  min-width: 0;
+}
+
+.title,
+.subtitle,
+.eta {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--kd-text-body-size);
+  line-height: var(--kd-text-body-lh);
+  font-weight: var(--kd-weight-bold);
+}
+
+.subtitle {
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  font-weight: var(--kd-weight-semibold);
+}
+
+.eta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kd-space-4);
+}
+
+.etaNumber {
+  font-size: var(--kd-text-display-size);
+  line-height: 1;
+  font-weight: var(--kd-weight-bold);
+}
+
+.scene {
+  position: relative;
+  aspect-ratio: 36 / 17;
+  border-top: var(--kd-outline-bold) solid var(--kd-ink);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.o {
+  stroke: var(--kd-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sky {
+  fill: var(--kd-sky);
+}
+
+.sun {
+  fill: var(--kd-honey);
+}
+
+.cloud {
+  fill: var(--kd-white);
+}
+
+.hill {
+  fill: var(--kd-sage);
+}
+
+.ground {
+  fill: var(--kd-mist);
+}
+
+.cream {
+  fill: var(--kd-cream);
+}
+
+.clay {
+  fill: var(--kd-clay);
+}
+
+.honey {
+  fill: var(--kd-honey);
+}
+
+.lipFill {
+  fill: var(--kd-ink);
+  opacity: 0.22;
+}
+
+.roadEdge,
+.road,
+.dash {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.roadEdge {
+  stroke: var(--kd-ink);
+  stroke-width: calc(var(--kd-walk-edge) + var(--kd-outline-bold));
+}
+
+.road {
+  stroke: var(--kd-paper);
+  stroke-width: var(--kd-walk-edge);
+}
+
+.dash {
+  stroke: var(--kd-line);
+  stroke-width: var(--kd-outline-bold);
+  stroke-dasharray: 6 8;
+}
+
+/* Manual updates: no location, so the road is only dashed and the traveller greys out. */
+.journey[data-state='manual'] .road {
+  stroke: var(--kd-surface-subtle);
+}
+
+.gate {
+  position: absolute;
+  left: 63%;
+  top: 30%;
+  width: 34%;
+}
+
+.gate svg {
+  width: 100%;
+}
+
+/* The parent's avatar in a chunky pin; it slides along the road between states. */
+.traveller {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  transition:
+    left var(--kd-camera-time) var(--kd-ease-spring),
+    top var(--kd-camera-time) var(--kd-ease-spring);
+}
+
+.bubble {
+  display: flex;
+  padding: calc(var(--kd-space-4) / 2);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-honey);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+}
+
+.bubble > * + * {
+  margin-left: calc(var(--kd-space-4) * -1.5);
+  box-shadow: 0 0 0 var(--kd-avatar-ring) var(--kd-honey);
+}
+
+.tail {
+  width: var(--kd-space-8);
+  height: var(--kd-space-8);
+  margin-top: calc(var(--kd-space-4) * -0.75);
+  border-right: var(--kd-outline-bold) solid var(--kd-ink);
+  border-bottom: var(--kd-outline-bold) solid var(--kd-ink);
+  background: var(--kd-honey);
+  transform: rotate(45deg);
+}
+
+.journey[data-state='manual'] .bubble,
+.journey[data-state='manual'] .tail {
+  background: var(--kd-neutral-100);
+  filter: grayscale(1);
+}
+
+.together .bubble {
+  background: var(--kd-mist);
+  animation: cheer 900ms var(--kd-ease-spring) 1;
+}
+
+.together .tail {
+  background: var(--kd-mist);
+}
+
+@keyframes cheer {
+  40% {
+    transform: translateY(calc(var(--kd-space-8) * -1)) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traveller {
+    transition: none;
+  }
+
+  .together .bubble {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .journey,
+  .bubble {
+    border-color: CanvasText;
+  }
+}

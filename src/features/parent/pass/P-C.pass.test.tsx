@@ -1,0 +1,54 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { api } from '../../../api/client';
+import { renderApp } from '../../../test/render';
+
+describe('P-C · Pickup pass', () => {
+  beforeEach(() => {
+    api.dev.reset('teacher-start');
+    api.dev.setLatency(0);
+  });
+
+  it('Task 8: P05 → P08 shows the right child and guardian with a QR', async () => {
+    renderApp('/parent');
+    await userEvent.click(await screen.findByRole('link', { name: /Show pickup pass/ }));
+    expect(await screen.findByRole('heading', { name: 'Your pickup pass.' })).toBeInTheDocument();
+    expect(screen.getByText('Justin H. · Today · North gate')).toBeInTheDocument();
+    expect(screen.getByText('David Han · Dad')).toBeInTheDocument();
+    expect(screen.getByText(/On Justin’s approved pickup list/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Pickup pass QR code KD-/ })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Pickup is recorded only after the teacher confirms the handoff/),
+    ).toBeInTheDocument();
+  });
+
+  it('P08’s QR is the pass the teacher scanner accepts', async () => {
+    const pass = await api.parent.getPass();
+    const scan = await api.teacher.scanPass(pass.qrPayload);
+    expect(scan.result).toBe('verified');
+  });
+
+  it('P27: an expired pass can be refreshed', async () => {
+    api.dev.expirePass('stu_justin');
+    renderApp('/parent/pass');
+    expect(
+      await screen.findByRole('heading', { name: 'Let’s get a new pass.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Pass expired')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Refresh pickup pass/ }));
+    expect(await screen.findByRole('heading', { name: 'Your pickup pass.' })).toBeInTheDocument();
+  });
+
+  it('P25: the pass can’t load while offline', async () => {
+    api.dev.setOffline(true);
+    renderApp('/parent/pass');
+    expect(
+      await screen.findByRole('heading', { name: 'Let’s get your pass.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Your pass couldn’t load.')).toBeInTheDocument();
+    api.dev.setOffline(false);
+    await userEvent.click(screen.getByRole('button', { name: /Try again/ }));
+    expect(await screen.findByRole('heading', { name: 'Your pickup pass.' })).toBeInTheDocument();
+  });
+});

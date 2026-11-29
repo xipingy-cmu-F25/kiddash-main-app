@@ -13,8 +13,8 @@ import {
   type CameraStatus,
 } from '../../../components';
 import type { PickupFlash } from '../shared/pickupFlash';
-import { guardianSummary, studentSummary } from '../shared/people';
-import styles from '../shared/screen.module.css';
+import { guardianSummary, studentSummary } from '../../shared/people';
+import styles from '../../shared/screen.module.css';
 
 type Verified = Extract<ScanResult, { result: 'verified' }>;
 type Office = { name: string; phone: string };

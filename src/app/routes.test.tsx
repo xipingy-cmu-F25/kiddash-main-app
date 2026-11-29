@@ -5,14 +5,6 @@ import { ROUTES } from './routes';
 
 const renderAt = (path: string) => renderApp(path);
 
-/** Routes whose real screen is built (M1 + M2 teacher); the rest still show placeholders. */
-const BUILT = new Set([
-  '/',
-  '/dev',
-  '/dev/components',
-  ...ROUTES.filter((r) => r.role === 'teacher').map((r) => r.path),
-]);
-
 /** Fill `:params` with sample values so every route can be visited. */
 const samplePath = (path: string) => path.replace(/:([A-Za-z]+)/g, 'sample-$1');
 
@@ -22,14 +14,11 @@ describe('route map (product-spec §3.3)', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it.each(ROUTES.filter((r) => !BUILT.has(r.path)).map((r) => [r.path, r] as const))(
-    'renders the placeholder for %s',
-    (_path, route) => {
-      renderAt(samplePath(route.path));
-      expect(screen.getByRole('heading', { level: 1, name: route.title })).toBeInTheDocument();
-      expect(screen.getAllByText(route.screens).length).toBeGreaterThan(0);
-    },
-  );
+  // M3: every route now has its real screen, so the M0 placeholder is never shown.
+  it.each(ROUTES.map((r) => [r.path, r] as const))('has a real screen for %s', (_path, route) => {
+    renderAt(samplePath(route.path));
+    expect(screen.queryByText('Placeholder. This screen is not built yet.')).toBeNull();
+  });
 
   it.each(
     ROUTES.filter((r) => r.role === 'teacher' || r.role === 'parent').map(
@@ -46,11 +35,6 @@ describe('route map (product-spec §3.3)', () => {
       const current = within(nav as HTMLElement).getByRole('link', { current: 'page' });
       expect(current).toHaveTextContent(route.nav);
     }
-  });
-
-  it('passes route params through', () => {
-    renderAt('/parent/history/pu_sample');
-    expect(screen.getByText('pickupId = pu_sample')).toBeInTheDocument();
   });
 
   it('shows a not-found page for unknown paths', () => {

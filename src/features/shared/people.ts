@@ -1,5 +1,5 @@
-import type { PersonSummary } from '../../../components';
-import type { GuardianView, StudentView } from '../../../api/types';
+import type { PersonSummary } from '../../components';
+import type { GuardianView, StudentView } from '../../api/types';
 
 /** “Justin H.” · “Grade 2” */
 export const studentSummary = (student: StudentView): PersonSummary => ({

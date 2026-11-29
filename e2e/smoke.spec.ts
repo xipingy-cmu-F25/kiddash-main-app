@@ -26,7 +26,7 @@ test('parent variation and sign out', async ({ page }) => {
 
 test('deep link to a parent route renders inside the parent shell', async ({ page }) => {
   await page.goto('/parent/pass');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pickup pass');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your pickup pass.');
   await expect(
     page
       .getByRole('navigation', { name: 'Parent navigation' })

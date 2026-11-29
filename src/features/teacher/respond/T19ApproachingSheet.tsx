@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import type { AttentionItem } from '../../../api/types';
 import { BottomSheet, Button, Notice } from '../../../components';
-import { familyPhrase } from '../shared/people';
-import styles from '../shared/screen.module.css';
+import { familyPhrase } from '../../shared/people';
+import styles from '../../shared/screen.module.css';
 import sheet from './respond.module.css';
 
 /**

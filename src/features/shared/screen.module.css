@@ -1,4 +1,4 @@
-/* Layout pieces every teacher screen shares. Tokens only (design-system §2–5). */
+/* Layout pieces every teacher and parent screen shares. Tokens only (design-system §2–5). */
 
 .stack {
   display: flex;
