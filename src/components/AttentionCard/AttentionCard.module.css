@@ -1,0 +1,46 @@
+.card {
+  display: block;
+  width: 100%;
+  padding: var(--kd-space-16);
+  text-align: left;
+  background: var(--kd-surface);
+  border: 1px solid var(--kd-border);
+  border-radius: var(--kd-radius-24);
+  color: var(--kd-text);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+}
+.head strong,
+.head small {
+  display: block;
+}
+.head small {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  color: var(--kd-muted);
+}
+.quote {
+  display: block;
+  margin-top: var(--kd-space-16);
+  overflow-wrap: anywhere;
+}
+.cue {
+  display: block;
+  margin-top: var(--kd-space-12);
+  text-align: right;
+  font-weight: var(--kd-weight-bold);
+}
+.card:active {
+  background: var(--kd-surface-subtle);
+}
+
+.card {
+  cursor: pointer;
+}
+
+.card:disabled {
+  cursor: not-allowed;
+}

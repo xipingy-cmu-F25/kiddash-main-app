@@ -1,6 +1,0 @@
-.kd-identity { display: flex; align-items: center; justify-content: space-around; gap: 1rem; padding: 1rem; border: 1px solid var(--kd-line); border-radius: 1rem; }
-.kd-identity > div { text-align: center; }
-.kd-identity strong, .kd-identity small { display: block; }
-.kd-identity small { font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
-.kd-identity .kd-avatar { margin: 0 auto .5rem; }
-.kd-identity .kd-avatar { display: grid; }

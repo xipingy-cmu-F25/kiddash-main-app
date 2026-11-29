@@ -42,6 +42,15 @@ export const ROUTES: readonly RouteSpec[] = [
     nav: null,
     slice: 'M1',
   },
+  {
+    path: '/dev/components',
+    role: 'dev',
+    screens: 'Components',
+    title: 'Components',
+    frame: '402-226',
+    nav: null,
+    slice: 'M1',
+  },
 
   // ---------- Teacher ----------
   {

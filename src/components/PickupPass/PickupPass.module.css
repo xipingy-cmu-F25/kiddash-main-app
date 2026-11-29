@@ -1,0 +1,23 @@
+.pass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-surface-subtle);
+  text-align: center;
+}
+.code {
+  display: grid;
+  place-items: center;
+  width: calc(var(--kd-space-48) * 4);
+  height: calc(var(--kd-space-48) * 4);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-surface);
+}
+.pass[data-status='expired'] .code,
+.pass[data-status='revoked'] .code {
+  filter: grayscale(1);
+  opacity: 0.5;
+}

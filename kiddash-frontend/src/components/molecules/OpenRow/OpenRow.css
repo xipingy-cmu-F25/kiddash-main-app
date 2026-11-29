@@ -1,5 +1,0 @@
-.kd-open-row { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: 1.5rem; border: 0; text-align: left; width: 100%; min-height: 4.5rem; background: var(--kd-white); box-shadow: var(--kd-raised-small); transition: box-shadow var(--kd-press-time), transform var(--kd-press-time); }
-.kd-open-row strong, .kd-open-row small { display: block; }
-.kd-open-row small { font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
-.kd-open-row:active:not(:disabled), .kd-open-row[data-state=pressed] { box-shadow: var(--kd-pressed); transform: translateY(4px); }
-.kd-open-row:disabled { background: var(--kd-neutral-100); color: var(--kd-cocoa); box-shadow: none; }

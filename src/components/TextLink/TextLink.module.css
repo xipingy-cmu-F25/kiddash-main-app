@@ -1,0 +1,27 @@
+.link {
+  min-height: var(--kd-touch-min);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  background: none;
+  border: 0;
+  padding: var(--kd-space-12);
+  color: var(--kd-text);
+  font-weight: var(--kd-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--kd-space-4);
+}
+.flush {
+  padding-inline: 0;
+}
+.link:disabled {
+  color: var(--kd-muted);
+}
+
+.link {
+  cursor: pointer;
+}
+
+.link:disabled {
+  cursor: not-allowed;
+}

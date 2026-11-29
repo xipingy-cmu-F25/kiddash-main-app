@@ -1,6 +1,0 @@
-.kd-attention-card { display: block; width: 100%; padding: 1rem; text-align: left; background: var(--kd-white); border: 1px solid var(--kd-line); border-radius: 1.5rem; color: var(--kd-ink); box-shadow: none; }
-.kd-attention-card strong, .kd-attention-card small { display: block; }
-.kd-attention-card small { font-size: .75rem; line-height: 1rem; color: var(--kd-cocoa); }
-.kd-attention-card p { margin: 1rem 0 0; white-space: normal; overflow-wrap: anywhere; }
-.kd-attention-card .reply { display: block; margin-top: .75rem; text-align: right; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.kd-attention-card:active { background: var(--kd-neutral-50); }

@@ -21,7 +21,7 @@ Goal: an empty app that runs, with tooling everyone uses.
 
 **Done when:** `npm run dev` shows the start page placeholder, every route renders its placeholder, CI is green.
 
-## M1 · App shell and design system (one owner, blocks screens) ☐
+## M1 · App shell and design system (one owner, blocks screens) ◐ Zexin
 
 Goal: every shared piece from [design-system.md §6](./design-system.md#6-components), so screen builders only compose.
 
@@ -32,6 +32,8 @@ Goal: every shared piece from [design-system.md §6](./design-system.md#6-compon
 - A `/dev/components` page showing every component in every state (our living style guide; used for visual review).
 - Unit tests for component states and accessibility (role, label, `aria-pressed`, `aria-current`).
 
+**Status (Zexin, 29 Nov):** built: `AppShell`, `AppHeader`, `TeacherNav`, `ParentNav`, `Button`, `CountTile`, `SearchField`, `Chip`, `Avatar`, `ListRow`, `AttentionCard`, `Notice`, `MessageBubble`, `BottomSheet`, `Skeleton`, `Icon`, plus the screen-level components the slices below needed; start page `/`, `/dev`, `/dev/components` (added to `src/app/routes.ts`). Open: `Composer` and `RouteCard` (not built), the four Figma portraits (initials are used), the brand mark as a separate component, unit tests for every component (6 component test files so far), `SearchField` clear (×) button.
+
 **Done when:** the components page matches the Figma component library ([F(402-226)](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=402-226)) by eye, and the a11y checklist in design-system.md §10 passes for each component.
 
 ---
@@ -40,9 +42,9 @@ Goal: every shared piece from [design-system.md §6](./design-system.md#6-compon
 
 | Slice | Screens | Routes | Depends on | Status / owner |
 |---|---|---|---|---|
-| **T-A Pickup board** | T01, T02, T03, T04, T21, E05, teacher receipt | `/teacher`, `/arrivals`, `/remaining`, `/history` | M1 | ☐ |
-| **T-B Arrival replies** | T19, T19a, T20, T09, T10 | sheet on `/teacher`, `/teacher/respond/:id/wait` | T-A (cards) | ☐ |
-| **T-C Scan & handoff** | T05 (real camera + QR decode), T05a/b/c, T06, T07, T08, E02, E03, E04, E06 | `/teacher/scan` | M1 | ☐ |
+| **T-A Pickup board** | T01, T02, T03, T04, T21, E05, teacher receipt | `/teacher`, `/arrivals`, `/remaining`, `/history` | M1 | ◐ Zexin · open: teacher receipt; T01 search and message cards wait on T-D / T-E (Q15) |
+| **T-B Arrival replies** | T19, T19a, T20, T09, T10 | sheet on `/teacher`, `/teacher/respond/:id/wait` | T-A (cards) | ◐ Zexin · built, needs Figma review |
+| **T-C Scan & handoff** | T05 (real camera + QR decode), T05a/b/c, T06, T07, T08, E02, E03, E04, E06 | `/teacher/scan` | M1 | ◐ Zexin · open: real camera + QR decode, E02; manual code entry and demo pass work |
 | **T-D Find a student** | T11, T12, T13, T14, E01, area panels | `/teacher/map`, `/teacher/students/:id` | M1 | ☐ |
 | **T-E Messages & summary** | T15, T16, T17, T18, T22, T23, T24, E09 | `/teacher/chat/*` | M1 | ☐ |
 | **T-F Alerts** | Alerts | `/teacher/alerts` | M1 | ☐ |
@@ -53,10 +55,10 @@ Acceptance (each slice): every listed screen matches its Figma frame at 402px; a
 
 | Slice | Screens | Routes | Depends on | Status / owner |
 |---|---|---|---|---|
-| **P-A Pickup journey** | P01, P03–P07, P04a, P04b, P09, P11, P12, P16, `JourneyScene`, `OpenRow` | `/parent` | M1 | ☐ |
-| **P-B Trip setup & options** | P02, permission prompt, P10, P13, P14, P15 | `/parent/trip/*` | P-A | ☐ |
-| **P-C Pickup pass** | P08, P25, P27/E07 | `/parent/pass` | M1 | ☐ |
-| **P-D Messages & late update** | P17, P18, P19, P20, P21, P22, P26/E10 | `/parent/chat/*`, `/parent/late` | M1 | ☐ |
+| **P-A Pickup journey** | P01, P03–P07, P04a, P04b, P09, P11, P12, P16, `JourneyScene`, `OpenRow` | `/parent` | M1 | ◐ Zexin · built; `JourneyScene` is the web guide's simplified scene, not the Figma route drawing |
+| **P-B Trip setup & options** | P02, permission prompt, P10, P13, P14, P15 | `/parent/trip/*` | P-A | ◐ Zexin · open: demo permission prompt, “Location settings” |
+| **P-C Pickup pass** | P08, P25, P27/E07 | `/parent/pass` | M1 | ◐ Zexin · open: real QR from `qrPayload` (the pass shows the code as text) |
+| **P-D Messages & late update** | P17, P18, P19, P20, P21, P22, P26/E10 | `/parent/chat/*`, `/parent/late` | M1 | ◐ Zexin · late update (P20–P22, P26) built; chat (P17–P19) not started |
 | **P-E History & receipt** | P23, P24/E08 | `/parent/history/*` | M1 | ☐ |
 
 Acceptance: same as M2, covering usability Tasks 7–10.

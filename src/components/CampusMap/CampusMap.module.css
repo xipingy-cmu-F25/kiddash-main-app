@@ -1,0 +1,54 @@
+.figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+.figure figcaption {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  color: var(--kd-muted);
+}
+.map {
+  position: relative;
+  min-height: calc(var(--kd-space-64) * 4);
+  overflow: hidden;
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-disabled);
+  display: grid;
+  place-items: center;
+}
+.location {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--kd-space-16);
+  background: var(--kd-honey);
+  border-radius: var(--kd-radius-16);
+  text-align: center;
+}
+.area {
+  position: absolute;
+  padding: var(--kd-space-12);
+  border: 1px solid var(--kd-border);
+  border-radius: var(--kd-radius-12);
+  background: var(--kd-surface-subtle);
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+}
+.one {
+  left: var(--kd-space-16);
+  top: var(--kd-space-16);
+}
+.two {
+  right: var(--kd-space-16);
+  top: var(--kd-space-16);
+}
+.three {
+  right: var(--kd-space-16);
+  bottom: var(--kd-space-16);
+}
+.four {
+  left: var(--kd-space-16);
+  bottom: var(--kd-space-16);
+}

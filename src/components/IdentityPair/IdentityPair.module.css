@@ -1,0 +1,19 @@
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-24) 0;
+}
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kd-space-4);
+  text-align: center;
+}
+.person small {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  color: var(--kd-muted);
+}

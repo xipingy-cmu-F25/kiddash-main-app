@@ -1,4 +1,0 @@
-.kd-field { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
-.kd-label { font-size: 1rem; line-height: 1.5rem; font-weight: 700; }
-.kd-help { font-size: 1rem; line-height: 1.5rem; color: var(--kd-cocoa); margin: 0; }
-.kd-error { color: var(--kd-ink); border-left: 4px solid var(--kd-clay); padding-left: .75rem; }

@@ -1,8 +1,0 @@
-.kd-nav { display: flex; justify-content: space-around; gap: .25rem; background: var(--kd-white); border-top: 1px solid var(--kd-neutral-100); padding: .5rem .5rem max(.5rem, env(safe-area-inset-bottom)); min-height: 5rem; flex: none; }
-.kd-nav a { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 4rem; padding: 0 .25rem; border-radius: 1rem; text-decoration: none; font-size: .75rem; line-height: 1rem; transition: background var(--kd-press-time); }
-.kd-nav a[aria-current=page] { font-weight: 700; }
-.kd-nav-glyph { display: grid; place-items: center; width: 3rem; height: 2.5rem; border-radius: 1rem; transition: background 160ms, transform var(--kd-press-time); }
-.kd-nav .kd-icon { filter: grayscale(1); opacity: .72; }
-.kd-nav a[aria-current=page] .kd-icon { filter: none; opacity: 1; }
-.kd-nav a[aria-current=page] .kd-nav-glyph { background: var(--kd-mist); }
-.kd-nav a:active .kd-nav-glyph { transform: scale(.92); background: var(--kd-neutral-100); }

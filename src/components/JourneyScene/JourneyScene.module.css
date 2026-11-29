@@ -1,0 +1,97 @@
+/* A drawing: shape geometry is in rem, spacing and colour come from tokens. */
+.journey {
+  border-radius: var(--kd-radius-24);
+  overflow: hidden;
+  min-width: 0;
+  background: var(--kd-info);
+}
+.caption {
+  padding: var(--kd-space-16) var(--kd-space-24) 0;
+  min-height: var(--kd-space-64);
+}
+.caption p {
+  margin: 0;
+}
+.scene {
+  height: 10rem;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--kd-info) 0 64%, var(--kd-mist) 64%);
+}
+.cloud {
+  position: absolute;
+  top: var(--kd-space-16);
+  left: 12%;
+  width: 4rem;
+  height: 1rem;
+  border-radius: var(--kd-radius-32);
+  background: var(--kd-white);
+  box-shadow: 1.5rem -0.5rem 0 -0.125rem var(--kd-white);
+}
+.road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--kd-space-24);
+  height: var(--kd-space-32);
+  background: var(--kd-cream);
+  transform: rotate(-6deg);
+}
+.school {
+  position: absolute;
+  right: 12%;
+  bottom: var(--kd-space-48);
+  width: 4rem;
+  height: 3.5rem;
+  background: var(--kd-clay);
+  border: 2px solid var(--kd-ink);
+  border-radius: var(--kd-radius-4);
+}
+.school i {
+  position: absolute;
+  left: -0.5rem;
+  top: -1.5rem;
+  border-left: 2.375rem solid transparent;
+  border-right: 2.375rem solid transparent;
+  border-bottom: 1.5rem solid var(--kd-sage);
+}
+.school b {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.5rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--kd-cream);
+  border-radius: 0.125rem;
+}
+.school b + b {
+  left: auto;
+  right: 0.5rem;
+}
+.school > span {
+  position: absolute;
+  bottom: 0;
+  left: 1.5rem;
+  width: 1rem;
+  height: 1.5rem;
+  background: var(--kd-ink);
+  border-radius: var(--kd-radius-4) var(--kd-radius-4) 0 0;
+}
+.traveler {
+  position: absolute;
+  left: clamp(var(--kd-space-16), var(--journey-position), calc(100% - var(--kd-space-64)));
+  bottom: var(--kd-space-24);
+  width: var(--kd-space-48);
+  height: var(--kd-space-48);
+  border-radius: 50%;
+  background: var(--kd-white);
+  border: 3px solid var(--kd-honey);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--kd-raised-small);
+  transition: left var(--kd-entrance-time) var(--kd-ease);
+}
+.journey[data-state='manual'] .traveler {
+  border-color: var(--kd-border);
+  filter: grayscale(1);
+}

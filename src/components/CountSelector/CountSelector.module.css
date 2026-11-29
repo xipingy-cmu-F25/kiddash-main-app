@@ -1,0 +1,10 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kd-space-12);
+}
+@media (max-width: 22.5rem) {
+  .metrics {
+    gap: var(--kd-space-8);
+  }
+}

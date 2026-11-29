@@ -43,4 +43,4 @@ npm run test:e2e     # Playwright smoke tests at 402 × 874
 
 ## Status
 
-M0 scaffold is in place: every route in product-spec §3.3 renders a placeholder (`src/app/routes.ts`), and `src/api/` is wired to the mock backend. Next is M1 (app shell, shared components, start page, `/dev`). To build a screen, add it to the `screens` map in `src/app/router.tsx` for the routes your slice owns.
+M0 scaffold is in place: every route in product-spec §3.3 is listed in `src/app/routes.ts`, and `src/api/` is wired to the mock backend. The shared components (`src/components/`, shown at `/dev/components`), the start page, `/dev` and the first teacher and parent screens are built; [docs/roadmap.md](docs/roadmap.md) says which slices are done, partly done or still placeholders. To build a screen, add it to the `screens` map in `src/app/router.tsx` for the routes your slice owns.

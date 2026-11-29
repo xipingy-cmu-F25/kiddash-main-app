@@ -1,0 +1,176 @@
+/* Documentation shell for /dev/components only. */
+.page {
+  max-width: calc(var(--kd-screen-max) * 3);
+  margin: 0 auto;
+  padding: var(--kd-space-24);
+  background: var(--kd-surface);
+  min-height: 100dvh;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-24);
+  flex-wrap: wrap;
+}
+.header > div {
+  flex: 1;
+  min-width: calc(var(--kd-space-48) * 4);
+}
+.tabs {
+  display: flex;
+  gap: var(--kd-space-8);
+  margin: var(--kd-space-24) 0 var(--kd-space-16);
+  padding: var(--kd-space-8);
+  overflow-x: auto;
+}
+.tab {
+  min-height: var(--kd-touch-min);
+  padding: var(--kd-space-12) var(--kd-space-16);
+  border: 1px solid var(--kd-border);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-surface);
+  font-weight: var(--kd-weight-bold);
+  white-space: nowrap;
+}
+.tab[aria-selected='true'] {
+  background: var(--kd-mist);
+  box-shadow: var(--kd-selected);
+}
+.section {
+  margin-top: var(--kd-space-40);
+}
+.section > p {
+  margin-top: var(--kd-space-8);
+  max-width: calc(var(--kd-screen-max) * 1.75);
+  color: var(--kd-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--kd-space-64) * 5)), 1fr));
+  gap: var(--kd-space-24);
+  margin-top: var(--kd-space-16);
+  align-items: start;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.specimen {
+  border: 1px solid var(--kd-border);
+  border-radius: var(--kd-radius-16);
+  padding: var(--kd-space-16);
+  min-width: 0;
+}
+.phone {
+  max-width: calc(var(--kd-screen-max) - var(--kd-space-16));
+}
+.specimenTitle {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  color: var(--kd-muted);
+  margin-bottom: var(--kd-space-12);
+}
+.specimenBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  align-items: flex-start;
+}
+.specimenBody > * {
+  max-width: 100%;
+}
+.phone .specimenBody {
+  align-items: stretch;
+}
+.note {
+  margin-top: var(--kd-space-12);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  color: var(--kd-muted);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--kd-space-48) * 3), 1fr));
+  gap: var(--kd-space-16);
+}
+.swatch > div {
+  height: var(--kd-space-64);
+  border-radius: var(--kd-radius-16);
+  border: 1px solid var(--kd-border);
+  margin-bottom: var(--kd-space-8);
+}
+.swatch strong,
+.swatch code,
+.swatch small {
+  display: block;
+}
+.swatch code,
+.swatch small,
+.spaceRow code {
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+.swatch small {
+  color: var(--kd-muted);
+}
+.typeRow {
+  display: grid;
+  grid-template-columns: calc(var(--kd-space-40) * 4) minmax(0, 1fr);
+  gap: var(--kd-space-16);
+  align-items: center;
+  padding: var(--kd-space-12) 0;
+  border-bottom: 1px solid var(--kd-border);
+}
+.typeRow small {
+  display: block;
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  color: var(--kd-muted);
+}
+.spaceRow {
+  display: grid;
+  grid-template-columns: var(--kd-space-64) calc(var(--kd-space-40) * 2) auto;
+  gap: var(--kd-space-16);
+  align-items: center;
+  padding: var(--kd-space-4) 0;
+}
+.spaceRow i {
+  height: var(--kd-space-16);
+  background: var(--kd-sage);
+  border-radius: var(--kd-radius-4);
+}
+.box {
+  width: calc(var(--kd-space-48) * 2);
+  height: var(--kd-space-64);
+  background: var(--kd-mist);
+}
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--kd-space-40) * 2), 1fr));
+  gap: var(--kd-space-12);
+}
+.icons > div {
+  display: grid;
+  justify-items: center;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-12);
+  border: 1px solid var(--kd-border);
+  border-radius: var(--kd-radius-16);
+  font-size: var(--kd-text-caption-size);
+}
+.tall {
+  min-height: calc(var(--kd-space-64) * 4);
+}
+@media (max-width: 30rem) {
+  .typeRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tab {
+  cursor: pointer;
+}
+
+.note,
+.section > p {
+  margin-bottom: 0;
+}

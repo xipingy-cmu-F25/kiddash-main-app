@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
-import { routeObjects } from './router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { api } from '../api/client';
+import { builtPaths, routeObjects } from './router';
 import { ROUTES } from './routes';
 
 function renderAt(path: string) {
@@ -12,16 +13,41 @@ function renderAt(path: string) {
 /** Fill `:params` with sample values so every route can be visited. */
 const samplePath = (path: string) => path.replace(/:([A-Za-z]+)/g, 'sample-$1');
 
+const placeholders = ROUTES.filter((r) => !builtPaths.has(r.path));
+const built = ROUTES.filter((r) => builtPaths.has(r.path));
+
 describe('route map (product-spec §3.3)', () => {
+  beforeEach(() => {
+    api.dev.reset('teacher-start');
+    api.dev.setLatency(0);
+  });
+
   it('has no duplicate paths', () => {
     const paths = ROUTES.map((r) => r.path);
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it.each(ROUTES.map((r) => [r.path, r] as const))('renders %s', (_path, route) => {
-    renderAt(samplePath(route.path));
-    expect(screen.getByRole('heading', { level: 1, name: route.title })).toBeInTheDocument();
-    expect(screen.getAllByText(route.screens).length).toBeGreaterThan(0);
+  it('only builds screens for routes in the route map', () => {
+    const known = new Set(ROUTES.map((r) => r.path));
+    expect([...builtPaths].filter((path) => !known.has(path))).toEqual([]);
+  });
+
+  it.each(placeholders.map((r) => [r.path, r] as const))(
+    'renders the placeholder for %s',
+    (_path, route) => {
+      renderAt(samplePath(route.path));
+      expect(screen.getByRole('heading', { level: 1, name: route.title })).toBeInTheDocument();
+      expect(screen.getAllByText(route.screens).length).toBeGreaterThan(0);
+    },
+  );
+
+  it.each(built.map((r) => [r.path] as const))('renders a screen for %s', async (path) => {
+    renderAt(samplePath(path));
+    // Screens load their data first, then show exactly one page heading.
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(
+      screen.queryByText('Placeholder. This screen is not built yet.'),
+    ).not.toBeInTheDocument();
   });
 
   it('passes route params through', () => {
@@ -34,10 +60,11 @@ describe('route map (product-spec §3.3)', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
-  it('links the start page to both roles and demo controls', () => {
+  it('offers both demo roles and the demo controls on the start page', () => {
     renderAt('/');
-    expect(screen.getByRole('link', { name: /Teacher/ })).toHaveAttribute('href', '/teacher');
-    expect(screen.getByRole('link', { name: /Parent/ })).toHaveAttribute('href', '/parent');
+    expect(screen.getByRole('tab', { name: 'Teacher' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Parent' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue as Ms. Chen' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Demo controls' })).toHaveAttribute('href', '/dev');
   });
 });

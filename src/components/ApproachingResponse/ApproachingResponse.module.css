@@ -1,0 +1,36 @@
+.response {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-24);
+}
+.prompt {
+  background: var(--kd-cream);
+}
+.ready {
+  background: var(--kd-success-soft);
+  align-items: center;
+  text-align: center;
+}
+.wait {
+  background: var(--kd-warning);
+  align-items: center;
+  text-align: center;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+.ready .body,
+.wait .body {
+  align-self: stretch;
+  padding: var(--kd-space-16);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-surface);
+}
+.actions {
+  display: flex;
+  gap: var(--kd-space-12);
+}

@@ -1,5 +1,0 @@
-.kd-pass { padding: 1.5rem; border: 1px solid var(--kd-line); border-radius: 1.5rem; background: var(--kd-white); text-align: center; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.kd-pass-symbol { width: 10rem; height: 10rem; }
-.kd-pass[data-status=expired] .kd-pass-symbol, .kd-pass[data-status=revoked] .kd-pass-symbol { filter: grayscale(1); opacity: .5; }
-.kd-pass code { font-family: inherit; font-weight: 700; letter-spacing: .08em; }
-.kd-pass p { color: var(--kd-cocoa); }

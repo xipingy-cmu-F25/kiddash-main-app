@@ -1,0 +1,52 @@
+.stack {
+  display: flex;
+  min-width: 0;
+}
+.column {
+  flex-direction: column;
+}
+.row {
+  flex-direction: row;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.gap4 {
+  gap: var(--kd-space-4);
+}
+.gap8 {
+  gap: var(--kd-space-8);
+}
+.gap12 {
+  gap: var(--kd-space-12);
+}
+.gap16 {
+  gap: var(--kd-space-16);
+}
+.gap24 {
+  gap: var(--kd-space-24);
+}
+.gap32 {
+  gap: var(--kd-space-32);
+}
+.alignstretch {
+  align-items: stretch;
+}
+.alignstart {
+  align-items: flex-start;
+}
+.aligncenter {
+  align-items: center;
+}
+.justifystart {
+  justify-content: flex-start;
+}
+.justifybetween {
+  justify-content: space-between;
+}
+.justifyend {
+  justify-content: flex-end;
+}
+.row > * {
+  min-width: 0;
+}

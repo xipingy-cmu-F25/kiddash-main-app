@@ -1,4 +1,0 @@
-.kd-progress { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 0; }
-.kd-progress li { flex: 1; border-top: 4px solid var(--kd-neutral-100); padding-top: .5rem; font-size: .75rem; line-height: 1rem; }
-.kd-progress li[data-done] { border-color: var(--kd-mist); }
-.kd-progress li[aria-current=step] { border-color: var(--kd-sage); font-weight: 700; }

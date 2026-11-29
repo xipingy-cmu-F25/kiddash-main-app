@@ -1,0 +1,54 @@
+.pair {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-disabled);
+}
+.swipeRight {
+  background: var(--kd-sage);
+}
+.swipeLeft {
+  background: var(--kd-clay);
+}
+.matched {
+  background: var(--kd-success-soft);
+}
+.surface {
+  position: relative;
+  padding: var(--kd-space-16);
+  background: var(--kd-surface);
+  border: 1px solid var(--kd-disabled);
+  border-radius: var(--kd-radius-24);
+  text-align: center;
+  touch-action: pan-y;
+  user-select: none;
+}
+.surface > :first-child {
+  float: left;
+}
+.surface > :nth-child(2) {
+  clear: both;
+}
+.matched .surface {
+  background: var(--kd-success-soft);
+}
+.reveal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--kd-space-64);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--kd-space-8);
+  font-size: var(--kd-text-caption-size);
+}
+.revealMatch {
+  left: 0;
+  color: var(--kd-white);
+}
+.revealCheck {
+  right: 0;
+  color: var(--kd-text);
+}

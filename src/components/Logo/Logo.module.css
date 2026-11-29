@@ -1,0 +1,14 @@
+.header,
+.large {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 2048 / 636;
+  object-fit: contain;
+}
+.header {
+  width: calc(var(--kd-space-64) * 2);
+} /* 128 px minimum */
+.large {
+  width: calc(var(--kd-space-40) * 4);
+} /* 160 px */

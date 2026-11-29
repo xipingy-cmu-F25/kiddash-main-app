@@ -1,0 +1,9 @@
+.summary {
+  padding: var(--kd-space-24);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-info);
+}
+.summary ol {
+  padding-left: var(--kd-space-24);
+  margin: var(--kd-space-16) 0;
+}

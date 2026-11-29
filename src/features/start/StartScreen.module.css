@@ -1,12 +1,31 @@
-.links {
-  display: flex;
-  flex-direction: column;
-  padding: 0 var(--kd-gutter) var(--kd-space-32);
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-4);
+  padding: var(--kd-space-4);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-disabled);
 }
-
-.links a {
+.option {
+  min-height: var(--kd-touch-min);
+  border: 0;
+  border-radius: var(--kd-radius-pill);
+  background: transparent;
+  font-weight: var(--kd-weight-bold);
+}
+.option[aria-selected='true'] {
+  background: var(--kd-surface);
+  box-shadow: var(--kd-raised-small);
+}
+.account {
   display: flex;
   align-items: center;
-  min-height: var(--kd-touch-min);
-  font-weight: var(--kd-weight-semibold);
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-16);
+  border: 1px solid var(--kd-border);
+  border-radius: var(--kd-radius-24);
+}
+
+.option {
+  cursor: pointer;
 }

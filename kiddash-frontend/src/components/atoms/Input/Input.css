@@ -1,6 +1,0 @@
-.kd-input, .kd-textarea, .kd-select { width: 100%; min-height: 3.5rem; border: 1px solid var(--kd-line); border-radius: 1rem; padding: .75rem 1rem; background: var(--kd-white); font-size: 1rem; line-height: 1.5rem; }
-.kd-textarea { resize: vertical; min-height: 7.5rem; }
-.kd-input::placeholder, .kd-textarea::placeholder { color: var(--kd-cocoa); opacity: 1; }
-.kd-input[aria-invalid=true], .kd-textarea[aria-invalid=true] { border: 2px solid var(--kd-clay); background: var(--kd-white); }
-.kd-input:disabled, .kd-textarea:disabled, .kd-select:disabled { background: var(--kd-neutral-100); color: var(--kd-cocoa); opacity: 1; }
-.kd-select { appearance: none; padding-right: 3rem; background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%233E322A" stroke-width="2"%3E%3Cpath d="m7 10 5 5 5-5"/%3E%3C/svg%3E'); background-position: right 1rem center; background-repeat: no-repeat; background-size: 1.5rem; }
