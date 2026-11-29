@@ -1,0 +1,182 @@
+# Kiddash design system
+
+This is the rulebook for how Kiddash looks and behaves. Every screen, whoever builds it, must follow it so the app feels like one product. Raw values live only in [`design/tokens.css`](../design/tokens.css) (and its TypeScript mirror [`design/tokens.ts`](../design/tokens.ts)).
+
+**Sources, in priority order**
+
+1. Figma file, page **02 · Style guide & components** ([open](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=13-3)), style guide v1.0, 16 Nov 2026. Wins for **screen content, copy, layout and flows**.
+2. Web style guide v1.3, 23 Nov 2026 ([open](https://zexinlyu-cmu-f25.github.io/f26-fall-early-education-styleguide/)), and its `kiddash.css`. Wins for **component CSS details** (shadows, states, class anatomy) where Figma is silent, because it is newer.
+3. Where the two disagree, the resolution is written in this doc and the item is listed in [open-questions.md](./open-questions.md) for Xiping to confirm.
+
+Rule: if you need a value that is not a token, stop and add the token (with a source) in a separate PR. Never hardcode a hex, px spacing or shadow in a component.
+
+---
+
+## 1. Principles
+
+These come straight from the Figma style guide and decide most arguments.
+
+- **See what matters.** Show unresolved pickup work first. Keep the full roster and completed pickups one tap away.
+- **Know the next step.** One clear primary action per state. Labels describe outcomes: “Confirm handoff”, “Send update”.
+- **Keep context.** Pickup opens a dedicated scanner; Close returns to the same list position. Messages stay attached to a student. Map results keep the search.
+- **Never encode state by color alone.** Use a number + label, a status word, and an icon where helpful.
+- **Safety over speed.** Approaching ≠ arrived. A scan ≠ authorization. A matched identity ≠ a handoff. Only **Confirm handoff** records a pickup.
+
+## 2. Color
+
+### Palette
+
+| Token | Hex | Role |
+|---|---|---|
+| `--kd-ink` | `#3E322A` | Primary text, icons, labels on every colored surface |
+| `--kd-cocoa` | `#6B5A4C` | Secondary text (6.58:1 on white) |
+| `--kd-white` | `#FFFFFF` | Background of **all** phone screens |
+| `--kd-clay` | `#DE7462` | Primary/decision button surface. Ink label must be **20px bold** (4.00:1) |
+| `--kd-honey` | `#F6C35A` | **Scan pickup code** button; waiting / “please wait” accent |
+| `--kd-sage` | `#5F7F68` | Large accents, progress, swipe-right “Match”. Never small text (4.45:1) |
+| `--kd-blush` | `#F79A8B` | Attention count, exception surfaces, attention chip |
+| `--kd-mist` | `#E2EADE` | Remaining count, positive notices, outgoing message, selected nav glyph, secondary button |
+| `--kd-sky` | `#DCE7E5` | Informational / AI summary surface, info chip |
+| `--kd-line` | `#D8CFC0` | Borders, separators |
+| `--kd-neutral-50` | `#F7F7F6` | Utility surface, incoming message, open rows |
+| `--kd-neutral-100` | `#ECECEB` | Picked-up count, disabled controls |
+| `--kd-paper`, `--kd-cream` | `#FBF5EA`, `#FFFBF4` | Reference only. **Not** a screen background. Cream is allowed for the approaching-response card and warning notice (per `kiddash.css`). |
+
+### Contrast rules
+
+- Normal text ≥ 4.5:1, large text ≥ 3:1. Ink on white 12.39:1, ink on mist 10.07:1.
+- Text on clay: only the 20px bold button label.
+- Sage is decorative on white. Do not use sage for body or caption text.
+
+### Count model colors
+
+| Count | Surface | Meaning |
+|---|---|---|
+| Attention | blush | Unresolved items. A **subset of Remaining**. |
+| Picked up | neutral-100 | Confirmed handoffs recorded today. |
+| Remaining | mist | All children still in school’s care. |
+
+Invariant: **Picked up + Remaining = class size** (12 + 8 = 20). Never add Attention again.
+
+## 3. Typography
+
+Nunito Sans, weights 400 / 600 / 700. Self-host it (for example `@fontsource/nunito-sans`) so the app works offline in demos. Use `rem` so browser text size is respected.
+
+| Style | Size / line | Weight | Use |
+|---|---|---|---|
+| caption | 12 / 16 | 400 | Metadata, timestamps, nav labels, count labels |
+| label | 12 / 16 | 700 | Chips, small emphasis, section eyebrows (“PARENT APPROACHING”) |
+| body | 16 / 24 | 400 | Messages, descriptions |
+| strong | 16 / 24 | 700 | Names, list titles |
+| button | 20 / 28 | 700 | Main buttons (compact: 16/24 700) |
+| title | 24 / 32 | 700 | Section headings |
+| heading | 28 / 36 | 700 | Screen headings (“Time for pickup.”) |
+| display | 32 / 40 | 700 | Page-level emphasis |
+| count | 48 / 56 | 700 | Count numerals |
+
+Body copy stays 16/24. Use 12px only for secondary metadata. Let text wrap at large text sizes. **Never truncate a child’s or guardian’s name.**
+
+## 4. Layout
+
+Reference canvas is **402 × 874** logical px (every Figma frame).
+
+| Region | Height | Notes |
+|---|---|---|
+| Status / safe area | 48 | On the web use `env(safe-area-inset-top)`; don't draw a fake status bar |
+| App header | 52 | Brand mark + “kiddash” on the left; role/class control on the right |
+| Content | flexible (674 in Figma) | Scrolls. 24px side margins → 354px content width |
+| Bottom nav | 100 incl. home indicator | `min-height: 5rem` + `env(safe-area-inset-bottom)` |
+
+- Spacing: 4px scale only (`--kd-space-*`). 4–8 related items, 12–16 inside components, 24–32 between sections.
+- Phone grid: 4 columns, 12px gutters, 24px margins (16/8 below 360px).
+- **Adaptive web:** under 768px the app fills the viewport. At 768px and up, center a single 402px-wide app column (`max-width: var(--kd-screen-max)`) on a neutral-50 page background. We do **not** design tablet/desktop layouts for the MVP.
+- Main controls 56px high; compact controls 48px; every touch target ≥ 48 × 48.
+- Primary actions sit at the bottom of the content area, full width (354px).
+
+## 5. Elevation and touch
+
+Only controls get depth. Content and navigation stay flat.
+
+| Token | Use |
+|---|---|
+| `--kd-raised` | Main buttons, count tiles |
+| `--kd-raised-small` | Search pill, outline buttons, icon buttons, open rows |
+| `--kd-pressed` | Pressed state: inset shadow + `translateY(4px)`, 120ms |
+| `--kd-selected` | Selected count tile (filter active) |
+| `--kd-floating` | Bottom sheets / modals |
+
+List rows, messages, attention cards and bottom nav: **no shadow** (attention card uses a 1px line border).
+
+## 6. Components
+
+Build each once under `src/components/` and reuse. Names match the Figma component names so designers and developers talk about the same thing. Figma node links point to the main component.
+
+| Component | Figma | Variants / props | Key rules |
+|---|---|---|---|
+| `Button` | [Button](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-72), [Button / Scan](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1201) | `variant`: `primary` (clay), `scan` (honey), `secondary` (mist), `outline` (white + line border), `plain` (underlined text). `size`: `main` 56 / `compact` 48. `state`: default, pressed, disabled, loading. Optional leading icon. | Pill radius. Label 20/28 bold (compact 16/24). Disabled: neutral-100, cocoa label, no shadow; explain why nearby. Loading: “Checking…”/“Saving…” + spinner, `aria-busy`, blocks double submit. |
+| `SmallButton` | [Soft](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1205) / [Outline](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1209) / [Plain](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1213) | = `Button size="compact"` with `secondary` / `outline` / `plain` | Secondary actions under a primary button (“Back to pickup”, “Write a different reply”). |
+| `CountTile` | [Attention](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1229), [Picked up](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1245), [Remaining](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1261) | `kind`, `count`, `selected` | 3 across, 12px gap, 112px tall, radius 24. 48px numeral + 12px label. It is a button (`aria-pressed`) that opens/filters its list. No decorative arrows. |
+| `SearchField` | [Search](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-158) | default, focused, filled (with clear ×), disabled | 56px pill, raised-small, visible label (can be visually hidden), 3px ink focus ring. Same component on Pickup, roster, map, history, messages. |
+| `Chip` | [Chip / *](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-183) | `subtle`, `successSoft`, `attention`, `warning`, `info` | 12/16 text, radius 16. Labels, not buttons. Always a written status (“Pass expired”, “Already recorded”). |
+| `AttentionCard` | [Arrived](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-193), [Message](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-202) | `kind`: arrived, approaching, message | Whole card is one button. Avatar 40 + name + status line + quoted message + “Reply →” cue. 1px line border, radius 24, 16 padding, no shadow. Message wraps fully. |
+| `ListRow` | [Default](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-211), [Arrival](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-218), [History](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-225), [Compact](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=23-230) | default (roster: avatar, name, “Location · status”, ›), arrival (order number, name, guardian · time, ›), history (avatar, name, “Relation · Guardian · time”, ✓), compact | Min height 56 (80 in Figma for 2-line rows). Line separator. Roster sorted A–Z; arrival list sorted by check-in time. |
+| `Avatar` | [Photo / Initials](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-242) | photo or initials | 40px circle, mist background with ink initials when no photo. Always next to visible name text. |
+| `Notice` | “Notice / …” frames in screens | default (mist + sage left bar), warning (cream + clay bar), info (sky) | Title 16 bold + body 16. Used for “what happens next” explanations on every recovery state. |
+| `TeacherNav` | [Teacher nav](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-265) | selected: Map, Pickup, Chat, Alerts | Fixed order **Map · Pickup · Chat · Alerts**. Selected = mist glyph background + bold label, `aria-current="page"`. |
+| `ParentNav` | [Parent nav](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-364) | selected: Pickup, Chat, My code | Fixed order **Pickup · Chat · My code**. Same selected treatment. |
+| `AppHeader` | “App header” in every screen | teacher (class switcher “Grade 2 ⌄” + “Demo” badge), parent (“PARENT” label) | Brand mark + “kiddash” wordmark left. |
+| `Scanner` | [Ready](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-448), [Captured](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=43-958) | ready, captured, invalid | Ink surface, honey scan window, radius 24. “Align the pickup code here.” Live rear-camera video fills the window; camera on only while open; stops after a read. |
+| `GuardianMatch` | [Guardian match](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=43-557) | default, swipeRight (sage, “Match”), swipeLeft (clay, “Check”), matched (mist, “Identity checked”) | Child + approved guardian side by side. Swipe **and** visible buttons “← Doesn’t match” / “Matches →”. Never records pickup. |
+| `ApproachingResponse` | [Approaching response](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=43-497) | prompt (cream), ready (mist), wait (honey) | Bottom sheet over Pickup with 28% scrim. Buttons “← Wait” / “Ready →”. “Your reply goes straight to David.” |
+| `MessageBubble` | [Incoming](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-772) / [Outgoing](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-775) | incoming (neutral-50), outgoing (mist), failed | Max width 85%, radius 16, 16 padding. Sender · time above (12/16). Failed shows “Not sent” + retry. |
+| `SummaryCard` | in T16/T17 | — | Sky surface, radius 24. “AI summary” label. Each item links to its source message (“Source: Elena · 3:01 PM →”). Footer: “AI summaries never change pickup authorization.” |
+| `CampusMap` | [Overview](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-246) / [Selected](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-269) | overview (area counts), selected (one student highlighted) | Areas: Classrooms, Library, Gym, Playground, North gate. Unselected areas stay neutral. Always show “Reported at 3:14 PM · Not a live GPS location”. |
+| `JourneyScene` | [Journey / Shared scene](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=93-1154) | start, moving, near, atGate, complete, manual | Parent Pickup tab hero (354 × 312). Illustrative progress, not a live map. Manual = greyed traveler. |
+| `OpenRow` | [Journey action / Open row](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=199-1270) | default, pressed | 72px row, white, raised-small, radius 24. Title + subtitle (“Start today’s pickup / Choose sharing or manual updates”). Whole row is the button. |
+| `ArrivalStatus` | [Arrival status / Off](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=79-1130) | off, sharing, manual | Small row stating whether location sharing is on. |
+| `PickupPass` | [QR / Demo pickup pass](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-452) | active, expired, unavailable | QR (264px) + child + guardian + “On Justin’s approved pickup list”. Encodes `qrPayload` from the API (demo string). |
+| `RouteCard` | [Route / North gate](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=17-293) | preview, active | Destination-only map before consent. |
+
+Icons: 24px frame, consistent stroke, from the Figma icon set ([Icon / *](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=14-5)): Scan, Map, Pickup, Chat, Alerts, Search, Arrow, Back, Check, Close, Pin, History, QR. The web guide hosts the same set as SVGs under `assets/icon-*.svg`; put them in `src/assets/icons/` and render with one `Icon name="scan"` component. Brand: `Brand / Mark` + “kiddash” wordmark ([official logo](https://www.figma.com/design/7rW83A3evUKDuRe08XmO6A/Kiddash?node-id=402-1285)); keep the logo’s 2048:636 ratio, never stretch, shadow or recreate it in a font, min width 128px.
+
+Photos: the four Figma portraits (Justin, Sofia, Noah, David) are fictional AI-generated assets. Everyone else uses initials avatars.
+
+## 7. States every screen must handle
+
+| State | Pattern |
+|---|---|
+| Loading (first load) | Skeleton placeholders in the shape of the content. Never a blank screen. |
+| Loading (action) | Button loading state; disable duplicate submits. |
+| Empty | Friendly line + next step (“You’re all caught up.” / “No pickup has been recorded today.”). |
+| Error | What happened + what to do next. Keep the user’s input/draft. No codes, no blame. See product spec for exact copy (E01–E10, P25, P26). |
+| Offline | Chip “Offline · Last sync 3:14 PM” and a Notice. Safety-critical actions are blocked, not queued. |
+
+## 8. Content rules
+
+- Actions: outcome verbs. “Confirm handoff”, “Send update”, “Show pickup pass”. Never “Done”/“OK” before a release.
+- Status: say who knows what. “Ms. Chen received your update.” Never claim a child is released when only a code was scanned.
+- Errors: what happened + next step. “Your update didn’t send. Your draft is saved. Check your connection, then try again.”
+- Names: children shown as first name + last initial (“Justin H.”); guardians full name + relation (“David Han · Dad”).
+- Times: “3:15 PM” format; relative for under an hour (“2 min ago”, “Just now”). Use the helpers in the mock backend’s `format.js`.
+- Copy in the Figma frames is the source of truth. Copy it exactly, including curly quotes (’ “ ”) and the middle dot (·).
+
+## 9. Motion
+
+| Interaction | Duration |
+|---|---|
+| Press feedback | 120ms (inset shadow, 4px down) |
+| Handoff / state feedback | 180ms |
+| Card entrance, scan expansion | 240ms, 16px lift |
+
+Respect `prefers-reduced-motion`: state changes become immediate; keep focus and context. Motion never hides an error or reorders the queue unexpectedly.
+
+## 10. Accessibility checklist (Definition of Done for any UI PR)
+
+- Touch targets ≥ 48 × 48; visible labels on all controls.
+- Visible keyboard focus (3px ink outline, 4px offset) and predictable focus return when sheets/scanner close.
+- Color is never the only signal.
+- Every swipe has tap/keyboard buttons.
+- Announce scan success, failed verification and handoff completion with an `aria-live="polite"` region.
+- Bottom nav is a named `<nav>` with `aria-current="page"`.
+- Text wraps at 200% zoom; names are never truncated.
+- Safe-area insets on header and nav; `forced-colors` keeps control borders.

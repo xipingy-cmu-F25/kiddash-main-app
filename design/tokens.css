@@ -1,0 +1,121 @@
+/*
+ * Kiddash design tokens — the ONLY place raw color / spacing / radius / shadow /
+ * type / motion values may live. Components reference var(--kd-*) only.
+ *
+ * Sources (see docs/design-system.md for the reconciliation):
+ *   - Figma "02 · Style guide & components" variables + styles (v1.0, 16 Nov 2026)
+ *   - Web style guide kiddash.css (v1.3, 23 Nov 2026)
+ *     https://zexinlyu-cmu-f25.github.io/f26-fall-early-education-styleguide/
+ * Names follow kiddash.css (--kd-*) so its component CSS can be reused as-is.
+ * Do not edit values here without updating docs/design-system.md in the same PR.
+ */
+
+:root {
+  /* ---------- Palette (11 original brand colors + white + 2 neutrals) ---------- */
+  --kd-ink: #3e322a;          /* primary text, icons, control labels */
+  --kd-cocoa: #6b5a4c;        /* secondary text */
+  --kd-white: #ffffff;        /* every app screen background */
+  --kd-clay: #de7462;         /* primary/decision button surface (20px bold ink label only) */
+  --kd-honey: #f6c35a;        /* Scan action, waiting accent */
+  --kd-sage: #5f7f68;         /* large accents only — fails 4.5:1 for small text */
+  --kd-blush: #f79a8b;        /* Attention count, exception surfaces */
+  --kd-mist: #e2eade;         /* Remaining count, positive surfaces, outgoing message, selected nav */
+  --kd-sky: #dce7e5;          /* informational / summary surface */
+  --kd-line: #d8cfc0;         /* quiet borders, separators */
+  --kd-paper: #fbf5ea;        /* reference surface — NOT a screen background */
+  --kd-cream: #fffbf4;        /* reference surface — NOT a screen background */
+  --kd-neutral-50: #f7f7f6;   /* utility surface, incoming message, notices */
+  --kd-neutral-100: #ececeb;  /* Picked-up count, disabled surface */
+
+  /* ---------- Semantic roles (use these in components) ---------- */
+  --kd-surface: var(--kd-white);
+  --kd-surface-subtle: var(--kd-neutral-50);
+  --kd-text: var(--kd-ink);
+  --kd-muted: var(--kd-cocoa);
+  --kd-border: var(--kd-line);
+  --kd-action: var(--kd-honey);        /* Scan pickup code (main scan action) */
+  --kd-decision: var(--kd-clay);       /* Confirm handoff, Send update, other primary decisions */
+  --kd-attention: var(--kd-blush);
+  --kd-remaining: var(--kd-mist);
+  --kd-picked-up: var(--kd-neutral-100);
+  --kd-success-soft: var(--kd-mist);
+  --kd-info: var(--kd-sky);
+  --kd-warning: var(--kd-honey);
+  --kd-disabled: var(--kd-neutral-100);
+  --kd-scrim: #3e322a47;               /* modal scrim, ink @ 28% (Figma "Modal scrim / 28%") */
+
+  /* ---------- Spacing (4px scale; rem so browser text size is respected) ---------- */
+  --kd-space-0: 0;
+  --kd-space-4: 0.25rem;
+  --kd-space-8: 0.5rem;
+  --kd-space-12: 0.75rem;
+  --kd-space-16: 1rem;
+  --kd-space-20: 1.25rem;
+  --kd-space-24: 1.5rem;
+  --kd-space-32: 2rem;
+  --kd-space-40: 2.5rem;
+  --kd-space-48: 3rem;
+  --kd-space-56: 3.5rem;
+  --kd-space-64: 4rem;
+
+  /* ---------- Radius ---------- */
+  --kd-radius-4: 0.25rem;
+  --kd-radius-8: 0.5rem;     /* = kiddash.css --kd-radius-sm */
+  --kd-radius-12: 0.75rem;
+  --kd-radius-16: 1rem;      /* = --kd-radius-md: inputs, bubbles, identity row */
+  --kd-radius-24: 1.5rem;    /* = --kd-radius-lg: cards, counts, scanner, dialogs */
+  --kd-radius-28: 1.75rem;   /* fully round on a 56px control */
+  --kd-radius-32: 2rem;      /* = --kd-radius-pill: buttons, search */
+  --kd-radius-48: 3rem;
+  --kd-radius-sm: var(--kd-radius-8);
+  --kd-radius-md: var(--kd-radius-16);
+  --kd-radius-lg: var(--kd-radius-24);
+  --kd-radius-pill: var(--kd-radius-32);
+
+  /* ---------- Elevation (Figma effect styles = kiddash.css shadows) ---------- */
+  --kd-raised: 0 2px 4px #3e322a29, 0 8px 16px #3e322a12, inset 0 1px 1px #ffffffb3;   /* Controls / Raised */
+  --kd-raised-small: 0 2px 4px #3e322a1f, 0 4px 8px #3e322a0d, inset 0 1px 1px #ffffffa6; /* Controls / Small */
+  --kd-pressed: inset 0 2px 4px #3e322a2b, inset 0 -1px 1px #ffffff73;                  /* Controls / Pressed */
+  --kd-selected: inset 0 2px 5px #3e322a29, inset 0 -1px 1px #ffffff80;                 /* Controls / Selected */
+  --kd-card-raised: 0 4px 12px #3e322a1f;   /* Figma "Kiddash / Raised" */
+  --kd-floating: 0 8px 24px #3e322a1f;      /* Figma "Kiddash / Floating" (sheets, modals) */
+
+  /* ---------- Typography (Nunito Sans 400 / 600 / 700) ---------- */
+  --kd-font-family: 'Nunito Sans', Arial, sans-serif;
+  --kd-weight-regular: 400;
+  --kd-weight-semibold: 600;
+  --kd-weight-bold: 700;
+  /* size / line-height pairs — Figma text styles "Kiddash / *" */
+  --kd-text-caption-size: 0.75rem;  --kd-text-caption-lh: 1rem;     /* caption 12/16 400; label 12/16 700 */
+  --kd-text-body-size: 1rem;        --kd-text-body-lh: 1.5rem;      /* body 16/24 400; strong 16/24 700 */
+  --kd-text-button-size: 1.25rem;   --kd-text-button-lh: 1.75rem;   /* button 20/28 700 */
+  --kd-text-title-size: 1.5rem;     --kd-text-title-lh: 2rem;       /* title 24/32 700 */
+  --kd-text-heading-size: 1.75rem;  --kd-text-heading-lh: 2.25rem;  /* heading 28/36 700 */
+  --kd-text-display-size: 2rem;     --kd-text-display-lh: 2.5rem;   /* display 32/40 700 */
+  --kd-text-count-size: 3rem;       --kd-text-count-lh: 3.5rem;     /* count/cover 48/56 700 */
+
+  /* ---------- Sizing / layout ---------- */
+  --kd-control-height: 3.5rem;       /* 56px main controls, search */
+  --kd-control-height-compact: 3rem; /* 48px compact controls; also minimum touch target */
+  --kd-touch-min: 3rem;
+  --kd-avatar: 2.5rem;               /* 40px list/attention avatar */
+  --kd-icon: 1.5rem;                 /* 24px icon frame */
+  --kd-screen-max: 25.125rem;        /* 402px reference phone width */
+  --kd-gutter: 1.5rem;               /* 24px side margin → 354px content at 402px */
+  --kd-header-height: 3.25rem;       /* 52px app header */
+  --kd-nav-height: 5rem;             /* nav min-height; + safe-area inset */
+
+  /* ---------- Motion ---------- */
+  --kd-press-time: 120ms;     /* button/count press */
+  --kd-state-time: 180ms;     /* handoff feedback, state change */
+  --kd-entrance-time: 240ms;  /* card entrance (16px lift), scan expansion */
+  --kd-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kd-press-time: 0ms;
+    --kd-state-time: 0ms;
+    --kd-entrance-time: 0ms;
+  }
+}
