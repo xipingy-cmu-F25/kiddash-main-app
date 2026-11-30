@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import styles from './AttentionCard.module.css';
 
-export type AttentionKind = 'arrived' | 'approaching' | 'message';
+export type AttentionKind = 'arrived' | 'approaching' | 'message' | 'late';
 
 export interface AttentionCardProps {
   kind: AttentionKind;

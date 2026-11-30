@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { ApiError, api, formatTime } from '../../api/client';
-import type { ScenarioId } from '../../api/types';
+import { useSearchParams } from 'react-router-dom';
+import { ApiError, DEMO_SERVER, api, formatTime } from '../../api/client';
+import type { ScenarioId, SyncStatus } from '../../api/types';
+import { useSyncStatus } from '../../api/useSyncStatus';
 import { Button, Chip, Notice, SegmentedControl, TextLink } from '../../components';
 import { useDevState } from './useDevState';
 import styles from './DevScreen.module.css';
@@ -16,17 +18,60 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Shows whether this phone really shares the laptop's data right now. */
+function SyncChip({ status }: { status: SyncStatus }) {
+  if (status === 'connected') return <Chip tone="successSoft">Connected to the laptop</Chip>;
+  if (status === 'disconnected') return <Chip tone="warning">Not connected to the laptop</Chip>;
+  if (status === 'connecting') return <Chip>Connecting…</Chip>;
+  return <Chip>This browser only</Chip>;
+}
+
+type Run = (label: string, action: () => void) => void;
+
+/** The official demo's jumps (docs/demo-scenario.md §3), one button per step that needs one. */
+const DIRECTOR: { label: string; step: string; action: () => void }[] = [
+  {
+    label: 'Reset to the official demo',
+    step: 'Step 1 · 2:50 PM, everyone at school',
+    action: () => api.dev.reset('official-demo'),
+  },
+  {
+    label: 'Jump to dismissal (3:14 PM)',
+    step: 'Steps 5–6 · map check, regular pickups',
+    action: () => api.dev.setClock('15:14'),
+  },
+  {
+    label: 'Jump to 3:35 PM',
+    step: 'Step 7 · Sofia’s late time rings',
+    action: () => api.dev.setClock('15:35'),
+  },
+  {
+    label: '+5 min',
+    step: 'Step 7 · after “5 more minutes”',
+    action: () => api.dev.advanceClock(5),
+  },
+  {
+    label: 'Claire enters the school zone',
+    step: 'Step 8 · Oliver rings and joins Arrived',
+    action: () => api.dev.enterSchoolZone('stu_oliver'),
+  },
+];
+
 /**
- * `/dev` — Demo controls (Figma “Teacher / Demo events” 169-9601, “Parent / Demo events” 168-3717).
- * Changes apply to every open tab at once (teacher and parent share the mock database).
+ * `/dev` — Demo director for the official two-phone demo (docs/demo-scenario.md §3). The older
+ * test controls (Figma “Teacher / Demo events” 169-9601, “Parent / Demo events” 168-3717) are
+ * hidden; open `/dev?tools=all` to see them. Changes reach every phone on the demo server.
  */
 export function DevScreen() {
   const { settings, now, scenario, passCode } = useDevState();
+  const [params] = useSearchParams();
+  const showTools = params.get('tools') === 'all';
+  const sync = useSyncStatus();
   const [message, setMessage] = useState<{ tone: 'default' | 'warning'; text: string } | null>(
     null,
   );
 
-  const run = (label: string, action: () => void) => {
+  const run: Run = (label, action) => {
     try {
       action();
       setMessage({ tone: 'default', text: `${label}: done.` });
@@ -39,17 +84,70 @@ export function DevScreen() {
   return (
     <main className={styles.page}>
       <TextLink to="/">‹ Back to start</TextLink>
-      <h1 className={styles.title}>Demo controls</h1>
+      <h1 className={styles.title}>Demo director</h1>
       <p className={styles.status}>
-        Demo time {formatTime(now)} · Scenario <strong>{scenario}</strong>
-        {settings.offline && (
-          <>
-            {' '}
-            <Chip tone="warning">Offline</Chip>
-          </>
-        )}
+        Demo time <strong className={styles.clock}>{formatTime(now)}</strong>
+        <SyncChip status={sync} />
+        {settings.offline && <Chip tone="warning">Offline</Chip>}
       </p>
       <div aria-live="polite">{message && <Notice tone={message.tone}>{message.text}</Notice>}</div>
+
+      <Section title="Official demo">
+        <ul className={styles.list}>
+          {DIRECTOR.map((d) => (
+            <li key={d.label} className={styles.director}>
+              <Button
+                variant={d.label.startsWith('Reset') ? 'secondary' : 'outline'}
+                size="compact"
+                fullWidth
+                onClick={() => run(d.label, d.action)}
+              >
+                {d.label}
+              </Button>
+              <span className={styles.help}>{d.step}</span>
+            </li>
+          ))}
+        </ul>
+        {!DEMO_SERVER && (
+          <p className={styles.help}>
+            For two phones, run <code>npm run demo</code> on the laptop and open its address on both
+            phones.
+          </p>
+        )}
+        {sync === 'disconnected' && (
+          <p className={styles.help}>
+            This phone can’t reach the laptop. Changes stay on this phone until it reconnects. Check
+            that <code>npm run demo</code> is still running and both phones are on the same Wi‑Fi.
+          </p>
+        )}
+      </Section>
+
+      <Section title="Open">
+        <div className={styles.links}>
+          <TextLink to="/teacher">Teacher · Ms. Chen</TextLink>
+          <TextLink to="/">Parent · choose a family</TextLink>
+        </div>
+      </Section>
+
+      {showTools && (
+        <TestTools run={run} settings={settings} scenario={scenario} passCode={passCode} />
+      )}
+    </main>
+  );
+}
+
+/** The older scenario and event controls, kept for tests and teammates (`/dev?tools=all`). */
+function TestTools({
+  run,
+  settings,
+  scenario,
+  passCode,
+}: { run: Run } & Omit<ReturnType<typeof useDevState>, 'now'>) {
+  return (
+    <>
+      <p className={styles.status}>
+        Scenario <strong>{scenario}</strong>
+      </p>
 
       <Section title="Scenario">
         <p className={styles.help}>Resets all demo data to a starting point from the Figma file.</p>
@@ -169,16 +267,14 @@ export function DevScreen() {
         />
       </Section>
 
-      <Section title="Open">
+      <Section title="More">
         <div className={styles.links}>
-          <TextLink to="/teacher">Teacher · Ms. Chen</TextLink>
-          <TextLink to="/parent">Parent · David Han</TextLink>
           <TextLink to="/dev/components">Component gallery</TextLink>
         </div>
         <p className={styles.help}>
           Tip: open the teacher and the parent in two tabs. Both update live.
         </p>
       </Section>
-    </main>
+    </>
   );
 }

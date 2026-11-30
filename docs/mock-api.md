@@ -58,6 +58,10 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | T05a → T06 / T08 | `confirmIdentity(verificationId, matches: boolean)` | matched → `{status:'matched'}`; mismatch → `{status:'mismatch', office, guidance}` |
 | T06 → T07 | `confirmHandoff(verificationId)` | `{ pickup, counts, nextInQueue, locationSharingEnded }` |
 | Alerts | `getAlerts(classId?)` | `{ attention[], events[] }` |
+| T01 queues | `getPickupBoard()` also returns `queues: { notArrived[], arrived[], pickedUp[] }`, `counts.notArrived / arrived`, `ringing`, `dismissalUpdate` | Not arrived + Arrived + Picked up = class size |
+| Every tab · banner | `getRinging(classId?)` | `{ count, banner, items[] }` (one merged line) |
+| Late card · swipe | `lateReady(studentId)` / `lateSnooze(studentId, 5)` | right: no parent message; left: parent told, rings again in 5 min |
+| T16 / T18 chips | `getConversation(id).presets` | `{ mode: 'fill' \| 'send', label, replies[] }` and `late` (the open late item) |
 | header | `me()` | staff + `classes[]` (not shown: the demo has no class switcher, the app uses `cls_g2`) |
 
 ### Parent — `api.parent`
@@ -69,22 +73,30 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | P11 → P12 | `sendOnMyWay(tripId)` | `TripView` |
 | P03/P04/P12 → P05 | `markArrived(tripId)` | `TripView` |
 | P15 → P16 | `endTrip(tripId)` | `TripView` |
-| P08, P25 | `getPass(studentId?)` | `{ code, qrPayload, status: 'active' \| 'expired', expiresAt, gate, student, guardian }` |
+| P08, P25 | `getPass(studentId?)` | `{ code, qrPayload, status: 'active' \| 'expired', expiresAt, gate, student, guardian }`. Fails with `NOT_CHECKED_IN` until the parent taps “I’m at school” (`checkIn`). |
 | P27 / E07 | `refreshPass(studentId?)` | same as `getPass` |
-| P20 → P21/P22 | `sendLateUpdate(undefined, minutes)` | `MessageView` (throws `MESSAGE_NOT_SENT` → P26) |
+| P20 → P21/P22 | `sendLateUpdate(undefined, option)` — `option`: minutes, `{ expectedAt }` (Other time) or `{ unsure: true }` (needs location, else `LOCATION_DENIED`) | `MessageView` (throws `MESSAGE_NOT_SENT` → P26). Creates the teacher's late pickup item. |
+| Pickup tab · I’m at school | `checkIn(studentId?)` | `TripView` (`mode: 'checkin'`, joins Arrived, no attention card) |
+| Pickup tab · pop-up | `getNewAnnouncement()` / `dismissAnnouncement(messageId)` | newest unread class message or `null`; “Later” hides it until the next sign-in on this phone |
 | P26 / E10 | `retryMessage(messageId)` | `MessageView` |
 | P17 | `getConversations()` | `{ classes[], private[] }` |
 | P18, P19 | `getConversation(id)` / `sendMessage(id, text)` | class conversations reject parent sends with `INVALID_STATE` |
 | P23 | `getPickupHistory(studentId?)` | `{ today[], earlier[] }` |
 | P24 / E08 | `getReceipt(pickupId)` | `PickupView` + `locationSharingEnded` |
 
+`getToday().late` is the open late update (`trigger`, `expectedLabel`), and `latestTeacherMessage` then includes replies to it.
+
+### Demo accounts (per phone) — `api`
+
+`accounts()` lists the demo families for the start page; `signInAs(guardianId)` makes this phone act as that parent (kept in `sessionStorage`, not in the shared data); `signedInGuardian()`; `ready` resolves once the phone has synced with the demo server.
+
 `getToday().stage` → screen mapping is in [product-spec.md §5.1](./product-spec.md#51-pickup-tab--parent).
 
 ### Dev controls — `api.dev` (sync, no latency, never offline)
 
-`reset(scenario)`, `scenarios()`, `setOffline(bool)`, `setLatency(ms)`, `setLocationPermission('granted' \| 'denied')`, `setSummaryAvailable(bool)`, `advanceClock(minutes)`, `simulateApproach(studentId, eta)`, `moveStudent(studentId, locationId)` (staff report in another area, default Noah → Library), `expirePass(studentId)`, `passCodeFor(studentId)`, `state()`, `now()`.
+`setClock('15:14')` (demo director jumps), `enterSchoolZone(studentId)` (step 8, default Oliver; rings the late card only, no Arrived), `reset(scenario)`, `scenarios()`, `setOffline(bool)`, `setLatency(ms)`, `setLocationPermission('granted' \| 'denied')`, `setSummaryAvailable(bool)`, `advanceClock(minutes)`, `simulateApproach(studentId, eta)`, `moveStudent(studentId, locationId)` (staff report in another area, default Noah → Library), `expirePass(studentId)`, `passCodeFor(studentId)`, `state()`, `now()`.
 
-Scenarios: `teacher-start` (T01, default), `parent-start` (P01), `parent-approaching` (T19), `all-caught-up` (E05), `justin-picked-up` (T07 / P09).
+Scenarios: `official-demo` (the two-phone demo, step 1 at 2:50 PM; the app's default), `teacher-start` (T01, the backend's default), `parent-start` (P01), `parent-approaching` (T19), `all-caught-up` (E05), `justin-picked-up` (T07 / P09).
 
 Only `/dev` and test code may call `api.dev`, plus the scanner's demo-mode “Use demo pass” button (`passCodeFor`).
 
@@ -143,6 +155,7 @@ Every failure rejects with `ApiError { code, message, details }`. Handle by `cod
 | `MESSAGE_NOT_SENT` | `sendMessage`, `sendLateUpdate`, `retryMessage` | P26 / E10. The failed draft is in `details.message`; show it with retry. |
 | `ALREADY_PICKED_UP` | `confirmHandoff`, `startTrip` | E06 (teacher) / P09 (parent) |
 | `SUMMARY_UNAVAILABLE` | `getPickupSummary` | E09 with original messages + retry |
+| `NOT_CHECKED_IN` | `getPass`, `refreshPass` | P08 shows “It shows when you’re at school.” with an **I’m at school** row |
 | `INVALID_STATE` | wrong-order action | Inline notice; refetch; never crash |
 | `NOT_FOUND` | bad id | Inline “We couldn’t find that” + back link |
 

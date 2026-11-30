@@ -98,12 +98,13 @@ export function P18ConversationScreen() {
         today &&
         (isClass ? (
           <div className={styles.tight}>
+            {/* Demo step 3: “Running late?” replaces “Reply to Ms. Chen” (Q22). */}
             <OpenRow
-              title={`Reply to ${teacher}`}
-              subtitle="Private · About your pickup"
-              to={`/parent/chat/${today.conversationId}`}
+              title="Running late?"
+              subtitle={`Tell ${teacher} privately`}
+              to="/parent/late"
             />
-            <p className={parent.footnote}>Your reply goes only to the teacher.</p>
+            <p className={parent.footnote}>Only {teacher} sees your update.</p>
           </div>
         ) : (
           <>

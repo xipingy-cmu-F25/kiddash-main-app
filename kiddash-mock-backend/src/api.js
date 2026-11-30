@@ -3,7 +3,7 @@
 // for the screens in the Figma file. Swap this module for real fetch() calls later.
 
 import { createStore } from './store.js';
-import { SCENARIOS, at } from './seed.js';
+import { SCENARIOS, DEMO_ACCOUNTS, at } from './seed.js';
 import { formatTime, formatRelative, formatDayTime } from './format.js';
 
 export class ApiError extends Error {
@@ -20,14 +20,33 @@ const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 const uid = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const ACTIVE_STAGES = ['approaching', 'arrived'];
 
-export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', guardianId = 'g_david_han' } = {}) {
-  const db = createStore({ storage, scenario });
+// Per-phone sign-in (which parent account this phone is), kept apart from the shared database.
+const SESSION_GUARDIAN = 'kiddash:signed-in-guardian';
+const SESSION_LATER = 'kiddash:announcement-later';
+
+function deviceSession(session) {
+  try {
+    const s = session ?? globalThis.sessionStorage;
+    s?.getItem('__kiddash_probe__');
+    if (s) return s;
+  } catch { /* blocked storage */ }
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+
+export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', guardianId: defaultGuardianId = 'g_david_han', remote, session, clock } = {}) {
+  const db = createStore({ storage, scenario, remote, clock });
   const S = () => db.get();
+  const device = deviceSession(session);
+  const sessionGet = (k) => { try { return device.getItem(k); } catch { return null; } };
+  const sessionSet = (k, v) => { try { if (v === null) device.removeItem(k); else device.setItem(k, v); } catch { /* not remembered */ } };
+  let guardianId = sessionGet(SESSION_GUARDIAN) ?? defaultGuardianId;
+  if (!S().guardians.some((g) => g.id === guardianId)) guardianId = defaultGuardianId;
 
   // ---------- clock ----------
   const now = () => {
     const c = S().clock;
-    return new Date(new Date(c.demoAnchor).getTime() + (Date.now() - c.realAnchor)).toISOString();
+    return new Date(new Date(c.demoAnchor).getTime() + (db.realNow() - c.realAnchor)).toISOString();
   };
   const isToday = (iso) => iso && new Date(iso).toDateString() === new Date(now()).toDateString();
 
@@ -60,6 +79,97 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
   const messagesIn = (convId) => S().messages.filter((m) => m.conversationId === convId).sort((a, b) => a.sentAt.localeCompare(b.sentAt));
   const unreadFor = (convId, userId) => messagesIn(convId).filter((m) => m.senderId !== userId && !m.readBy[userId] && m.status === 'delivered');
   const logEvent = (s, type, studentId, text) => s.events.push({ id: uid('evt'), type, studentId, text, at: now() });
+
+  // ---------- late pickup items (demo-scenario §5) ----------
+  const lateItems = () => S().lateItems ?? [];
+  const activeLate = (studentId) => lateItems().find((li) => li.studentId === studentId && lateState(li) !== 'done') ?? null;
+  /** waiting (quiet) → ringing (time reached / parent in the school zone) → snoozed → ringing … → done. */
+  function lateState(li) {
+    if (li.doneAt || S().pickups.some((p) => p.studentId === li.studentId && isToday(p.at))) return 'done';
+    const t = Date.parse(now());
+    if (li.snoozedUntil) return t < Date.parse(li.snoozedUntil) ? 'snoozed' : 'ringing';
+    if (li.trigger === 'time') return t >= Date.parse(li.expectedAt) ? 'ringing' : 'waiting';
+    return li.zoneEnteredAt ? 'ringing' : 'waiting';
+  }
+  const ringingSince = (li) => li.snoozedUntil ?? (li.trigger === 'time' ? li.expectedAt : li.zoneEnteredAt);
+  const teacherRepliedSince = (li) => {
+    const conv = privateConv(li.studentId);
+    return messagesIn(conv.id).some((m) => m.senderId === teacherId && m.status === 'delivered' && m.sentAt >= li.createdAt);
+  };
+
+  function lateView(li) {
+    const stu = student(li.studentId);
+    const g = guardian(li.guardianId);
+    const state = lateState(li);
+    const replied = teacherRepliedSince(li);
+    const gate = location(stu.plan.gateId).name;
+    const time = li.trigger === 'time' ? formatTime(li.expectedAt) : null;
+    const triggerLabel = state === 'snoozed'
+      ? `Rings again at ${formatTime(li.snoozedUntil)}`
+      : li.trigger === 'time'
+        ? `Rings at ${time}`
+        : replied ? `Rings when ${g.firstName} is near` : `We’ll tell you when ${g.firstName} is near school`;
+    const ringText = li.trigger === 'location' && li.zoneEnteredAt
+      ? `${g.name} is near school · ${stu.displayName}`
+      : `${stu.displayName}’s ${g.relation.toLowerCase()} is due now · ${gate}`;
+    return {
+      id: li.id, trigger: li.trigger, state, ringing: state === 'ringing',
+      ringingSince: state === 'ringing' ? ringingSince(li) : null,
+      expectedAt: li.expectedAt, expectedLabel: time ? `Expected ${time}` : 'Time not set',
+      snoozedUntil: li.snoozedUntil, triggerLabel, replied, ringText,
+      // Preset replies (Q24). The location wording isn't in the spec yet (Q24 note).
+      presetReplies: li.trigger === 'time'
+        ? [`Got it, see you at ${time}.`, `Thanks for letting me know. ${stu.firstName} will wait with me.`, 'No problem. Take your time.']
+        : [`Got it. I’ll have ${stu.firstName} ready when you’re near.`, `Thanks for letting me know. ${stu.firstName} will wait with me.`, 'No problem. Take your time.'],
+    };
+  }
+
+  /** Writes the late item for a delivered late update (a new update replaces the open one). */
+  function applyLate(s, msg) {
+    const change = msg.pickupChange;
+    if (change?.type !== 'late') return;
+    const conv = s.conversations.find((c) => c.id === msg.conversationId);
+    const stu = s.students.find((x) => x.id === conv.studentId);
+    stu.plan.expectedAt = change.expectedAt ?? null;
+    s.lateItems ??= [];
+    for (const li of s.lateItems) if (li.studentId === stu.id && !li.doneAt) li.doneAt = now();
+    s.lateItems.push({
+      id: uid('late'), studentId: stu.id, guardianId: msg.senderId,
+      trigger: change.unsure ? 'location' : 'time', expectedAt: change.expectedAt ?? null,
+      locationConsent: Boolean(change.unsure), messageId: msg.id, createdAt: msg.sentAt,
+      snoozedUntil: null, zoneEnteredAt: null, doneAt: null,
+    });
+    logEvent(s, 'late_update', stu.id, change.unsure
+      ? `${guardian(msg.senderId).name} isn’t sure when she can arrive`
+      : `${guardian(msg.senderId).name} expects to arrive at ${formatTime(change.expectedAt)}`);
+  }
+
+  /** Every currently ringing item, plus one merged banner line for all of them. */
+  function ringingFor(classId) {
+    const items = lateItems()
+      .filter((li) => student(li.studentId).classId === classId && lateState(li) === 'ringing')
+      .sort((a, b) => ringingSince(a).localeCompare(ringingSince(b)))
+      .map((li) => ({ studentId: li.studentId, displayName: student(li.studentId).displayName, text: lateView(li).ringText }));
+    const banner = items.length === 0 ? null
+      : items.length === 1 ? items[0].text
+        : `${items.length} late pickups now: ${items.map((i) => i.displayName).join(', ')}`;
+    return { count: items.length, banner, items };
+  }
+
+  /** Wake subscribers when the next late time (or snooze) comes, so phones start ringing. */
+  let ringTimer = null;
+  function scheduleRing() {
+    if (ringTimer) clearTimeout(ringTimer);
+    ringTimer = null;
+    const t = Date.parse(now());
+    const next = lateItems()
+      .filter((li) => !li.doneAt)
+      .map((li) => li.snoozedUntil ?? (li.trigger === 'time' ? li.expectedAt : null))
+      .filter(Boolean).map(Date.parse).filter((x) => x > t);
+    if (!next.length) return;
+    ringTimer = setTimeout(() => { ringTimer = null; db.notify(); }, Math.min(Math.min(...next) - t + 50, 2 ** 31 - 1));
+    ringTimer.unref?.();
+  }
 
   // ---------- view builders ----------
   const guardianView = (g, studentId) => ({
@@ -153,7 +263,22 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     const conv = privateConv(stu.id);
     const unread = conv ? unreadFor(conv.id, teacherId) : [];
     const last = unread[unread.length - 1];
-    const needsReply = trip && ACTIVE_STAGES.includes(trip.stage) && (!trip.teacherReply || trip.teacherReply.at < trip.stageChangedAt);
+    const li = activeLate(stu.id);
+    if (li) {
+      // A late item stays until “I’m ready” or the handoff; a reply never clears it.
+      const late = lateView(li);
+      const g = guardian(li.guardianId);
+      const lateMsg = S().messages.find((m) => m.id === li.messageId);
+      return {
+        student: studentView(stu), guardian: guardianView(g, stu.id), conversationId: conv?.id, tripId: trip?.id ?? null,
+        kind: 'late', at: late.ringingSince ?? li.createdAt,
+        label: late.ringing ? late.ringText : `Late pickup · ${late.expectedLabel}`,
+        detail: late.ringing ? late.expectedLabel : late.triggerLabel,
+        quote: last?.text ?? lateMsg?.text ?? null, canReplyReady: late.ringing, late,
+      };
+    }
+    // “I’m at school” check-ins need no reply: the teacher just brings the child out.
+    const needsReply = trip && trip.mode !== 'checkin' && ACTIVE_STAGES.includes(trip.stage) && (!trip.teacherReply || trip.teacherReply.at < trip.stageChangedAt);
     if (!needsReply && !last) return null;
     const g = trip ? guardian(trip.guardianId) : last ? guardian(last.senderId) : null;
     const base = { student: studentView(stu), guardian: g && guardianView(g, stu.id), conversationId: conv?.id, tripId: trip?.id ?? null, quote: last?.text ?? null };
@@ -176,11 +301,32 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
   function countsFor(classId) {
     const list = classStudents(classId);
     const remaining = list.filter((s) => s.status === 'at_school');
+    const arrived = arrivalQueue(classId).length;
     return {
       attention: remaining.filter((s) => attentionFor(s)).length,
       pickedUp: list.filter((s) => pickupToday(s.id)).length,
       remaining: remaining.length,
+      // Not arrived + Arrived + Picked up = class size (demo-scenario §5).
+      arrived,
+      notArrived: remaining.length - arrived,
     };
+  }
+
+  /** Ringing first (oldest ring first), then the newest items. */
+  const attentionSort = (a, b) => {
+    const ra = a.late?.ringing ? 1 : 0;
+    const rb = b.late?.ringing ? 1 : 0;
+    if (ra !== rb) return rb - ra;
+    return ra ? a.at.localeCompare(b.at) : b.at.localeCompare(a.at);
+  };
+
+  /** The class's dismissal announcement (T1): preset text and whether it went out today. */
+  function dismissalUpdate(classId) {
+    const k = klass(classId);
+    const conv = S().conversations.find((c) => c.type === 'class' && c.classId === classId);
+    const text = `Today’s dismissal is at ${formatTime(at(k.dismissalTime, new Date(now())))} at the ${location(k.gateId).name}. Please have your pickup pass ready.`;
+    const published = messagesIn(conv.id).some((m) => m.senderId === teacherId && m.status === 'delivered' && isToday(m.sentAt));
+    return { conversationId: conv.id, text, published };
   }
 
   function passStatus(p) {
@@ -188,6 +334,10 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     return p.expiresAt < now() ? 'expired' : 'active';
   }
   const qrPayload = (p) => `kiddash-demo://pass/${p.code}`;
+  /** The pickup code exists for a family only while it is in Arrived (after “I’m at school”). */
+  const requireCheckedIn = (stu) => {
+    if (activeTrip(stu.id)?.stage !== 'arrived') throw new ApiError('NOT_CHECKED_IN', 'Tap “I’m at school” to get your pickup code');
+  };
 
   // Messages can fail when "offline": the draft is kept with status 'failed' (P26 / E10).
   async function postMessage(conversationId, senderId, text, extra = {}) {
@@ -198,10 +348,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       const m = mutate((s) => {
         const msg = { id: uid('msg'), conversationId, senderId, sentAt: now(), text: text.trim(), status: offline ? 'failed' : 'delivered', kind: 'text', pickupChange: null, readBy: { [senderId]: now() }, ...extra };
         s.messages.push(msg);
-        if (!offline && msg.pickupChange?.type === 'late') {
-          const conv = s.conversations.find((c) => c.id === conversationId);
-          s.students.find((x) => x.id === conv.studentId).plan.expectedAt = msg.pickupChange.expectedAt;
-        }
+        if (!offline) applyLate(s, msg);
         return msg;
       });
       if (offline) throw new ApiError('MESSAGE_NOT_SENT', 'Your update didn’t send.', { message: messageView(m, senderId) });
@@ -240,9 +387,47 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
 
     /** T01 / T19 / E05: counts, "Needs attention" cards and the gate queue. */
     getPickupBoard: (classId = 'cls_g2') => call(() => {
-      const attention = classStudents(classId).map(attentionFor).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
+      const attention = classStudents(classId).map(attentionFor).filter(Boolean).sort(attentionSort);
       const queue = arrivalQueue(classId);
-      return { class: klass(classId), counts: countsFor(classId), attention, arrivalQueue: queue, atGateCount: queue.length, nextInQueue: queue[0] ?? null, lastSyncAt: S().lastSyncAt };
+      const arrivedIds = new Set(queue.map((q) => q.student.id));
+      const queues = {
+        notArrived: classStudents(classId).filter((s) => s.status === 'at_school' && !arrivedIds.has(s.id)).sort((a, b) => a.firstName.localeCompare(b.firstName)).map(studentView),
+        arrived: queue,
+        pickedUp: S().pickups.filter((p) => isToday(p.at) && student(p.studentId).classId === classId).sort((a, b) => b.at.localeCompare(a.at)).map(pickupView),
+      };
+      return { class: klass(classId), counts: countsFor(classId), attention, arrivalQueue: queue, atGateCount: queue.length, nextInQueue: queue[0] ?? null, queues, ringing: ringingFor(classId), dismissalUpdate: dismissalUpdate(classId), lastSyncAt: S().lastSyncAt };
+    }),
+
+    /** Late items ringing right now and the one banner every teacher tab shows (step 7). */
+    getRinging: (classId = 'cls_g2') => call(() => ringingFor(classId), { latency: 0 }),
+
+    /** Swipe right · “I’m ready”: the item clears. The parent gets no message. */
+    lateReady: (studentId) => call(() => {
+      const li = activeLate(studentId);
+      if (!li) throw new ApiError('INVALID_STATE', 'No late pickup for this student');
+      mutate((s) => {
+        s.lateItems.find((x) => x.id === li.id).doneAt = now();
+        logEvent(s, 'late_ready', studentId, `Ready for ${student(studentId).displayName}`);
+      });
+      return { done: true };
+    }),
+
+    /** Swipe left · “5 more minutes”: the parent is told, and the item rings again in 5 minutes. */
+    lateSnooze: (studentId, minutes = 5) => call(() => {
+      const li = activeLate(studentId);
+      if (!li) throw new ApiError('INVALID_STATE', 'No late pickup for this student');
+      const stu = student(studentId);
+      const conv = privateConv(studentId);
+      const text = `${staff(teacherId).name} is busy right now and will bring ${stu.firstName} to the gate in ${minutes} minutes.`;
+      const msg = mutate((s) => {
+        s.lateItems.find((x) => x.id === li.id).snoozedUntil = new Date(Date.parse(now()) + minutes * 60000).toISOString();
+        const m = { id: uid('msg'), conversationId: conv.id, senderId: teacherId, sentAt: now(), text, status: 'delivered', kind: 'teacher_reply', pickupChange: null, readBy: { [teacherId]: now() } };
+        s.messages.push(m);
+        for (const x of s.messages) if (x.conversationId === conv.id && !x.readBy[teacherId]) x.readBy[teacherId] = now();
+        logEvent(s, 'late_snooze', studentId, `Asked ${guardian(li.guardianId).firstName} to wait ${minutes} min`);
+        return m;
+      });
+      return { message: messageView(msg, teacherId), notified: guardian(li.guardianId).name };
     }),
 
     /** T02: families at the gate, in arrival order. */
@@ -326,6 +511,13 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     getConversation: (conversationId, { markAsRead = true } = {}) => call(() => {
       const conv = find('conversations', conversationId, 'Conversation');
       const view = conversationView(conv, teacherId, { withMessages: true });
+      const li = conv.studentId ? activeLate(conv.studentId) : null;
+      // Preset chips above the composer: the dismissal update fills the box (step 1);
+      // late-pickup replies send in one tap (step 4).
+      view.presets = conv.type === 'class'
+        ? { mode: 'fill', label: 'Dismissal update', replies: [dismissalUpdate(conv.classId).text] }
+        : li ? { mode: 'send', label: 'Quick replies', replies: lateView(li).presetReplies } : null;
+      view.late = li ? lateView(li) : null;
       if (markAsRead) markRead(conversationId, teacherId);
       return view;
     }),
@@ -423,7 +615,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
 
     /** Alerts tab: open attention items plus a recent activity log. */
     getAlerts: (classId = 'cls_g2') => call(() => ({
-      attention: classStudents(classId).map(attentionFor).filter(Boolean),
+      attention: classStudents(classId).map(attentionFor).filter(Boolean).sort(attentionSort),
       events: [...S().events].reverse().slice(0, 30).map((e) => ({ ...e, timeLabel: formatTime(e.at) })),
     })),
   };
@@ -440,8 +632,10 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         const c = m.pickupChange;
         return {
           student: studentView(stu), type: c.type,
-          title: `${stu.displayName} · ${c.type === 'late' ? `${c.minutes} minutes late` : c.title}`,
-          detail: c.type === 'late' ? `${g.firstName} will arrive at about ${formatTime(c.expectedAt)}.` : c.detail,
+          title: `${stu.displayName} · ${c.type === 'late' ? (c.unsure ? 'Late, time not set' : `${c.minutes} minutes late`) : c.title}`,
+          detail: c.type === 'late'
+            ? (c.unsure ? `${g.firstName} isn’t sure when she can arrive. You’ll be told when she’s near school.` : `${g.firstName} will arrive at about ${formatTime(c.expectedAt)}.`)
+            : c.detail,
           source: { messageId: m.id, conversationId: conv.id, senderName: g.firstName, timeLabel: formatTime(m.sentAt), label: `Source: ${g.firstName} · ${formatTime(m.sentAt)}` },
         };
       });
@@ -493,7 +687,9 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       const k = klass(stu.classId);
       const trip = activeTrip(stu.id) ?? S().trips.filter((t) => t.studentId === stu.id && isToday(t.startedAt)).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0] ?? null;
       const conv = privateConv(stu.id);
-      const teacherMsgs = messagesIn(conv.id).filter((m) => m.senderId === k.teacherId && trip && m.sentAt >= trip.startedAt);
+      const li = activeLate(stu.id);
+      const since = (trip?.status === 'active' ? trip.startedAt : null) ?? li?.createdAt ?? null;
+      const teacherMsgs = messagesIn(conv.id).filter((m) => m.senderId === k.teacherId && since && m.sentAt >= since);
       const pu = pickupToday(stu.id);
       return {
         stage: parentStage(stu),
@@ -506,8 +702,48 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         pickup: pu && pickupView(pu),
         locationPermission: S().settings.locationPermission,
         conversationId: conv.id,
+        // The open late update, if any (parents never see the teacher's swipe, only messages).
+        late: li && { trigger: li.trigger, expectedAt: li.expectedAt, expectedLabel: formatTime(li.expectedAt), sentAt: li.createdAt },
       };
     }),
+
+    /** Step 6 · “I’m at school”: joins Arrived (late families too) and unlocks the pickup code with no trip setup and no location. */
+    checkIn: (studentId) => call(() => {
+      const stu = myStudent(studentId);
+      if (pickupToday(stu.id)) throw new ApiError('ALREADY_PICKED_UP', 'Already picked up today');
+      const existing = activeTrip(stu.id);
+      if (existing?.stage === 'arrived') return tripView(existing);
+      const t = mutate((s) => {
+        let trip = s.trips.find((x) => x.id === existing?.id);
+        if (trip) Object.assign(trip, { stage: 'arrived', etaMinutes: 0, arrivedAt: now(), stageChangedAt: now() });
+        else {
+          trip = { id: uid('trip'), studentId: stu.id, guardianId, mode: 'checkin', status: 'active', stage: 'arrived', etaMinutes: 0, startedAt: now(), headsUpAt: null, arrivedAt: now(), stageChangedAt: now(), endedAt: null, teacherReply: null };
+          s.trips.push(trip);
+        }
+        logEvent(s, 'arrived', stu.id, `${me().name} is at school`);
+        return trip;
+      });
+      return tripView(t);
+    }),
+
+    /** Step 2 · pop-up on sign-in: the newest unread class announcement, unless “Later” was tapped. */
+    getNewAnnouncement: () => call(() => {
+      const later = sessionGet(SESSION_LATER);
+      const kids = me().studentIds.map(student);
+      const found = S().conversations
+        .filter((c) => c.type === 'class' && kids.some((kid) => kid.classId === c.classId))
+        .flatMap((c) => unreadFor(c.id, guardianId).map((m) => ({ c, m })))
+        .sort((a, b) => b.m.sentAt.localeCompare(a.m.sentAt))[0];
+      if (!found || found.m.id === later) return null;
+      return { conversationId: found.c.id, channel: found.c.title, teacher: staff(klass(found.c.classId).teacherId).name, message: messageView(found.m, guardianId) };
+    }, { latency: 0 }),
+
+    /** “Later”: hide this announcement until the next sign-in on this phone. */
+    dismissAnnouncement: (messageId) => call(() => {
+      sessionSet(SESSION_LATER, messageId);
+      db.notify();
+      return { dismissed: true };
+    }, { latency: 0, allowOffline: true }),
 
     /** P02 → P03 (mode 'sharing') or P11 (mode 'manual'). Sharing fails with LOCATION_DENIED → P10. */
     startTrip: (studentId, { mode = 'sharing' } = {}) => call(() => {
@@ -554,9 +790,14 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       return tripView(setStage(tripId, { status: 'ended', endedAt: now() }, { type: 'trip_ended', text: `${me().name} ended the pickup trip` }));
     }),
 
-    /** P08 / P25 / P27: the pickup pass. `status` is 'active' or 'expired'. */
+    /**
+     * P08 / P25 / P27: the pickup pass. `status` is 'active' or 'expired'. The code is shown only
+     * after “I’m at school” (the family is in Arrived), so every pickup starts with a check-in;
+     * before that it fails with NOT_CHECKED_IN.
+     */
     getPass: (studentId) => call(() => {
       const stu = myStudent(studentId);
+      requireCheckedIn(stu);
       const p = S().passes.find((x) => x.guardianId === guardianId && x.studentId === stu.id);
       return { id: p.id, code: p.code, qrPayload: qrPayload(p), status: passStatus(p), issuedAt: p.issuedAt, expiresAt: p.expiresAt, gate: location(stu.plan.gateId).name, student: studentView(stu), guardian: guardianView(me(), stu.id) };
     }),
@@ -564,6 +805,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     /** E07 / P27: issue a fresh pass (same approval, new code). */
     refreshPass: (studentId) => call(() => {
       const stu = myStudent(studentId);
+      requireCheckedIn(stu);
       mutate((s) => {
         const p = s.passes.find((x) => x.guardianId === guardianId && x.studentId === stu.id);
         const n = Number(p.code.split('-').pop()) + 1;
@@ -573,11 +815,23 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     }, { latency: 0 }),
 
     /** P10/P20 → P11/P21/P22: "I'll be 20 minutes late today…". Fails with MESSAGE_NOT_SENT when offline (P26/E10). */
-    sendLateUpdate: (studentId, minutes = 20) => {
+    /**
+     * `option`: minutes (10 / 20 / 30), `{ expectedAt }` (“Other time”), or `{ unsure: true }`
+     * (“I’m not sure when I can arrive”, needs location for this pickup → LOCATION_DENIED).
+     */
+    sendLateUpdate: (studentId, option = 20) => {
       const stu = myStudent(studentId);
+      const conv = privateConv(stu.id).id;
+      if (typeof option === 'object' && option?.unsure) {
+        if (S().settings.locationPermission !== 'granted') return Promise.reject(new ApiError('LOCATION_DENIED', 'Location access wasn’t allowed'));
+        return postMessage(conv, guardianId, 'I’m not sure when I can arrive today.', { pickupChange: { type: 'late', minutes: null, expectedAt: null, unsure: true } });
+      }
+      const minutes = typeof option === 'number' ? option
+        : option?.expectedAt ? Math.round((Date.parse(option.expectedAt) - Date.parse(stu.plan.scheduledAt)) / 60000)
+          : option?.minutes ?? 20;
       const expectedAt = new Date(Date.parse(stu.plan.scheduledAt) + minutes * 60000).toISOString();
       const text = `I’ll be ${minutes} minutes late today. I expect to arrive at ${formatTime(expectedAt)}.`;
-      return postMessage(privateConv(stu.id).id, guardianId, text, { pickupChange: { type: 'late', minutes, expectedAt } });
+      return postMessage(conv, guardianId, text, { pickupChange: { type: 'late', minutes, expectedAt } });
     },
 
     /** P26 "Try sending again". */
@@ -588,10 +842,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       mutate((s) => {
         const msg = s.messages.find((x) => x.id === messageId);
         Object.assign(msg, { status: 'delivered', sentAt: now() });
-        if (msg.pickupChange?.type === 'late') {
-          const conv = s.conversations.find((c) => c.id === msg.conversationId);
-          s.students.find((x) => x.id === conv.studentId).plan.expectedAt = msg.pickupChange.expectedAt;
-        }
+        applyLate(s, msg);
       });
       return messageView(S().messages.find((x) => x.id === messageId), guardianId);
     }, { allowOffline: true }),
@@ -669,14 +920,57 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         logEvent(s, 'approaching', studentId, `${guardian(t.guardianId).name} is about ${etaMinutes} min away`);
       });
     },
+    /** Demo director: set the demo clock to a time today ("15:14"), running on from there. */
+    setClock: (hhmm) => db.update((s) => {
+      s.clock.demoAnchor = at(hhmm, new Date(now()));
+      s.clock.realAnchor = db.realNow();
+    }),
+    /** Step 8 · the “not sure” parent reaches school: the item rings and the family joins Arrived. */
+    enterSchoolZone: (studentId = 'stu_oliver') => {
+      const li = activeLate(studentId);
+      const stu = student(studentId);
+      if (!li || li.trigger !== 'location') throw new ApiError('INVALID_STATE', `No “not sure” late update for ${stu.displayName} yet`);
+      if (li.zoneEnteredAt) throw new ApiError('INVALID_STATE', `${guardian(li.guardianId).name} is already at school`);
+      // Rings the teacher's late card only. Claire still taps “I’m at school” to join Arrived.
+      db.update((s) => {
+        s.lateItems.find((x) => x.id === li.id).zoneEnteredAt = now();
+        logEvent(s, 'school_zone', studentId, `${guardian(li.guardianId).name} is near school`);
+        s.lastSyncAt = now();
+      });
+    },
     /** E03 / E07: expire a family's pass. */
     expirePass: (studentId = 'stu_justin', gId = guardianId) => db.update((s) => {
       const p = s.passes.find((x) => x.studentId === studentId && x.guardianId === gId);
       p.expiresAt = new Date(Date.parse(now()) - 60000).toISOString();
     }),
     /** Code the teacher scanner would read from the parent's pass screen. */
-    passCodeFor: (studentId = 'stu_justin', gId = guardianId) => S().passes.find((x) => x.studentId === studentId && x.guardianId === gId)?.code,
+    passCodeFor: (studentId = 'stu_justin', gId) => {
+      const who = gId ?? S().students.find((x) => x.id === studentId)?.guardianIds[0];
+      return S().passes.find((x) => x.studentId === studentId && x.guardianId === who)?.code;
+    },
   };
 
-  return { teacher, parent, dev, subscribe: db.subscribe, now };
+  // ======================================================================
+  // Demo accounts and sign-in (per phone, not shared)
+  // ======================================================================
+  /** Start page, Parent variation: the demo families to choose from (demo-scenario §2). */
+  const accounts = () => call(() => DEMO_ACCOUNTS.filter((a) => S().guardians.some((g) => g.id === a.guardianId)).map((a) => {
+    const g = guardian(a.guardianId);
+    const kid = student(g.studentIds[0]);
+    return { ...guardianView(g, kid.id), kind: a.kind, child: kid.displayName, detail: `${g.relation} of ${kid.displayName} · ${klass(kid.classId).name}` };
+  }), { latency: 0, allowOffline: true });
+
+  /** This phone now acts as `id` for every parent call. Clears “Later” on the pop-up. */
+  const signInAs = (id) => {
+    guardian(id);
+    guardianId = id;
+    sessionSet(SESSION_GUARDIAN, id);
+    sessionSet(SESSION_LATER, null);
+    db.notify();
+  };
+
+  db.subscribe(scheduleRing);
+  scheduleRing();
+
+  return { teacher, parent, dev, subscribe: db.subscribe, now, accounts, signInAs, signedInGuardian: () => guardianId, ready: db.ready, syncStatus: db.syncStatus, onSyncStatus: db.onSyncStatus };
 }

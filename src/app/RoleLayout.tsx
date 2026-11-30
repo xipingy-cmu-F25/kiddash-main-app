@@ -1,9 +1,12 @@
 import { Link, Outlet, useMatches, useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
+import { useApi } from '../api/useApi';
 import {
   AppHeader,
   IconButton,
   MenuButton,
   ParentNav,
+  RingingBanner,
   TeacherNav,
   type ParentTab,
   type TeacherTab,
@@ -11,7 +14,7 @@ import {
 import { AppShell } from './AppShell';
 import type { RouteSpec } from './routes';
 import { clearSession } from './session';
-import { TeacherClassProvider } from './TeacherClass';
+import { TeacherClassProvider, useTeacherClass } from './TeacherClass';
 import styles from './RoleLayout.module.css';
 
 /** The RouteSpec of the deepest matched route (set as `handle` in router.tsx). */
@@ -28,6 +31,7 @@ function useSignOut() {
   const navigate = useNavigate();
   return () => {
     clearSession();
+    // Back to the start page's account list (the demo phone signs in as the next family).
     void navigate('/');
   };
 }
@@ -78,14 +82,21 @@ function ParentHeaderControls() {
 function TeacherShell() {
   const route = useCurrentRoute();
   const tab = route?.nav as TeacherTab | null | undefined;
+  const { classId } = useTeacherClass();
+  // A late pickup that rings shows its banner on whichever tab is open (demo-scenario step 7).
+  const ringing = useApi(() => api.teacher.getRinging(classId), [classId]);
+  const banner = ringing.data?.banner;
   return (
     <AppShell
       header={
-        <AppHeader
-          leading={tab ? undefined : <CloseButton home="/teacher" />}
-          title={tab ? undefined : route?.title}
-          trailing={tab ? <TeacherHeaderControls /> : undefined}
-        />
+        <>
+          <AppHeader
+            leading={tab ? undefined : <CloseButton home="/teacher" />}
+            title={tab ? undefined : route?.title}
+            trailing={tab ? <TeacherHeaderControls /> : undefined}
+          />
+          {banner && <RingingBanner text={banner} />}
+        </>
       }
       nav={tab ? <TeacherNav current={tab} /> : undefined}
     >
@@ -107,6 +118,10 @@ export function TeacherLayout() {
 export function ParentLayout() {
   const route = useCurrentRoute();
   const tab = route?.nav as ParentTab | null | undefined;
+  const chats = useApi(() => api.parent.getConversations(), []);
+  const chatUnread = Boolean(
+    chats.data && [...chats.data.classes, ...chats.data.private].some((c) => c.unread > 0),
+  );
   return (
     <AppShell
       header={
@@ -116,7 +131,7 @@ export function ParentLayout() {
           trailing={tab ? <ParentHeaderControls /> : undefined}
         />
       }
-      nav={tab ? <ParentNav current={tab} /> : undefined}
+      nav={tab ? <ParentNav current={tab} chatUnread={chatUnread} /> : undefined}
     >
       <Outlet />
     </AppShell>

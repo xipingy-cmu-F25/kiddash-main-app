@@ -11,7 +11,7 @@ const ok = (msg) => console.log('  ✓', msg);
 
 console.log('Teacher start (T01)');
 let board = await api.teacher.getPickupBoard();
-assert.deepEqual(board.counts, { attention: 2, pickedUp: 12, remaining: 8 });
+assert.deepEqual(board.counts, { attention: 2, pickedUp: 12, remaining: 8, arrived: 3, notArrived: 5 });
 assert.equal(board.atGateCount, 3);
 assert.deepEqual(board.attention.map((a) => [a.student.displayName, a.kind]), [['Justin H.', 'arrived'], ['Sofia R.', 'message']]);
 assert.equal(board.attention[0].quote, 'I’m at the North gate.');
@@ -82,7 +82,7 @@ ok(`P08 pass ${pass.code} → T05a verified: ${scan.student.displayName} → ${s
 
 await api.teacher.confirmIdentity(scan.verificationId, true);
 const done = await api.teacher.confirmHandoff(scan.verificationId);
-assert.deepEqual(done.counts, { attention: 1, pickedUp: 13, remaining: 7 }); // Sofia’s unread message remains
+assert.deepEqual(done.counts, { attention: 1, pickedUp: 13, remaining: 7, arrived: 2, notArrived: 5 }); // Sofia’s unread message remains
 ok(`T07 handoff at ${done.pickup.timeLabel}; counts ${JSON.stringify(done.counts)}; next ${done.nextInQueue.student.displayName} · ${done.nextInQueue.waitingSince}`);
 
 today = await api.parent.getToday();

@@ -27,10 +27,21 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    // The two-phone demo (docs/demo-scenario.md §1): HTTPS + the shared demo server.
+    {
+      command:
+        'npx vite build --mode demo --outDir dist-demo && npx vite preview --mode demo --outDir dist-demo --port 4174 --strictPort',
+      url: 'https://localhost:4174',
+      ignoreHTTPSErrors: true,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

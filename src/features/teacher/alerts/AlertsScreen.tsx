@@ -36,13 +36,13 @@ export function AlertsScreen() {
                         initials={item.student.initials}
                         avatarUrl={item.student.avatarUrl}
                         status={
-                          item.kind === 'approaching' && item.detail
+                          (item.kind === 'approaching' || item.kind === 'late') && item.detail
                             ? `${item.label} · ${item.detail}`
                             : item.label
                         }
                         quote={item.quote}
                         onOpen={() =>
-                          item.kind === 'message' && item.conversationId
+                          (item.kind === 'message' || item.kind === 'late') && item.conversationId
                             ? navigate(`/teacher/chat/${item.conversationId}`)
                             : setResponding(item)
                         }

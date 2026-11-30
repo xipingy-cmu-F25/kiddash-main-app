@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import type { ParentToday, PassView } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
@@ -10,20 +11,29 @@ import { journeyCopy } from '../journey/journeyCopy';
 import parent from '../shared/parent.module.css';
 
 /**
- * `/parent/pass` (My code tab): P08 · Pickup pass — F(94-1797), P27 / E07 · Refresh pickup pass —
+ * `/parent/pass` (opened after “I’m at school”; no tab of its own): P08 · Pickup pass — F(94-1797), P27 / E07 · Refresh pickup pass —
  * F(168-3657), P25 · Pickup pass unavailable — F(108-3153). The QR encodes the API `qrPayload`,
- * which the teacher's scanner (T05) reads. Showing the pass never records a pickup.
+ * which the teacher's scanner (T05) reads. Showing the pass never records a pickup. Before the
+ * family taps “I’m at school” there is no code (NOT_CHECKED_IN): the screen offers the check-in.
  */
 export function P08PassScreen() {
-  const state = useApi(
-    () =>
-      Promise.all([api.parent.getPass(), api.parent.getToday()]).then(([pass, today]) => ({
-        pass,
-        today,
-      })),
-    [],
-  );
-  if (state.data) return <Pass pass={state.data.pass} today={state.data.today} />;
+  const state = useApi(async () => {
+    const today = await api.parent.getToday();
+    if (today.stage === 'picked_up') return { today, pass: null };
+    try {
+      return { today, pass: await api.parent.getPass() };
+    } catch (err) {
+      if (isApiError(err) && err.code === 'NOT_CHECKED_IN') return { today, pass: null };
+      throw err;
+    }
+  }, []);
+  if (state.data) {
+    const { today, pass } = state.data;
+    // Handed off: the code is spent, so go back to the Pickup tab (“Together again.”).
+    if (today.stage === 'picked_up') return <Navigate to="/parent" replace />;
+    if (!pass) return <CheckInFirst onDone={state.reload} />;
+    return <Pass pass={pass} today={today} />;
+  }
   if (state.error)
     return <Unavailable offline={state.error.code === 'OFFLINE'} onRetry={state.reload} />;
   return <LoadingState shapes={['title', 'row', 'card']} label="Loading your pass" />;
@@ -139,6 +149,57 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
       <PinnedAction>
         <div className={styles.tight}>
           <OpenRow title="Try again" subtitle="Load your pickup pass" onClick={onRetry} />
+          <div className={parent.links}>
+            <TextLink to="/parent/chat">Message teacher</TextLink>
+            <TextLink to="/parent">Back to pickup</TextLink>
+          </div>
+        </div>
+      </PinnedAction>
+    </>
+  );
+}
+
+/** No code yet: the pickup code appears only after “I’m at school” (copy guessed, Q27 note). */
+function CheckInFirst({ onDone }: { onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const checkIn = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.parent.checkIn();
+      onDone();
+    } catch (err) {
+      setError(
+        isApiError(err) && err.code === 'OFFLINE'
+          ? 'You’re offline. School hasn’t been told yet. Try again when you’re connected.'
+          : 'That didn’t go through. Try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <div className={styles.stack} data-screen="P08-locked">
+        <div className={styles.intro}>
+          <h1 className={styles.heading}>Your pickup code.</h1>
+          <p className={styles.lead}>It shows when you’re at school.</p>
+        </div>
+        <div className={parent.unavailable}>
+          <Icon name="qr" />
+          <p className={styles.subhead}>Tap “I’m at school” when you get to the gate</p>
+        </div>
+        {error && <Notice tone="warning" role="alert" title={error} />}
+      </div>
+      <PinnedAction>
+        <div className={styles.tight}>
+          <OpenRow
+            title="I’m at school"
+            subtitle="Get your pickup code"
+            loading={busy}
+            onClick={() => void checkIn()}
+          />
           <div className={parent.links}>
             <TextLink to="/parent/chat">Message teacher</TextLink>
             <TextLink to="/parent">Back to pickup</TextLink>

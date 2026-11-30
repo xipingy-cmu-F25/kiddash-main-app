@@ -47,7 +47,7 @@ describe('T-C · Scan and handoff', () => {
     expect(screen.getByText(/7 children still at school/)).toBeInTheDocument();
     expect(screen.getByText('Next: Noah K.')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /13\s*Picked up/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /7\s*Remaining/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /2\s*Arrived/ })).toBeInTheDocument();
     expect((await api.teacher.getPickupHistory()).total).toBe(13);
   });
 

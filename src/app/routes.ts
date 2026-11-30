@@ -223,7 +223,7 @@ export const ROUTES: readonly RouteSpec[] = [
     screens: 'P08, P25, P27/E07',
     title: 'Pickup pass',
     frame: '94-1797',
-    nav: 'My code',
+    nav: 'Pickup',
     slice: 'P-C',
   },
   {

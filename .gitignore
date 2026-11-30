@@ -234,3 +234,6 @@ test-results/
 blob-report/
 *.tsbuildinfo
 *.local
+
+# Two-phone demo build used by e2e/demo.spec.ts
+dist-demo/

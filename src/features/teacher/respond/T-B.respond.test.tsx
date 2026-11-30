@@ -26,7 +26,7 @@ describe('T-B · Arrival replies', () => {
       ).toBeNull(),
     );
     // Replying never records a pickup.
-    expect(screen.getByRole('button', { name: /8\s*Remaining/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /3\s*Arrived/ })).toBeInTheDocument();
   });
 
   it('T19 approaching copy', async () => {

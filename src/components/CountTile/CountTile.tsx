@@ -27,24 +27,27 @@ export function CountTile({ kind, count, selected = false, onSelect }: CountTile
   );
 }
 
-/** The three tiles, 3 across with a 12px gap. */
+/** Three tiles, 3 across with a 12px gap. The demo board uses Not arrived · Arrived · Picked up. */
 export function CountTiles({
   counts,
   selected,
   onSelect,
+  kinds = ['attention', 'pickedUp', 'remaining'],
+  label = 'Pickup counts',
 }: {
-  counts: Record<CountKind, number>;
+  counts: Partial<Record<CountKind, number>>;
   selected?: CountKind;
   onSelect?: (kind: CountKind) => void;
+  kinds?: CountKind[];
+  label?: string;
 }) {
-  const kinds: CountKind[] = ['attention', 'pickedUp', 'remaining'];
   return (
-    <div className={styles.group} role="group" aria-label="Pickup counts">
+    <div className={styles.group} role="group" aria-label={label}>
       {kinds.map((kind) => (
         <CountTile
           key={kind}
           kind={kind}
-          count={counts[kind]}
+          count={counts[kind] ?? 0}
           selected={selected === kind}
           onSelect={onSelect ? () => onSelect(kind) : undefined}
         />

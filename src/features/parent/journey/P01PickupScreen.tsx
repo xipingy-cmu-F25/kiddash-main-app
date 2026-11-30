@@ -1,11 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
-import type { GuardianView, ParentToday } from '../../../api/types';
+import type { AnnouncementNotice, GuardianView, ParentToday } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { PinnedAction } from '../../../app/AppShell';
 import {
   Avatar,
+  BottomSheet,
+  Button,
   Chip,
+  Icon,
   JourneyScene,
   MessageBubble,
   Notice,
@@ -16,6 +20,64 @@ import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 import parent from '../shared/parent.module.css';
 import { journeyCopy, sharingLabel } from './journeyCopy';
+
+/**
+ * Step 2 · P1: on sign-in, a pop-up for an unread class announcement (demo-scenario §5
+ * “Parent pop-up”). “Check out group chat” opens it (and marks it read); “Later” hides it
+ * until the next sign-in on this phone. Not a real push notification.
+ */
+function AnnouncementPopup() {
+  const navigate = useNavigate();
+  const notice = useApi(() => api.parent.getNewAnnouncement(), []);
+  const [closed, setClosed] = useState<string | null>(null);
+  const data: AnnouncementNotice | null | undefined = notice.data;
+  const open = Boolean(data && closed !== data.message.id);
+  return (
+    <BottomSheet
+      open={open}
+      onClose={() => {
+        if (!data) return;
+        setClosed(data.message.id);
+        void api.parent.dismissAnnouncement(data.message.id);
+      }}
+      title={data ? `New from ${data.teacher}` : 'New announcement'}
+      hideTitle
+    >
+      {data && (
+        <div className={parent.prompt}>
+          <span className={parent.promptIcon} aria-hidden="true">
+            <Icon name="chat" />
+          </span>
+          <h2 className={styles.title}>New from {data.teacher}</h2>
+          <p className={styles.caption}>
+            {data.channel} · {data.message.timeLabel}
+          </p>
+          <p className={styles.text}>{data.message.text}</p>
+          <div className={styles.actions}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setClosed(data.message.id);
+                void navigate(`/parent/chat/${data.conversationId}`);
+              }}
+            >
+              Check out group chat
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setClosed(data.message.id);
+                void api.parent.dismissAnnouncement(data.message.id);
+              }}
+            >
+              Later
+            </Button>
+          </div>
+        </div>
+      )}
+    </BottomSheet>
+  );
+}
 
 /**
  * `/parent` — the Pickup tab: P01, P03–P07, P04a, P04b, P09, P11, P12, P16, chosen by
@@ -29,19 +91,24 @@ export function P01PickupScreen() {
     [],
   );
   return (
-    <ApiContent state={state} shapes={['title', 'card', 'row', 'row']} backTo="/parent">
-      {({ today, me }) => <Journey today={today} me={me} />}
-    </ApiContent>
+    <>
+      <ApiContent state={state} shapes={['title', 'card', 'row', 'row']} backTo="/parent">
+        {({ today, me }) => <Journey today={today} me={me} />}
+      </ApiContent>
+      <AnnouncementPopup />
+    </>
   );
 }
 
 function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const copy = journeyCopy(today);
   const trip = today.trip?.status === 'active' ? today.trip : null;
   const { teacher, plan, student, stage } = today;
-  const reply = trip && today.teacherReply ? today.latestTeacherMessage : null;
+  // Teacher's reply to this trip, or to today's late update (demo steps 4 and 7).
+  const reply = (trip && today.teacherReply) || today.late ? today.latestTeacherMessage : null;
   const chip = sharingLabel(copy.sharing);
 
   /** One backend call at a time; the screen updates from the subscription refetch. */
@@ -62,12 +129,20 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
   };
 
   const action = (() => {
+    // Demo step 6: every family, late ones too, says it's here (no trip setup, no location).
+    // That joins Arrived and is the only way to get the pickup code, so the pass opens next.
     if (stage === 'not_started' || stage === 'trip_ended')
       return (
         <OpenRow
-          title="Start today’s pickup"
-          subtitle="Choose sharing or manual updates"
-          to="/parent/trip/start"
+          title="I’m at school"
+          subtitle={`Tell ${teacher.name} you’re at the ${plan.gate}`}
+          loading={busy}
+          onClick={() =>
+            void run(async () => {
+              await api.parent.checkIn();
+              void navigate('/parent/pass');
+            })
+          }
         />
       );
     if (stage === 'manual_ready' && trip)
@@ -111,20 +186,20 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
   const chatLink = <TextLink to={`/parent/chat/${today.conversationId}`}>Message teacher</TextLink>;
   const lateLink = <TextLink to="/parent/late">Running late?</TextLink>;
   const optionsLink = <TextLink to="/parent/trip/options">Trip options</TextLink>;
-  const passLink = <TextLink to="/parent/pass">View pickup pass</TextLink>;
-  // The two links under the open row, per Figma frame (P09 swaps Figma's pair, see Q17).
+  // The two links under the open row, per Figma frame (P09 swaps Figma's pair, see Q17). No
+  // pass link before arrival: the code only shows after “I’m at school” (demo-scenario §5).
   const [left, right] =
     copy.screen === 'P01'
-      ? [lateLink, passLink]
+      ? [lateLink, chatLink]
       : copy.screen === 'P11'
-        ? [<TextLink to="/parent/trip/options">Back to options</TextLink>, passLink]
+        ? [<TextLink to="/parent/trip/options">Back to options</TextLink>, chatLink]
         : copy.screen === 'P04a' || copy.screen === 'P04b' || copy.screen === 'P05'
           ? [chatLink, optionsLink]
           : copy.screen === 'P09'
             ? [chatLink, <TextLink to="/parent/history">Pickup history</TextLink>]
             : copy.screen === 'P16'
-              ? [chatLink, passLink]
-              : [lateLink, trip ? optionsLink : passLink];
+              ? [chatLink, lateLink]
+              : [lateLink, trip ? optionsLink : chatLink];
 
   return (
     <>

@@ -1,0 +1,58 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-8);
+  margin: 0 var(--kd-gutter) var(--kd-space-8);
+  padding: var(--kd-space-8) var(--kd-space-16);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-honey);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+  animation: banner-in var(--kd-entrance-time) var(--kd-ease-spring);
+}
+
+.dot {
+  flex: none;
+  width: var(--kd-space-8);
+  height: var(--kd-space-8);
+  border-radius: 50%;
+  background: var(--kd-ink);
+  animation: blink 1.2s var(--kd-ease) infinite;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: var(--kd-space-8);
+  min-width: 0;
+  color: var(--kd-ink);
+  font-weight: var(--kd-weight-bold);
+  text-decoration: none;
+}
+
+@keyframes banner-in {
+  from {
+    transform: translateY(calc(var(--kd-space-8) * -1));
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .dot {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .banner {
+    border-color: CanvasText;
+  }
+}

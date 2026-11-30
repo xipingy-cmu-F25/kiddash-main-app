@@ -9,6 +9,7 @@ Kiddash is a school-dismissal pickup app with a **teacher** side and a **parent*
 3. [docs/mock-api.md](docs/mock-api.md) — how to get and change data.
 4. [docs/roadmap.md](docs/roadmap.md) — which slice you are building and what “done” means.
 5. [docs/open-questions.md](docs/open-questions.md) — unresolved conflicts and the defaults to use.
+   - [docs/demo-scenario.md](docs/demo-scenario.md) — the official two-phone demo script (built).
 6. [CONTRIBUTING.md](CONTRIBUTING.md) — branches, PRs, Definition of Done.
 
 ## Hard rules
@@ -34,6 +35,7 @@ nvm use             # Node 22 (.nvmrc)
 npm install
 npm run dev          # app at http://localhost:5173
 npm run dev:https    # same, on your LAN over HTTPS, to test the camera on a phone
+npm run demo         # two-phone demo: HTTPS on your LAN + one shared mock database on the laptop
 npm run lint && npm run format:check && npm run typecheck && npm test
 npm run test:backend # mock backend smoke test
 npm run build
@@ -55,3 +57,5 @@ To build a screen, add it to the `screens` map in `src/app/router.tsx` for the r
 M2 (teacher screens, branch `feat/teacher-screens`) adds every teacher route under `src/features/teacher/` (`pickup/`, `respond/`, `scan/`, `map/`, `chat/`, `alerts/`), plus `shared/pickupFlash.ts` (T07 / T10 results passed to the Pickup tab as router state). Helpers both roles use live in `src/features/shared/`: `ApiContent` (loading / error / offline chip for a `useApi` result), `screen.module.css` (headings, cards, stacks), `people.ts`. New shared components: `IdentityPair`, `GuardianMatch` (swipe + buttons), `Scanner` (real camera via `qr-scanner`), `CampusMap` (illustrated campus with avatar huddles, design-system §4 “Campus map”), `DragSheet` (map sheet), `SummaryCard`. Copy that Figma didn't spell out is listed in docs/open-questions.md Q14.
 
 M3 (parent screens, branch `feat/parent-screens`) adds every parent route under `src/features/parent/` (`journey/`, `trip/`, `pass/`, `chat/`, `late/`, `history/`, `shared/` with `ChildCard` and `parent.module.css`). The Pickup tab's words per stage are in `journey/journeyCopy.ts`. New shared components in the chunky style: `JourneyScene`, `OpenRow`, `PickupPass` (real QR via `qrcode-generator`). Figma's parent text layers are in docs/figma/parent-layer-text.md; guessed copy is Q17.
+
+M4 official demo (branch `feat/demo-scenario`, docs/demo-scenario.md): `npm run demo` adds a demo server inside Vite (`kiddash-mock-backend/server/demoSync.js`) so two phones share one database (the store syncs with `fetch` + Server-Sent Events and re-applies a change on a version conflict). The app's default seed is `official-demo`; tests that need the old data reset to `teacher-start`. New: parent account picker on `/`, `checkIn` (“I’m at school”: the only way into Arrived and to the pickup code; the parent “My code” tab is gone), late pickup items that ring at their time or when the parent enters the school zone (`LateCard`, `RingingBanner`, on-screen bounce and glow only), split queues on T01, preset chips in T16, the sign-in pop-up on P01, the demo director on `/dev` (old controls at `/dev?tools=all`).

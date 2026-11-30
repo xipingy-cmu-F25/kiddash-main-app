@@ -4,9 +4,21 @@ import { expect, test, type Page } from '@playwright/test';
 // Each test gets a fresh browser context; `reset` picks the seeded scenario from /dev.
 
 async function reset(page: Page, scenario: RegExp) {
-  await page.goto('/dev');
+  await page.goto('/dev?tools=all');
   await page.getByRole('button', { name: scenario }).first().click();
 }
+
+/** The sign-in pop-up for an unread class announcement (demo step 2): tap “Later”. */
+async function later(page: Page) {
+  await page
+    .getByRole('dialog', { name: 'New from Ms. Chen' })
+    .getByRole('button', { name: 'Later' })
+    .click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await reset(page, /T01 · Teacher start/);
+});
 
 const PARENT_PATHS = [
   '/parent',
@@ -19,18 +31,19 @@ const PARENT_PATHS = [
   '/parent/history',
 ];
 
-test('Task 7 · tell school you’re leaving, live on the teacher’s board (P01 → P02 → P03)', async ({
+test('Task 7 · share location on the way, live on the teacher’s board (P02 → P03)', async ({
   page,
   context,
 }) => {
   await reset(page, /P01 · Parent start/);
   const teacher = await context.newPage();
   await teacher.goto('/teacher/remaining');
-  await page.goto('/parent');
-  await page.getByRole('link', { name: /Start today’s pickup/ }).click();
+  // The sharing trip left the demo path (Q29) but is still reachable directly.
+  await page.goto('/parent/trip/start');
   await page.getByRole('button', { name: /Share location for this trip/ }).click();
   await page.getByRole('button', { name: 'Allow for this trip' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’re on your way.');
+  await later(page);
   await expect(teacher.getByText(/Parent on the way/)).toBeVisible();
 
   // Arrive, then the teacher says Ready: the parent tab updates without a reload.
@@ -49,6 +62,7 @@ test('Task 8 · show your pickup credential (P05 → P08), scannable by the teac
   page,
 }) => {
   await page.goto('/parent');
+  await later(page);
   await page.getByRole('link', { name: /Show pickup pass/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your pickup pass.');
   await expect(page.getByText('David Han · Dad')).toBeVisible();
@@ -61,13 +75,14 @@ test('Task 8 · show your pickup credential (P05 → P08), scannable by the teac
 test('Task 9 · you’ll be 20 minutes late (P01 → P20 → P21)', async ({ page }) => {
   await reset(page, /P01 · Parent start/);
   await page.goto('/parent');
+  await later(page);
   await page.getByRole('link', { name: 'Running late?' }).click();
   await expect(
     page.getByText('I’ll be 20 minutes late today. I expect to arrive at 3:35 PM.'),
   ).toBeVisible();
   await page.getByRole('button', { name: /Send update/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Update delivered.');
-  await expect(page.getByText('Your pickup trip hasn’t started.')).toBeVisible();
+  await expect(page.getByText('Ms. Chen has your new time.')).toBeVisible();
 });
 
 test('Task 10 · read today’s class announcement (P17 → P18)', async ({ page }) => {

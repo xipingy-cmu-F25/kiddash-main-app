@@ -1,0 +1,248 @@
+/* Late pickup card. Quiet = AttentionCard look; ringing = chunky honey card that bounces once
+   and then glows (visual only: the phone never vibrates). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+  width: 100%;
+  padding: var(--kd-space-16);
+  border: var(--kd-hairline) solid var(--kd-border);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-surface);
+  color: var(--kd-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.card:active {
+  background: var(--kd-surface-subtle);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--kd-weight-bold);
+}
+
+.status {
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
+.detail {
+  font-size: var(--kd-text-caption-size);
+  font-weight: var(--kd-weight-bold);
+  line-height: var(--kd-text-caption-lh);
+}
+
+.quote {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.card > .cue {
+  align-self: flex-end;
+  font-weight: var(--kd-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--kd-space-4);
+}
+
+/* ---------- ringing ---------- */
+.ring {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-12);
+}
+
+.track {
+  position: relative;
+  border-radius: var(--kd-radius-24);
+}
+
+.right {
+  background: var(--kd-sage);
+}
+
+.left {
+  background: var(--kd-honey);
+}
+
+.track > .cue {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--kd-ink);
+  font-weight: var(--kd-weight-bold);
+}
+
+.right > .cue {
+  left: var(--kd-space-16);
+  color: var(--kd-white);
+}
+
+.left > .cue {
+  right: var(--kd-space-16);
+}
+
+.ringing {
+  position: relative;
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  box-shadow:
+    0 var(--kd-lip) 0 var(--kd-ink),
+    0 0 0 var(--kd-focus-width) var(--kd-honey);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform var(--kd-state-time) var(--kd-ease);
+  animation:
+    ring-bounce 0.9s var(--kd-ease-spring) 1,
+    ring-glow 2.4s var(--kd-ease) 0.9s infinite;
+}
+
+.ringing .status {
+  color: var(--kd-ink);
+  font-weight: var(--kd-weight-bold);
+}
+
+.ringing .avatar {
+  animation: avatar-glow 2.4s var(--kd-ease) 0.9s infinite;
+}
+
+/* A short bounce and shake when it starts ringing. */
+@keyframes ring-bounce {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+
+  15% {
+    transform: translateY(calc(var(--kd-space-8) * -1)) rotate(-2deg);
+  }
+
+  30% {
+    transform: translateY(0) rotate(2deg);
+  }
+
+  45% {
+    transform: translateY(calc(var(--kd-space-4) * -1)) rotate(-1.5deg);
+  }
+
+  60% {
+    transform: translateY(0) rotate(1deg);
+  }
+
+  75% {
+    transform: rotate(-0.5deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+/* Then a soft honey glow that keeps pulsing, like the map's find highlight. */
+@keyframes ring-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 var(--kd-lip) 0 var(--kd-ink),
+      0 0 0 var(--kd-focus-width) var(--kd-honey),
+      0 0 var(--kd-space-8) var(--kd-honey);
+  }
+
+  50% {
+    box-shadow:
+      0 var(--kd-lip) 0 var(--kd-ink),
+      0 0 0 var(--kd-space-8) var(--kd-honey),
+      0 0 var(--kd-space-32) var(--kd-honey);
+  }
+}
+
+@keyframes avatar-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 var(--kd-avatar-ring) var(--kd-honey);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 var(--kd-space-4) var(--kd-honey),
+      0 0 var(--kd-space-16) var(--kd-honey);
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kd-space-12);
+}
+
+.hint {
+  margin: 0;
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  text-align: center;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-text);
+  font: inherit;
+  font-weight: var(--kd-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--kd-space-4);
+  cursor: pointer;
+}
+
+/* Reduced motion: no bounce or pulse, but a still honey glow and edge stay. */
+@media (prefers-reduced-motion: reduce) {
+  .ringing,
+  .ringing .avatar {
+    animation: none;
+    transition: none;
+  }
+
+  .ringing {
+    box-shadow:
+      0 var(--kd-lip) 0 var(--kd-ink),
+      0 0 0 var(--kd-space-4) var(--kd-honey),
+      0 0 var(--kd-space-16) var(--kd-honey);
+  }
+
+  .ringing .avatar {
+    box-shadow: 0 0 0 var(--kd-space-4) var(--kd-honey);
+  }
+}
+
+@media (forced-colors: active) {
+  .ringing {
+    outline: var(--kd-focus-width) solid Highlight;
+  }
+}
