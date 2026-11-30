@@ -114,7 +114,7 @@ describe('T-A · Pickup board', () => {
     expect(await screen.findByRole('heading', { name: 'Ben is picked up.' })).toBeInTheDocument();
     expect(screen.getByText('Pickup confirmed · Today, 3:11 PM')).toBeInTheDocument();
     expect(screen.getByText('Vivian Lee · Mom')).toBeInTheDocument();
-    expect(screen.getByText('Approved pickup pass + teacher check')).toBeInTheDocument();
+    expect(screen.getByText('Approved pickup code + teacher check')).toBeInTheDocument();
   });
 
   it('a bad receipt id says we couldn’t find it', async () => {
@@ -147,7 +147,7 @@ describe('T-A · Official demo late items (demo-scenario steps 1, 4, 7)', () => 
     expect(router.state.location.pathname).toBe('/teacher/chat/conv_cls_g2');
     expect(
       await screen.findByDisplayValue(
-        'Today’s dismissal is at 3:15 PM at the North gate. Please have your pickup pass ready.',
+        'Today’s dismissal is at 3:15 PM at the North gate. Please have your pickup code ready.',
       ),
     ).toBeInTheDocument();
   });

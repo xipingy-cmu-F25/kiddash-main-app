@@ -115,3 +115,10 @@
   text-underline-offset: var(--kd-space-4);
   cursor: pointer;
 }
+
+/* P20: three common answers above the wheels. */
+.quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kd-space-8);
+}

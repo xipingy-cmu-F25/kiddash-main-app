@@ -19,6 +19,17 @@
   box-shadow: var(--kd-raised-small);
 }
 
+/* Drawn, not the “⌄” character: that glyph hangs below the label's middle. */
+.chevron {
+  flex: none;
+  width: var(--kd-space-8);
+  height: var(--kd-space-8);
+  border-right: var(--kd-outline-bold) solid currentcolor;
+  border-bottom: var(--kd-outline-bold) solid currentcolor;
+  /* A rotated corner points down; lift it by a quarter so its centre sits on the label's. */
+  transform: translateY(-25%) rotate(45deg);
+}
+
 .menu {
   position: absolute;
   top: calc(100% + var(--kd-space-8));

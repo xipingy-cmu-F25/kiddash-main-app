@@ -4,7 +4,7 @@
 
 import { createStore } from './store.js';
 import { SCENARIOS, DEMO_ACCOUNTS, at } from './seed.js';
-import { formatTime, formatRelative, formatDayTime } from './format.js';
+import { formatTime, formatRelative, formatDayTime, formatDuration } from './format.js';
 
 export class ApiError extends Error {
   constructor(code, message, details = {}) {
@@ -237,7 +237,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       id: p.id, at: p.at, timeLabel: formatTime(p.at), dayTimeLabel: formatDayTime(p.at, now()),
       student: studentView(student(p.studentId)), guardian: guardianView(g, p.studentId),
       confirmedBy: staff(p.confirmedBy).name, gate: location(p.gateId).name,
-      identityCheck: 'Approved pickup pass + teacher check',
+      identityCheck: 'Approved pickup code + teacher check',
       line: `${g.relation} · ${g.name} · ${formatTime(p.at)}`, // T04 row
     };
   }
@@ -324,7 +324,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
   function dismissalUpdate(classId) {
     const k = klass(classId);
     const conv = S().conversations.find((c) => c.type === 'class' && c.classId === classId);
-    const text = `Today’s dismissal is at ${formatTime(at(k.dismissalTime, new Date(now())))} at the ${location(k.gateId).name}. Please have your pickup pass ready.`;
+    const text = `Today’s dismissal is at ${formatTime(at(k.dismissalTime, new Date(now())))} at the ${location(k.gateId).name}. Please have your pickup code ready.`;
     const published = messagesIn(conv.id).some((m) => m.senderId === teacherId && m.status === 'delivered' && isToday(m.sentAt));
     return { conversationId: conv.id, text, published };
   }
@@ -526,7 +526,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
 
     /**
      * T19 → T20 ("Ready →") or T09 → T10 ("← Wait").
-     * reply: { type: 'ready' } or { type: 'wait', minutes: 2 | 5, text? }
+     * reply: { type: 'ready' } or { type: 'wait', minutes, text? }
      */
     replyToArrival: (studentId, reply = { type: 'ready' }) => call(() => {
       const trip = activeTrip(studentId);
@@ -583,7 +583,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         if (!rec) throw new ApiError('NOT_FOUND', 'Verification not found');
         rec.status = matches ? 'matched' : 'mismatch';
         rec.decidedAt = now();
-        if (!matches) logEvent(s, 'identity_mismatch', rec.studentId, 'Person did not match the pickup pass');
+        if (!matches) logEvent(s, 'identity_mismatch', rec.studentId, 'Person did not match the pickup code');
         return rec;
       });
       return matches
@@ -632,7 +632,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         const c = m.pickupChange;
         return {
           student: studentView(stu), type: c.type,
-          title: `${stu.displayName} · ${c.type === 'late' ? (c.unsure ? 'Late, time not set' : `${c.minutes} minutes late`) : c.title}`,
+          title: `${stu.displayName} · ${c.type === 'late' ? (c.unsure ? 'Late, time not set' : `${formatDuration(c.minutes)} late`) : c.title}`,
           detail: c.type === 'late'
             ? (c.unsure ? `${g.firstName} isn’t sure when she can arrive. You’ll be told when she’s near school.` : `${g.firstName} will arrive at about ${formatTime(c.expectedAt)}.`)
             : c.detail,
@@ -694,7 +694,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
       return {
         stage: parentStage(stu),
         student: { ...studentView(stu), location: null }, // parents never see on-campus location
-        teacher: { name: staff(k.teacherId).name, initials: staff(k.teacherId).initials },
+        teacher: { name: staff(k.teacherId).name, initials: staff(k.teacherId).initials, avatarUrl: staff(k.teacherId).avatarUrl },
         plan: planView(stu),
         trip: tripView(trip),
         teacherReply: trip?.teacherReply ?? null,
@@ -791,7 +791,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     }),
 
     /**
-     * P08 / P25 / P27: the pickup pass. `status` is 'active' or 'expired'. The code is shown only
+     * P08 / P25 / P27: the pickup code. `status` is 'active' or 'expired'. The code is shown only
      * after “I’m at school” (the family is in Arrived), so every pickup starts with a check-in;
      * before that it fails with NOT_CHECKED_IN.
      */
@@ -830,7 +830,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         : option?.expectedAt ? Math.round((Date.parse(option.expectedAt) - Date.parse(stu.plan.scheduledAt)) / 60000)
           : option?.minutes ?? 20;
       const expectedAt = new Date(Date.parse(stu.plan.scheduledAt) + minutes * 60000).toISOString();
-      const text = `I’ll be ${minutes} minutes late today. I expect to arrive at ${formatTime(expectedAt)}.`;
+      const text = `I’ll be ${formatDuration(minutes)} late today. I expect to arrive at ${formatTime(expectedAt)}.`;
       return postMessage(conv, guardianId, text, { pickupChange: { type: 'late', minutes, expectedAt } });
     },
 

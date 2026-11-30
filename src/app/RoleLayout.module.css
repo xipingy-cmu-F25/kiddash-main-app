@@ -4,7 +4,7 @@
   min-height: var(--kd-touch-min);
   padding: 0 var(--kd-space-12);
   border-radius: var(--kd-radius-pill);
-  background: var(--kd-honey);
+  background: var(--kd-surface-subtle);
   color: var(--kd-text);
   font-size: var(--kd-text-caption-size);
   line-height: var(--kd-text-caption-lh);

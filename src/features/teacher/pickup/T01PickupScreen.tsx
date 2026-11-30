@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type RefObject } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import type { AttentionItem, PickupBoard } from '../../../api/types';
@@ -22,6 +22,7 @@ import {
 import { T10WaitSentSheet } from '../respond/T10WaitSentSheet';
 import { T19ApproachingSheet } from '../respond/T19ApproachingSheet';
 import { T07HandoffComplete } from '../scan/T07HandoffComplete';
+import { readRespondRequest } from '../shared/respondRequest';
 import { readPickupFlash } from '../shared/pickupFlash';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
@@ -48,7 +49,26 @@ export function T01PickupScreen() {
   const board = useApi(() => api.teacher.getPickupBoard(classId), [classId]);
   const [query, setQuery] = useState('');
   const [queue, setQueue] = useState<Queue>('arrived');
+  const queueHead = useRef<HTMLHeadingElement>(null);
+  // A tile is a shortcut to its list: show it and bring it up from under Needs attention.
+  const openQueue = (kind: Queue) => {
+    setQueue(kind);
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    queueHead.current?.scrollIntoView?.({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  };
   const [responding, setResponding] = useState<AttentionItem | null>(null);
+  const [handledRequest, setHandledRequest] = useState<string | null>(null);
+
+  // “Reply →” on the arrival alert (shown on other tabs) lands here and opens the same sheet as
+  // tapping the card. Handled once per navigation, while rendering, so no effect is needed.
+  const requested = readRespondRequest(location.state);
+  if (requested && handledRequest !== location.key && board.data) {
+    setHandledRequest(location.key);
+    const item = board.data.attention.find(
+      (a) => a.student.id === requested && a.kind !== 'message',
+    );
+    if (item) setResponding(item);
+  }
 
   const clearFlash = () => navigate('.', { replace: true, state: null });
 
@@ -80,7 +100,7 @@ export function T01PickupScreen() {
               label="Class queues"
               counts={data.counts}
               selected={queue}
-              onSelect={(kind: CountKind) => setQueue(kind as Queue)}
+              onSelect={(kind: CountKind) => openQueue(kind as Queue)}
             />
           )}
         </>
@@ -96,7 +116,7 @@ export function T01PickupScreen() {
         {(board) => (
           <div className={styles.stack}>
             <NeedsAttention board={board} onRespond={setResponding} />
-            <QueueList board={board} queue={queue} />
+            <QueueList board={board} queue={queue} headRef={queueHead} />
           </div>
         )}
       </ApiContent>
@@ -245,13 +265,21 @@ function AllCaughtUp() {
   );
 }
 
-function QueueList({ board, queue }: { board: PickupBoard; queue: Queue }) {
+function QueueList({
+  board,
+  queue,
+  headRef,
+}: {
+  board: PickupBoard;
+  queue: Queue;
+  headRef: RefObject<HTMLHeadingElement | null>;
+}) {
   const title = QUEUE_TITLES[queue];
   const count = board.counts[queue];
   return (
     <section className={styles.stack} aria-labelledby="queue-title">
       <div className={styles.sectionHead}>
-        <h2 id="queue-title" className={styles.title}>
+        <h2 id="queue-title" ref={headRef} className={styles.title}>
           {title} · {count}
         </h2>
         {queue === 'pickedUp' && count > 0 && (
@@ -273,6 +301,7 @@ function QueueList({ board, queue }: { board: PickupBoard; queue: Queue }) {
               key={entry.tripId}
               variant="arrival"
               order={entry.position}
+              leading={<Avatar initials={entry.student.initials} src={entry.student.avatarUrl} />}
               title={entry.student.displayName}
               subtitle={`${entry.guardian.label} · ${entry.waitingSince}`}
             />

@@ -3,20 +3,18 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import type { StudentDetails } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
-import { Button, MessageBubble, Notice, SegmentedControl, TextLink } from '../../../components';
+import { Button, DurationPicker, MessageBubble, Notice, TextLink } from '../../../components';
 import type { PickupFlash } from '../shared/pickupFlash';
 import { familyPhrase } from '../../shared/people';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
+import { moreTime } from '../../shared/duration';
 
-type Minutes = '2' | '5';
-const MINUTE_OPTIONS = [
-  { value: '2' as const, label: '2 minutes' },
-  { value: '5' as const, label: '5 minutes' },
-];
+/** The wheels start here (open-questions Q31). */
+const DEFAULT_MINUTES = 10;
 
-const defaultReply = (child: string, gate: string, minutes: Minutes) =>
-  `${child} isn’t quite ready. Please wait at the ${gate} — I need about ${minutes} more minutes.`;
+const defaultReply = (child: string, gate: string, minutes: number) =>
+  `${child} isn’t quite ready. Please wait at the ${gate} — I need about ${moreTime(minutes)}.`;
 
 /** T09 · Need more time — F(19-754) — `/teacher/respond/:studentId/wait`. Send → T10 on T01. */
 export function T09NeedMoreTimeScreen() {
@@ -57,15 +55,15 @@ function WaitForm({
   const textRef = useRef<HTMLTextAreaElement>(null);
   const { student, plan } = details;
   const guardian = details.trip?.guardian ?? details.pickupToday;
-  const [minutes, setMinutes] = useState<Minutes>('5');
-  const [text, setText] = useState(defaultReply(student.firstName, plan.gate, '5'));
+  const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
+  const [text, setText] = useState(defaultReply(student.firstName, plan.gate, DEFAULT_MINUTES));
   const [edited, setEdited] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const chooseMinutes = (next: Minutes) => {
+  const chooseMinutes = (next: number) => {
     setMinutes(next);
-    if (!edited) setText(defaultReply(student.firstName, plan.gate, next));
+    if (!edited && next > 0) setText(defaultReply(student.firstName, plan.gate, next));
   };
 
   const send = async () => {
@@ -75,17 +73,21 @@ function WaitForm({
       textRef.current?.focus();
       return;
     }
+    if (minutes === 0) {
+      setError('Choose how much more time you need.');
+      return;
+    }
     setSending(true);
     setError(null);
     try {
       await api.teacher.replyToArrival(student.id, {
         type: 'wait',
-        minutes: Number(minutes) as 2 | 5,
+        minutes,
         text: reply,
       });
       const flash: PickupFlash = {
         kind: 'wait',
-        minutes: Number(minutes),
+        minutes,
         guardianFirstName: guardian.firstName,
       };
       navigate('/teacher', { replace: true, state: { flash } });
@@ -112,12 +114,7 @@ function WaitForm({
           {lastMessage.text}
         </MessageBubble>
       )}
-      <SegmentedControl
-        label="How much more time?"
-        options={MINUTE_OPTIONS}
-        value={minutes}
-        onChange={chooseMinutes}
-      />
+      <DurationPicker label="How much more time?" value={minutes} onChange={chooseMinutes} />
       <div className={styles.tight}>
         <label htmlFor={textId} className={styles.label}>
           Your reply

@@ -26,4 +26,32 @@ describe('TeacherNav / ParentNav', () => {
       '/parent/chat',
     );
   });
+
+  it('shows a count on other tabs, with words for screen readers', () => {
+    renderWithRouter(
+      <TeacherNav
+        current="Map"
+        badges={{
+          Pickup: { count: 2, label: 'need attention' },
+          Chat: { count: 0, label: 'unread' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Pickup, 2 need attention' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Chat' })).toBeInTheDocument();
+  });
+
+  it('never repeats a count on the tab that is open', () => {
+    renderWithRouter(
+      <TeacherNav current="Pickup" badges={{ Pickup: { count: 2, label: 'need attention' } }} />,
+    );
+    expect(screen.getByRole('link', { current: 'page' })).toHaveAccessibleName('Pickup');
+  });
+
+  it('caps a large count at 9+', () => {
+    renderWithRouter(
+      <TeacherNav current="Pickup" badges={{ Chat: { count: 14, label: 'unread' } }} />,
+    );
+    expect(screen.getByText('9+')).toBeInTheDocument();
+  });
 });

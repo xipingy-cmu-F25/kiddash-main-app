@@ -40,6 +40,25 @@
     transform var(--kd-press-time) var(--kd-ease);
 }
 
+/* Count on a tab that isn't open. Always a number next to the tab's label, never colour alone. */
+.badge {
+  position: absolute;
+  top: calc(var(--kd-space-4) * -1);
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: var(--kd-space-20);
+  height: var(--kd-space-20);
+  padding: 0 var(--kd-space-4);
+  border: calc(var(--kd-hairline) * 2) solid var(--kd-surface);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-attention);
+  color: var(--kd-text);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  font-weight: var(--kd-weight-bold);
+}
+
 .item[aria-current='page'] {
   font-weight: var(--kd-weight-bold);
 }

@@ -312,7 +312,7 @@ export interface ActivityEvent {
 }
 
 export type ArrivalReply =
-  { type: 'ready'; text?: string } | { type: 'wait'; minutes: 2 | 5; text?: string };
+  { type: 'ready'; text?: string } | { type: 'wait'; minutes: number; text?: string };
 
 export interface TeacherApi {
   me(): Promise<StaffMe>;
@@ -371,7 +371,7 @@ export interface ParentToday {
   stage: ParentStage;
   /** location is always null: parents never see on-campus location. */
   student: StudentView;
-  teacher: { name: string; initials: string };
+  teacher: { name: string; initials: string; avatarUrl: string | null };
   plan: PlanView;
   trip: TripView | null;
   teacherReply: TeacherReply;

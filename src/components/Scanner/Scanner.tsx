@@ -18,8 +18,8 @@ export interface ScannerProps {
 
 const STATE_TEXT: Record<ScannerState, string> = {
   ready: 'Align the pickup code here',
-  captured: 'Pickup pass captured',
-  invalid: 'This pass can’t be used.',
+  captured: 'Pickup code captured',
+  invalid: 'This code can’t be used.',
 };
 
 /**

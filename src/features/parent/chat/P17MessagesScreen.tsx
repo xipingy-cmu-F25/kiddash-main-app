@@ -49,7 +49,7 @@ export function P17MessagesScreen() {
                     key={c.id}
                     title={`${t.teacher.name} · ${t.plan.gate} pickup today`}
                     subtitle={`Updates for every family in ${t.student.className}`}
-                    leading={<Avatar initials={t.teacher.initials} />}
+                    leading={<Avatar initials={t.teacher.initials} src={t.teacher.avatarUrl} />}
                     trailing={c.unread > 0 ? <Chip tone="attention">{c.unread} new</Chip> : null}
                     to={`/parent/chat/${c.id}`}
                   />
@@ -66,7 +66,7 @@ export function P17MessagesScreen() {
                     key={c.id}
                     title={c.teacher}
                     subtitle={`Private · About ${c.student?.firstName ?? t.student.firstName}’s pickup · Only your family and the teacher`}
-                    leading={<Avatar initials={t.teacher.initials} />}
+                    leading={<Avatar initials={t.teacher.initials} src={t.teacher.avatarUrl} />}
                     trailing={c.unread > 0 ? <Chip tone="attention">{c.unread} new</Chip> : null}
                     to={`/parent/chat/${c.id}`}
                   />

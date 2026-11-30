@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kiddash · Slides</title>
+    <link rel="stylesheet" href="slides.css" />
+  </head>
+  <body>
+    <!--
+      Starter deck. Each <section class="slide"> is one slide: add, remove or replace them.
+      The live demo slide below is the part to keep: it embeds the real app twice.
+      Left / Right arrows (or Page Up / Page Down) move between slides.
+    -->
+    <main id="deck">
+      <section class="slide title">
+        <p class="eyebrow">School pickup, made calm</p>
+        <h1>Kiddash</h1>
+        <p class="lead">Replace this slide with your own.</p>
+      </section>
+
+      <section class="slide demo" id="demo">
+        <header class="demo-head">
+          <h2>Live demo</h2>
+          <p class="lead">Both phones are the real app. What one does, the other sees.</p>
+        </header>
+
+        <div class="phones">
+          <figure class="phone">
+            <figcaption>Teacher · Ms. Chen</figcaption>
+            <div class="screen">
+              <!-- allow="camera" lets the teacher's scanner ask for the camera inside the frame. -->
+              <iframe src="../teacher" title="Kiddash, teacher side" allow="camera"></iframe>
+            </div>
+            <a href="../teacher" target="_blank" rel="noopener">Open in a new window</a>
+          </figure>
+
+          <figure class="phone">
+            <figcaption>Parent · David Han</figcaption>
+            <div class="screen">
+              <iframe src="../parent" title="Kiddash, parent side"></iframe>
+            </div>
+            <a href="../parent" target="_blank" rel="noopener">Open in a new window</a>
+          </figure>
+        </div>
+
+        <footer class="demo-foot">
+          <a class="button" href="../dev" target="_blank" rel="noopener"
+            >Demo director (reset, clock)</a
+          >
+          <button class="button" type="button" id="reload">Reload both phones</button>
+        </footer>
+      </section>
+
+      <section class="slide title">
+        <h2>Thank you</h2>
+        <p class="lead">Replace this slide with your own.</p>
+      </section>
+    </main>
+
+    <nav class="pager" aria-label="Slides">
+      <button type="button" id="prev" aria-label="Previous slide">‹</button>
+      <span id="count" aria-live="polite"></span>
+      <button type="button" id="next" aria-label="Next slide">›</button>
+    </nav>
+
+    <script src="slides.js"></script>
+  </body>
+</html>

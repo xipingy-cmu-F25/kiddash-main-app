@@ -17,7 +17,7 @@ describe('P-D · Messages and late update', () => {
     expect(
       await screen.findByRole('heading', { name: 'Grade 2 announcements.' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Please have your pickup pass ready/)).toBeInTheDocument();
+    expect(screen.getByText(/Please have your pickup code ready/)).toBeInTheDocument();
     expect(screen.getByText('Only Ms. Chen sees your update.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Running late\?/ })).toHaveAttribute(
       'href',
@@ -54,7 +54,8 @@ describe('P-D · Messages and late update', () => {
   it('P22 when a trip is active', async () => {
     await api.parent.startTrip(undefined, { mode: 'manual' });
     renderApp('/parent/late');
-    await userEvent.click(await screen.findByRole('radio', { name: '10 min' }));
+    (await screen.findByRole('spinbutton', { name: 'Minutes' })).focus();
+    await userEvent.keyboard('{PageDown}{PageDown}');
     await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
     expect(await screen.findByText('Your pickup trip is still active.')).toBeInTheDocument();
     expect(screen.getByText(/I’ll be 10 minutes late today/)).toBeInTheDocument();
@@ -76,12 +77,23 @@ describe('P-D · Messages and late update', () => {
     expect(await screen.findByRole('heading', { name: 'Update delivered.' })).toBeInTheDocument();
   });
 
-  it('P20 “Other time” sends the chosen time (demo step 3)', async () => {
+  it('P20 a common time sets the wheels in one tap', async () => {
     renderApp('/parent/late');
-    await userEvent.click(await screen.findByRole('radio', { name: 'Other' }));
-    const select = screen.getByRole('combobox', { name: 'Arrival time' });
-    const option = screen.getByRole('option', { name: '4:00 PM' }) as HTMLOptionElement;
-    await userEvent.selectOptions(select, option);
+    await userEvent.click(await screen.findByRole('button', { name: '30 min' }));
+    expect(screen.getByRole('spinbutton', { name: 'Minutes' })).toHaveAttribute(
+      'aria-valuenow',
+      '30',
+    );
+    expect(screen.getByRole('button', { name: '30 min' })).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByText(/I’ll be 30 minutes late today. I expect to arrive at 3:45 PM./),
+    ).toBeInTheDocument();
+  });
+
+  it('P20 the wheels send any other time (demo step 3)', async () => {
+    renderApp('/parent/late');
+    (await screen.findByRole('spinbutton', { name: 'Minutes' })).focus();
+    await userEvent.keyboard('{PageUp}{PageUp}{PageUp}{PageUp}{PageUp}');
     expect(
       screen.getByText(/I’ll be 45 minutes late today. I expect to arrive at 4:00 PM./),
     ).toBeInTheDocument();

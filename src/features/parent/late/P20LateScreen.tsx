@@ -1,38 +1,29 @@
 import { useState } from 'react';
 import { api, formatTime, isApiError } from '../../../api/client';
-import type { LateOption, MessageView, ParentToday } from '../../../api/types';
+import type { MessageView, ParentToday } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { PinnedAction } from '../../../app/AppShell';
 import {
   BottomSheet,
   Button,
+  DurationPicker,
   Icon,
   MessageBubble,
   Notice,
   OpenRow,
-  SegmentedControl,
   TextLink,
 } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
+import { waitLength } from '../../shared/duration';
 import styles from '../../shared/screen.module.css';
 import { ChildCard } from '../shared/ChildCard';
 import parent from '../shared/parent.module.css';
 
-type Choice = '10' | '20' | '30' | 'other' | 'unsure';
-const OPTIONS = [
-  { value: '10' as const, label: '10 min' },
-  { value: '20' as const, label: '20 min' },
-  { value: '30' as const, label: '30 min' },
-  { value: 'other' as const, label: 'Other' },
-];
+/** The wheels start on Figma's default choice (open-questions Q31). */
+const DEFAULT_MINUTES = 20;
+/** One tap sets the wheels to a common answer (Figma's three chips). */
+const QUICK_MINUTES = [10, 20, 30];
 const UNSURE_TEXT = 'I’m not sure when I can arrive today.';
-
-/** “Other time”: 5-minute steps from 5 to 120 minutes after the scheduled pickup. */
-const otherTimes = (scheduledAt: string) =>
-  Array.from({ length: 24 }, (_, i) => {
-    const iso = new Date(Date.parse(scheduledAt) + (i + 1) * 5 * 60000).toISOString();
-    return { iso, label: formatTime(iso) };
-  });
 
 type Result =
   | { kind: 'sent'; message: MessageView; tripActive: boolean; unsure: boolean }
@@ -41,7 +32,7 @@ type Result =
 /**
  * `/parent/late` — P20 · Late update composer — F(94-2378) → P21 · before departure —
  * F(94-2452) / P22 · trip active — F(108-2952). A failed send keeps the draft: P26 · Message not
- * sent — F(108-3224) / E10. Demo step 3 adds “Other time” and “I’m not sure when I can arrive”,
+ * sent — F(108-3224) / E10. Any time is chosen on the wheels (Q31); demo step 3 adds “I’m not sure when I can arrive”,
  * which asks for location for this pickup only (Q22, Q23). A time never turns on location.
  */
 export function P20LateScreen() {
@@ -54,9 +45,8 @@ export function P20LateScreen() {
 }
 
 function LateUpdate({ today }: { today: ParentToday }) {
-  const [choice, setChoice] = useState<Choice>('20');
-  const times = otherTimes(today.plan.scheduledAt);
-  const [otherAt, setOtherAt] = useState(times[8]?.iso ?? '');
+  const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
+  const [unsure, setUnsure] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,15 +73,10 @@ function LateUpdate({ today }: { today: ParentToday }) {
     }
   };
 
-  const option: LateOption =
-    choice === 'other'
-      ? { expectedAt: otherAt }
-      : choice === 'unsure'
-        ? { unsure: true }
-        : Number(choice);
   const send = () => {
-    if (choice === 'unsure') setAsking(true);
-    else void attempt(() => api.parent.sendLateUpdate(undefined, option));
+    if (unsure) setAsking(true);
+    else if (minutes === 0) setError('Choose how much later you’ll be.');
+    else void attempt(() => api.parent.sendLateUpdate(undefined, minutes));
   };
 
   const card = <ChildCard student={student} teacher={teacher.name} gate={plan.gate} />;
@@ -142,7 +127,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
             ) : (
               <OpenRow
                 title="Back to pickup"
-                subtitle="Tap “I’m at school” when you arrive"
+                subtitle="Slide “I’m at school” when you arrive"
                 to="/parent"
               />
             )}
@@ -196,16 +181,9 @@ function LateUpdate({ today }: { today: ParentToday }) {
   }
 
   // Preview only: the backend writes the real message with the same arithmetic.
-  const minutes =
-    choice === 'other'
-      ? Math.round((Date.parse(otherAt) - Date.parse(plan.scheduledAt)) / 60000)
-      : choice === 'unsure'
-        ? 0
-        : Number(choice);
   const expected = formatTime(
     new Date(Date.parse(plan.scheduledAt) + minutes * 60000).toISOString(),
   );
-  const unsure = choice === 'unsure';
   return (
     <>
       <div className={styles.stack} data-screen="P20">
@@ -221,34 +199,32 @@ function LateUpdate({ today }: { today: ParentToday }) {
             {plan.gate}
           </p>
         </div>
-        <SegmentedControl
+        <DurationPicker
           label="How much later?"
-          options={OPTIONS}
-          value={choice}
-          onChange={setChoice}
+          value={minutes}
+          onChange={setMinutes}
+          disabled={unsure}
         />
-        {choice === 'other' && (
-          <label className={styles.tight}>
-            <span className={styles.label}>Arrival time</span>
-            <select
-              className={styles.input}
-              value={otherAt}
-              onChange={(e) => setOtherAt(e.target.value)}
+        <div className={parent.quick} role="group" aria-label="Common times">
+          {QUICK_MINUTES.map((quick) => (
+            <Button
+              key={quick}
+              variant={!unsure && minutes === quick ? 'secondary' : 'outline'}
+              size="compact"
+              aria-pressed={!unsure && minutes === quick}
+              disabled={unsure}
+              onClick={() => setMinutes(quick)}
             >
-              {times.map((t) => (
-                <option key={t.iso} value={t.iso}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+              {quick} min
+            </Button>
+          ))}
+        </div>
         <Button
           variant={unsure ? 'secondary' : 'outline'}
           size="compact"
           fullWidth
           aria-pressed={unsure}
-          onClick={() => setChoice(unsure ? '20' : 'unsure')}
+          onClick={() => setUnsure(!unsure)}
         >
           I’m not sure when I can arrive
         </Button>
@@ -271,7 +247,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
           <MessageBubble sender="You" outgoing>
             {unsure
               ? UNSURE_TEXT
-              : `I’ll be ${minutes} minutes late today. I expect to arrive at ${expected}.`}
+              : `I’ll be ${waitLength(minutes)} late today. I expect to arrive at ${expected}.`}
           </MessageBubble>
         </section>
         {error && <Notice tone="warning" role="alert" title={error} />}

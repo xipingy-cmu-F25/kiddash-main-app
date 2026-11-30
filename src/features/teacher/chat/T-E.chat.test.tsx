@@ -57,6 +57,7 @@ describe('T-E · Messages and summary', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText('Thanks, see you at 3:35.')).toBeInTheDocument();
     await waitFor(() => expect(box).toHaveValue(''));
+    expect(await screen.findByText(/Delivered · \d+:\d\d [AP]M/)).toBeInTheDocument();
     const list = await api.teacher.getConversations();
     expect(list.pickupConversations.find((c) => c.id === 'conv_sofia')?.unread).toBe(0);
   });

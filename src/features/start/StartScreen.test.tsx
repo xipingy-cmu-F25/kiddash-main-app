@@ -29,7 +29,12 @@ describe('Start page (product-spec §3.1)', () => {
 
   it('shows the footnote and a Demo controls link', () => {
     renderApp('/');
-    expect(screen.getByText('Demo accounts · fictional data')).toBeInTheDocument();
+    expect(screen.getByText(/Demo accounts · fictional data/)).toBeInTheDocument();
+    // The portraits' licence asks for a visible credit link.
+    expect(screen.getByRole('link', { name: 'Photos by Generated.Photos' })).toHaveAttribute(
+      'href',
+      'https://generated.photos',
+    );
     expect(screen.getByRole('link', { name: 'Demo controls' })).toHaveAttribute('href', '/dev');
   });
 });

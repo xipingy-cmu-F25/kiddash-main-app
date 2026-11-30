@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, formatTime, isApiError } from '../../../api/client';
 import type { MessageView } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
-import { Composer, MessageBubble, Notice, OpenRow, TextLink } from '../../../components';
+import { Composer, MessageBubble, Notice, OpenRow, TextLink, Toast } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 import parent from '../shared/parent.module.css';
@@ -26,6 +26,8 @@ export function P18ConversationScreen() {
   );
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const clearToast = useCallback(() => setToast(null), []);
   const [error, setError] = useState<string | null>(null);
 
   const conversation = state.data?.conversation;
@@ -46,8 +48,9 @@ export function P18ConversationScreen() {
     setSending(true);
     setError(null);
     try {
-      await api.parent.sendMessage(conversationId, message);
+      const sent = await api.parent.sendMessage(conversationId, message);
       setDraft('');
+      setToast(`Delivered · ${sent.timeLabel}`);
     } catch (err) {
       // MESSAGE_NOT_SENT keeps the message in the thread as failed; clear the box so it
       // isn't sent twice. Other errors keep the text in the box (product-spec §2 rule 8).
@@ -109,6 +112,7 @@ export function P18ConversationScreen() {
         ) : (
           <>
             {error && <Notice tone="warning" role="alert" title={error} />}
+            <Toast message={toast} onDone={clearToast} />
             <Composer
               label={`Message ${teacher}`}
               placeholder={`Message ${teacher}…`}

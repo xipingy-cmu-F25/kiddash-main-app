@@ -14,6 +14,7 @@ import {
   MessageBubble,
   Notice,
   OpenRow,
+  SlideToConfirm,
   TextLink,
 } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
@@ -104,6 +105,8 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // How far “I’m at school” has been slid: the scene's traveller rides to the gate with it.
+  const [slide, setSlide] = useState(0);
   const copy = journeyCopy(today);
   const trip = today.trip?.status === 'active' ? today.trip : null;
   const { teacher, plan, student, stage } = today;
@@ -133,11 +136,12 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
     // That joins Arrived and is the only way to get the pickup code, so the pass opens next.
     if (stage === 'not_started' || stage === 'trip_ended')
       return (
-        <OpenRow
+        <SlideToConfirm
           title="I’m at school"
-          subtitle={`Tell ${teacher.name} you’re at the ${plan.gate}`}
+          knob={<Avatar initials={me.initials} src={me.avatarUrl} />}
+          onProgress={setSlide}
           loading={busy}
-          onClick={() =>
+          onConfirm={() =>
             void run(async () => {
               await api.parent.checkIn();
               void navigate('/parent/pass');
@@ -166,7 +170,7 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
     if (stage === 'arrived')
       return (
         <OpenRow
-          title="Show pickup pass"
+          title="Show pickup code"
           subtitle={`${teacher.name} scans it at the gate`}
           icon="qr"
           to="/parent/pass"
@@ -217,6 +221,7 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
           status={chip && <Chip tone={copy.sharing === 'sharing' ? 'info' : 'subtle'}>{chip}</Chip>}
           traveller={{ initials: me.initials, avatarUrl: me.avatarUrl }}
           child={{ initials: student.initials, avatarUrl: student.avatarUrl }}
+          slide={slide}
         />
         {copy.body.length > 0 && (
           <div className={styles.tight} role="status">
@@ -229,7 +234,7 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
         )}
         {reply && (
           <div className={parent.reply} role="status">
-            <Avatar initials={teacher.initials} size="small" />
+            <Avatar initials={teacher.initials} src={teacher.avatarUrl} size="small" />
             <MessageBubble sender={teacher.name} time={reply.relativeLabel}>
               {reply.text}
             </MessageBubble>

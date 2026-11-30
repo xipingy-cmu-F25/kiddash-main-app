@@ -22,7 +22,7 @@ assert.deepEqual(board.counts, { attention: 0, pickedUp: 0, remaining: 20, arriv
 const map = await api.teacher.getCampusMap();
 assert.deepEqual(Object.fromEntries(map.areas.map((a) => [a.name, a.count])), { Classrooms: 7, Library: 4, Gym: 3, Playground: 6 });
 assert.equal(board.dismissalUpdate.published, false);
-assert.equal(board.dismissalUpdate.text, 'Today’s dismissal is at 3:15 PM at the North gate. Please have your pickup pass ready.');
+assert.equal(board.dismissalUpdate.text, 'Today’s dismissal is at 3:15 PM at the North gate. Please have your pickup code ready.');
 ok(`20 not arrived; map ${map.areas.map((a) => `${a.name} ${a.count}`).join(', ')}`);
 
 const cls = await api.teacher.getConversation(board.dismissalUpdate.conversationId);

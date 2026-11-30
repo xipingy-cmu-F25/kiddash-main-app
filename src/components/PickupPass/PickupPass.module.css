@@ -1,4 +1,4 @@
-/* The parent's pickup pass (chunky card, real QR). Tokens only. */
+/* The parent's pickup code (chunky card, real QR). Tokens only. */
 
 .pass {
   display: flex;
@@ -79,6 +79,52 @@
 .approval {
   font-size: var(--kd-text-caption-size);
   line-height: var(--kd-text-caption-lh);
+}
+
+.code[data-zoomable] {
+  cursor: zoom-in;
+}
+
+.zoom {
+  min-height: var(--kd-touch-min);
+  padding: 0 var(--kd-space-12);
+  border: 0;
+  background: transparent;
+  color: var(--kd-text);
+  font: inherit;
+  font-weight: var(--kd-weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Full screen, plain white: nothing but the code, so a scanner locks on fast. */
+.large {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kd-space-12);
+  padding: var(--kd-space-16);
+  background: var(--kd-white);
+  color: var(--kd-ink);
+  text-align: center;
+  cursor: zoom-out;
+}
+
+.largeQr {
+  width: min(100%, 70vh);
+  aspect-ratio: 1;
+}
+
+.largeCode {
+  margin: 0;
+  font-size: var(--kd-text-title-size);
+  line-height: var(--kd-text-title-lh);
+  font-weight: var(--kd-weight-bold);
+  letter-spacing: 0.08em;
 }
 
 @media (forced-colors: active) {

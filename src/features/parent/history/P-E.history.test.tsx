@@ -24,7 +24,7 @@ describe('P-E · History and receipt', () => {
     const today = await screen.findByRole('list', { name: 'Today' });
     await userEvent.click(today.querySelector('a') as HTMLAnchorElement);
     expect(await screen.findByRole('heading', { name: 'Safely together.' })).toBeInTheDocument();
-    expect(screen.getByText('Approved pickup pass + teacher check')).toBeInTheDocument();
+    expect(screen.getByText('Approved pickup code + teacher check')).toBeInTheDocument();
     expect(screen.getByText('Location sharing ended with this pickup.')).toBeInTheDocument();
   });
 

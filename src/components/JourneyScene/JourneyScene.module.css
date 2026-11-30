@@ -160,10 +160,66 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%) scale(var(--grow, 1));
+  transform-origin: 50% 100%;
   transition:
     left var(--kd-camera-time) var(--kd-ease-spring),
-    top var(--kd-camera-time) var(--kd-ease-spring);
+    top var(--kd-camera-time) var(--kd-ease-spring),
+    transform var(--kd-state-time) var(--kd-ease);
+}
+
+/* Sliding “I’m at school”: the pin tracks the finger exactly, the road's dashes run towards the
+   gate, and near the end the gate hops and the sun turns to say “almost there”. */
+.journey[data-sliding] .traveller {
+  transition: none;
+}
+
+.journey[data-sliding] .dash {
+  stroke: var(--kd-honey);
+  animation: run 600ms linear infinite;
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.gate {
+  transform-origin: 50% 100%;
+  transition: transform var(--kd-state-time) var(--kd-ease-spring);
+}
+
+.journey[data-nearly] .gate {
+  transform: scale(1.12);
+  animation: hop 500ms var(--kd-ease-spring) infinite alternate;
+}
+
+@keyframes hop {
+  to {
+    transform: scale(1.12) translateY(calc(var(--kd-space-4) * -1));
+  }
+}
+
+.sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--kd-state-time) var(--kd-ease-spring);
+}
+
+.journey[data-nearly] .sun {
+  transform: scale(1.35);
+}
+
+/* Checked in: the pin lands at the gate with a little bounce. */
+.journey[data-state='atGate'] .bubble {
+  animation: land 700ms var(--kd-ease-spring) 1;
+}
+
+@keyframes land {
+  0% {
+    transform: translateY(calc(var(--kd-space-16) * -1)) scale(1.2);
+  }
 }
 
 .bubble {
@@ -214,6 +270,12 @@
 @media (prefers-reduced-motion: reduce) {
   .traveller {
     transition: none;
+  }
+
+  .journey[data-sliding] .dash,
+  .journey[data-nearly] .gate,
+  .journey[data-state='atGate'] .bubble {
+    animation: none;
   }
 
   .together .bubble {

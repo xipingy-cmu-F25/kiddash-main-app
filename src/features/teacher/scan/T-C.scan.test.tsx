@@ -5,7 +5,7 @@ import { api } from '../../../api/client';
 import { renderApp } from '../../../test/render';
 
 const demoPass = () =>
-  userEvent.click(screen.getByRole('button', { name: 'Use demo pass for Justin' }));
+  userEvent.click(screen.getByRole('button', { name: 'Use demo code for Justin' }));
 
 describe('T-C · Scan and handoff', () => {
   beforeEach(() => {
@@ -16,13 +16,13 @@ describe('T-C · Scan and handoff', () => {
   it('T05 shows the scanner copy; no camera in jsdom → E02 with fallbacks still available', async () => {
     renderApp('/teacher/scan');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Scan pickup pass.' }),
+      screen.getByRole('heading', { level: 1, name: 'Scan pickup code.' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Camera is on only while this screen is open.')).toBeInTheDocument();
     expect(await screen.findByText('Turn on the camera to scan.')).toBeInTheDocument();
     expect(screen.getByText('Camera access is off')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Can’t scan? Get help' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Use demo pass for Justin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Use demo code for Justin' })).toBeInTheDocument();
   });
 
   it('Task 2: T05 → T05a → T06 → T07 records exactly one handoff', async () => {
@@ -31,8 +31,8 @@ describe('T-C · Scan and handoff', () => {
     expect(
       await screen.findByRole('heading', { name: 'Is this the person standing in front of you?' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('✓ Pickup pass verified')).toBeInTheDocument();
-    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Pickup pass verified');
+    expect(screen.getByText('✓ Pickup code verified')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Pickup code verified');
     // Matching alone records nothing.
     await userEvent.click(screen.getByRole('button', { name: 'Matches →' }));
     expect(
@@ -69,12 +69,17 @@ describe('T-C · Scan and handoff', () => {
       await screen.findByRole('heading', { name: 'Let’s check with school' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Keep Justin with you while the school checks.')).toBeInTheDocument();
+    // The child and the guardian on the pass stay on screen together while the school checks.
+    expect(screen.getByText('Justin H.')).toBeInTheDocument();
+    expect(screen.getByText('David Han')).toBeInTheDocument();
+    expect(screen.getByText('Dad · Authorized')).toBeInTheDocument();
+    expect(screen.getByText('Keep Justin with you')).toBeInTheDocument();
     expect(screen.getByText('Pickup has not been recorded.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Contact school office' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Confirm handoff' })).toBeNull();
     expect((await api.teacher.getPickupBoard()).counts.remaining).toBe(8);
     await userEvent.click(screen.getByRole('button', { name: 'Scan another pass' }));
-    expect(screen.getByRole('heading', { name: 'Scan pickup pass.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Scan pickup code.' })).toBeInTheDocument();
   });
 
   it('E06 for a child already picked up — no duplicate', async () => {
@@ -94,7 +99,7 @@ describe('T-C · Scan and handoff', () => {
     renderApp('/teacher/scan');
     await demoPass();
     expect(await screen.findByText('Pass expired')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ask for a new pickup pass.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ask for a new pickup code.' })).toBeInTheDocument();
   });
 
   it('E04 offline blocks verification; Try reconnecting works once back online', async () => {
@@ -115,11 +120,11 @@ describe('T-C · Scan and handoff', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Can’t scan? Get help' }));
     const dialog = screen.getByRole('dialog', { name: 'Can’t scan? Get help' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Check code' }));
-    expect(within(dialog).getByText('Enter the code from the pickup pass.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Enter the pickup code.')).toBeInTheDocument();
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Pickup code' }), 'KD-NOPE');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Check code' }));
     expect(
-      await screen.findByRole('heading', { name: 'This pass can’t be used.' }),
+      await screen.findByRole('heading', { name: 'This code can’t be used.' }),
     ).toBeInTheDocument();
   });
 

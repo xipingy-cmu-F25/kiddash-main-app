@@ -238,6 +238,7 @@ export function T11CampusMapScreen() {
             people: data.gate.families.map((f) => ({
               id: f.tripId,
               initials: f.guardian.initials,
+              avatarUrl: f.guardian.avatarUrl,
             })),
           }}
           selectedId={studentId || q ? null : area}

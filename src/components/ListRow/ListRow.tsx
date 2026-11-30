@@ -41,13 +41,12 @@ export function ListRow({
   const interactive = Boolean(to ?? onClick);
   const body = (
     <>
-      {variant === 'arrival' ? (
+      {variant === 'arrival' && (
         <span className={styles.order} aria-hidden="true">
           {order}
         </span>
-      ) : (
-        leading
       )}
+      {leading}
       <span className={styles.text}>
         <span className={styles.title}>{title}</span>
         {subtitle && <span className={styles.subtitle}>{subtitle}</span>}

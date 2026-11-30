@@ -10,6 +10,7 @@ import {
   IdentityPair,
   Notice,
   Scanner,
+  haptic,
   type CameraStatus,
 } from '../../../components';
 import type { PickupFlash } from '../shared/pickupFlash';
@@ -66,7 +67,7 @@ export function T05ScanScreen() {
   const restartScan = () => {
     setCameraKey((k) => k + 1);
     setCamera('starting');
-    go({ name: 'scan' }, 'Ready to scan the next pickup pass.');
+    go({ name: 'scan' }, 'Ready to scan the next pickup code.');
   };
 
   const offline = (err: unknown, retry: () => void, childName: string | null) =>
@@ -81,9 +82,11 @@ export function T05ScanScreen() {
     try {
       const scan = await api.teacher.scanPass(code);
       setHelpOpen(false);
+      // A buzz in the hand: the teacher is looking at the family, not the phone.
+      haptic(scan.result === 'verified' ? 'success' : 'warning');
       switch (scan.result) {
         case 'verified':
-          go({ name: 'match', scan }, 'Pickup pass verified. Check the child and guardian.');
+          go({ name: 'match', scan }, 'Pickup code verified. Check the child and guardian.');
           break;
         case 'expired':
           go({ name: 'expired', childName: scan.student.firstName }, 'Pass expired.');
@@ -95,7 +98,7 @@ export function T05ScanScreen() {
           );
           break;
         default:
-          go({ name: 'unusable' }, 'This pass can’t be used.');
+          go({ name: 'unusable' }, 'This code can’t be used.');
       }
     } catch (err) {
       setHelpOpen(false);
@@ -110,12 +113,13 @@ export function T05ScanScreen() {
     setBusy(true);
     try {
       const result = await api.teacher.confirmIdentity(scan.verificationId, matches);
+      if (result.status !== 'matched') haptic('warning');
       if (result.status === 'matched') {
         go({ name: 'confirm', scan }, 'Identity checked. Confirm after the handoff.');
       } else {
         go(
           { name: 'mismatch', scan, guidance: result.guidance, office: asOffice(result.office) },
-          'This person doesn’t match the pickup pass. Pickup has not been recorded.',
+          'This person doesn’t match the pickup code. Pickup has not been recorded.',
         );
       }
     } catch (err) {
@@ -131,6 +135,7 @@ export function T05ScanScreen() {
     setBusy(true);
     try {
       const result = await api.teacher.confirmHandoff(scan.verificationId);
+      haptic('success');
       const flash: PickupFlash = { kind: 'handoff', result };
       // Replace the scanner entry so Back doesn't reopen a finished flow.
       navigate('/teacher', { replace: true, state: { flash } });
@@ -158,7 +163,7 @@ export function T05ScanScreen() {
   const scanDemoPass = () => {
     const code = api.dev.passCodeFor('stu_justin');
     if (code) void check(code);
-    else setError('The demo pass isn’t available. Reset the scenario in Demo controls.');
+    else setError('The demo code isn’t available. Reset the scenario in Demo controls.');
   };
 
   const cameraOff = camera === 'blocked' || camera === 'unavailable';
@@ -172,7 +177,7 @@ export function T05ScanScreen() {
       {step.name === 'scan' && (
         <>
           <div className={styles.intro}>
-            <h1 className={styles.heading}>Scan pickup pass.</h1>
+            <h1 className={styles.heading}>Scan pickup code.</h1>
             <p className={styles.lead}>Ask the parent to show their pickup code.</p>
           </div>
           {cameraOff ? (
@@ -193,7 +198,7 @@ export function T05ScanScreen() {
             />
           )}
           <p className={styles.text}>
-            Ready for their pickup pass. The child and approved guardian will appear here after
+            Ready for their pickup code. The child and approved guardian will appear here after
             scanning.
           </p>
           {error && <Notice tone="warning" role="alert" title={error} />}
@@ -202,13 +207,13 @@ export function T05ScanScreen() {
               Can’t scan? Get help
             </Button>
             <Button
-              variant="secondary"
+              variant="plain"
               size="compact"
               loading={busy}
               loadingLabel="Checking…"
               onClick={scanDemoPass}
             >
-              Use demo pass for Justin
+              Use demo code for Justin
             </Button>
           </div>
           <p className={styles.caption}>Camera is on only while this screen is open.</p>
@@ -277,9 +282,21 @@ export function T05ScanScreen() {
         <>
           <div className={styles.intro}>
             <h1 className={styles.heading}>Let’s check with school</h1>
-            <p className={styles.lead}>This person doesn’t match the pickup pass.</p>
+            <p className={styles.lead}>This person doesn’t match the pickup code.</p>
           </div>
-          <Notice tone="warning" title={step.guidance} />
+          {/* Child + guardian stay together on screen while the school checks (product-spec §2.3). */}
+          <div className={styles.card}>
+            <Chip>Pickup code verified</Chip>
+            <IdentityPair
+              student={studentSummary(step.scan.student)}
+              guardian={guardianSummary(step.scan.guardian)}
+            />
+            <p className={styles.caption}>{step.guidance}</p>
+          </div>
+          <Notice tone="warning" title={`Keep ${step.scan.student.firstName} with you`}>
+            Ask the school office to verify this person before releasing{' '}
+            {step.scan.student.firstName}.
+          </Notice>
           <div className={styles.actions}>
             {step.office && (
               <Button
@@ -308,7 +325,7 @@ export function T05ScanScreen() {
       {step.name === 'expired' && (
         <>
           <Chip tone="warning">Pass expired</Chip>
-          <h1 className={styles.heading}>Ask for a new pickup pass.</h1>
+          <h1 className={styles.heading}>Ask for a new pickup code.</h1>
           <p className={styles.text}>
             No handoff recorded. {step.childName} stays with you until a valid pass is scanned.
           </p>
@@ -344,9 +361,9 @@ export function T05ScanScreen() {
 
       {step.name === 'unusable' && (
         <>
-          <h1 className={styles.heading}>This pass can’t be used.</h1>
+          <h1 className={styles.heading}>This code can’t be used.</h1>
           <Notice tone="warning" title="Pickup has not been recorded.">
-            <p>Ask the parent to check their pickup pass, or contact the school office.</p>
+            <p>Ask the parent to check their pickup code, or contact the school office.</p>
           </Notice>
           <div className={styles.actions}>
             <Button variant="secondary" onClick={restartScan}>
@@ -382,7 +399,7 @@ export function T05ScanScreen() {
   );
 }
 
-/** E02 · Camera blocked — F(169-8408). Manual entry and the demo pass still work below it. */
+/** E02 · Camera blocked — F(169-8408). Manual entry and the demo code still work below it. */
 function CameraOff({ onRetry, onBack }: { onRetry: () => void; onBack: () => void }) {
   return (
     <div className={styles.subtleCard} role="alert">
@@ -453,15 +470,13 @@ function ManualEntry({
             aria-invalid={missing || undefined}
           />
         </div>
-        {missing && (
-          <Notice tone="warning" role="alert" title="Enter the code from the pickup pass." />
-        )}
+        {missing && <Notice tone="warning" role="alert" title="Enter the pickup code." />}
         {error && <Notice tone="warning" role="alert" title={error} />}
         <Button type="submit" variant="secondary" loading={busy} loadingLabel="Checking…">
           Check code
         </Button>
         <Button variant="plain" size="compact" disabled={busy} onClick={onDemo}>
-          Use demo pass for Justin
+          Use demo code for Justin
         </Button>
       </form>
     </BottomSheet>

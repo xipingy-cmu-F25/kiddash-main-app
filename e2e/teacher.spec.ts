@@ -29,8 +29,8 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
   await expect(tile(page, 'Arrived')).toContainText('3');
   await page.getByRole('button', { name: 'Scan pickup code' }).click();
   await expect(page).toHaveURL(/\/teacher\/scan$/);
-  await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
-  await expect(page.getByText('✓ Pickup pass verified')).toBeVisible();
+  await page.getByRole('button', { name: 'Use demo code for Justin' }).click();
+  await expect(page.getByText('✓ Pickup code verified')).toBeVisible();
   await page.getByRole('button', { name: 'Matches →' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Hand Justin to David, then confirm below.',
@@ -44,7 +44,7 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
 
   // A second scan of the same child never creates a duplicate (E06).
   await page.getByRole('button', { name: 'Scan pickup code' }).click();
-  await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await page.getByRole('button', { name: 'Use demo code for Justin' }).click();
   await expect(page.getByRole('heading', { name: 'Justin is already picked up.' })).toBeVisible();
   await page.goto('/teacher/history');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('13 picked up');
@@ -52,7 +52,7 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
 
 test('Task 2 swipe · swiping the pair right confirms the identity (T05b)', async ({ page }) => {
   await page.goto('/teacher/scan');
-  await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await page.getByRole('button', { name: 'Use demo code for Justin' }).click();
   const surface = page.getByTestId('guardian-match-surface');
   const box = await surface.boundingBox();
   if (!box) throw new Error('no pair surface');
@@ -78,10 +78,15 @@ test('Task 4 · Justin needs five more minutes (T19 → T09 → T10)', async ({ 
   await page.goto('/teacher');
   await page.getByRole('button', { name: /Justin H\./ }).click();
   await page.getByRole('button', { name: '← Wait' }).click();
-  await expect(page.getByRole('radio', { name: '5 minutes' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  const minutes = page.getByRole('spinbutton', { name: 'Minutes' });
+  await expect(minutes).toHaveAttribute('aria-valuenow', '10');
+  // Scroll the wheel five rows up: it settles on 5 minutes.
+  const row = await minutes
+    .locator('[data-index="0"]')
+    .evaluate((el) => (el as HTMLElement).offsetHeight);
+  await minutes.hover();
+  await page.mouse.wheel(0, -row * 5);
+  await expect(minutes).toHaveAttribute('aria-valuenow', '5');
   await page.getByRole('button', { name: 'Send update' }).click();
   await expect(page).toHaveURL(/\/teacher$/);
   await expect(
@@ -154,7 +159,7 @@ test('two tabs stay in sync: a handoff in one tab updates the other', async ({ c
   await expect(tile(board, 'Picked up')).toContainText('12');
   const scanner = await context.newPage();
   await scanner.goto('/teacher/scan');
-  await scanner.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await scanner.getByRole('button', { name: 'Use demo code for Justin' }).click();
   await scanner.getByRole('button', { name: 'Matches →' }).click();
   await scanner.getByRole('button', { name: 'Confirm handoff' }).click();
   await expect(tile(board, 'Picked up')).toContainText('13');
@@ -256,4 +261,39 @@ test('focusing the chat box does not scroll the page', async ({ page }) => {
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.getByRole('banner')).toBeInViewport();
+});
+
+test('arrival alert: a parent checking in reaches the teacher on another tab', async ({
+  context,
+}) => {
+  const dev = await context.newPage();
+  await dev.goto('/dev?tools=all');
+  await dev.getByRole('button', { name: /P01 · Parent start/ }).click();
+
+  const teacher = await context.newPage();
+  await teacher.goto('/teacher/map');
+  const nav = teacher.getByRole('navigation', { name: 'Teacher navigation' });
+  await expect(nav.getByRole('link', { name: /Pickup, 1 need attention/ })).toBeVisible();
+  await expect(teacher.getByText('Justin’s dad is here.')).toHaveCount(0);
+
+  const parent = await context.newPage();
+  await parent.goto('/parent/trip/start');
+  await parent.getByRole('button', { name: /Use manual updates/ }).click();
+  // The sign-in card for a new class announcement covers the Pickup tab until it's put off.
+  await parent.getByRole('button', { name: 'Later' }).click();
+  await parent.getByRole('button', { name: /I’m on my way/ }).click();
+  await parent.getByRole('button', { name: /I’m at the North gate/ }).click();
+
+  // Still on the map: the alert appears above the nav and the Pickup count goes up.
+  await expect(teacher.getByText('Justin’s dad is here.')).toBeVisible();
+  await expect(nav.getByRole('link', { name: /Pickup, 2 need attention/ })).toBeVisible();
+  await expect(nav).toBeInViewport();
+
+  await teacher.getByRole('link', { name: 'Reply →' }).click();
+  await expect(teacher).toHaveURL(/\/teacher$/);
+  await expect(teacher.getByRole('dialog').getByText('Can you get Justin ready?')).toBeVisible();
+  // Replying is still preparation only: nothing is recorded.
+  await teacher.getByRole('button', { name: 'Ready →' }).click();
+  await teacher.getByRole('button', { name: 'Back to pickup' }).click();
+  await expect(tile(teacher, 'Picked up')).toContainText('12');
 });

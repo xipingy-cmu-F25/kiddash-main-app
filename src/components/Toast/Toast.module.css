@@ -1,0 +1,31 @@
+/* Sits in the flow just above the composer, so it never covers a message or a button. */
+
+.region {
+  display: flex;
+  justify-content: center;
+}
+
+.toast {
+  margin: 0 0 var(--kd-space-8);
+  padding: var(--kd-space-4) var(--kd-space-12);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-mist);
+  color: var(--kd-text);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  font-weight: var(--kd-weight-bold);
+  animation: rise var(--kd-entrance-time) var(--kd-ease);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--kd-space-8));
+  }
+}
+
+@media (forced-colors: active) {
+  .toast {
+    border: var(--kd-hairline) solid CanvasText;
+  }
+}

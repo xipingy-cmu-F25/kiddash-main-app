@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
-import { Composer, MessageBubble, Notice, TextLink } from '../../../components';
+import { Composer, MessageBubble, Notice, TextLink, Toast } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 import chat from './chat.module.css';
@@ -18,6 +18,8 @@ export function T16ConversationScreen() {
   const state = useApi(() => api.teacher.getConversation(conversationId), [conversationId]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const clearToast = useCallback(() => setToast(null), []);
   const [error, setError] = useState<string | null>(null);
   const [params] = useSearchParams();
   const [prefilled, setPrefilled] = useState(false);
@@ -28,8 +30,9 @@ export function T16ConversationScreen() {
     setSending(true);
     setError(null);
     try {
-      await api.teacher.sendMessage(conversationId, message);
+      const sent = await api.teacher.sendMessage(conversationId, message);
       setDraft('');
+      setToast(`Delivered · ${sent.timeLabel}`);
     } catch (err) {
       // The draft stays in the box so nothing is lost (product-spec §2 rule 8).
       setError(
@@ -86,6 +89,7 @@ export function T16ConversationScreen() {
         conversation && (
           <>
             {error && <Notice tone="warning" role="alert" title={error} />}
+            <Toast message={toast} onDone={clearToast} />
             {presets && presets.replies.length > 0 && (
               <div className={chat.presets} role="group" aria-label={presets.label}>
                 {presets.replies.map((text) => (

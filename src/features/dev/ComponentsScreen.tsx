@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { figmaFrame } from '../../app/routes';
 import {
   AppHeader,
@@ -32,6 +32,9 @@ import {
   PickupPass,
   Scanner,
   SearchField,
+  DurationPicker,
+  SlideToConfirm,
+  Toast,
   SegmentedControl,
   Skeleton,
   SummaryCard,
@@ -124,6 +127,9 @@ export function ComponentsScreen() {
   const [journey, setJourney] = useState<JourneyState>('moving');
   const [query, setQuery] = useState('Jus');
   const [draft, setDraft] = useState('I’ll be 20 minutes late today.');
+  const [wait, setWait] = useState(10);
+  const [toast, setToast] = useState<string | null>(null);
+  const clearToast = useCallback(() => setToast(null), []);
   const [sheet, setSheet] = useState(false);
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
   const [sheetOpen, setSheetOpen] = useState(true);
@@ -293,10 +299,10 @@ export function ComponentsScreen() {
 
       <Specimen name="Notice">
         <Notice title="Next: Justin H.">
-          <p>Parent is waiting. Verify their pickup pass before the handoff.</p>
+          <p>Parent is waiting. Verify their pickup code before the handoff.</p>
         </Notice>
         <Notice tone="warning" title="Pass expired">
-          <p>Ask the parent to refresh their pickup pass.</p>
+          <p>Ask the parent to refresh their pickup code.</p>
         </Notice>
         <Notice tone="info" title="AI summary">
           <p>AI summaries never change pickup authorization.</p>
@@ -353,6 +359,10 @@ export function ComponentsScreen() {
         <Skeleton shapes={['title', 'card', 'row', 'row']} label="Loading list" />
       </Specimen>
 
+      <Specimen name="DurationPicker">
+        <DurationPicker label="How much more time?" value={wait} onChange={setWait} />
+      </Specimen>
+
       <Specimen name="SegmentedControl · MenuButton">
         <SegmentedControl
           label="Sign in as"
@@ -389,7 +399,7 @@ export function ComponentsScreen() {
           <AppHeader trailing={<Chip tone="warning">Demo</Chip>} />
         </div>
         <div className={styles.frameBox}>
-          <AppHeader title="Scan pickup pass" leading={<Icon name="close" alt="Close" />} />
+          <AppHeader title="Scan pickup code" leading={<Icon name="close" alt="Close" />} />
         </div>
       </Specimen>
 
@@ -523,9 +533,18 @@ export function ComponentsScreen() {
 
       <Specimen name="OpenRow" frame="199-1270">
         <OpenRow title="Start today’s pickup" subtitle="Choose sharing or manual updates" />
-        <OpenRow title="Show pickup pass" subtitle="Ms. Chen scans it at the gate" icon="qr" />
+        <OpenRow title="Show pickup code" subtitle="Ms. Chen scans it at the gate" icon="qr" />
         <OpenRow title="Sending…" subtitle="Loading state" loading />
         <OpenRow title="Disabled" subtitle="Not available right now" disabled />
+      </Specimen>
+
+      <Specimen name="SlideToConfirm · Toast">
+        <SlideToConfirm
+          title="I’m at school"
+          knob={<Avatar initials="DH" src="/portraits/david.jpg" />}
+          onConfirm={() => setToast('Delivered · 3:12 PM')}
+        />
+        <Toast message={toast} onDone={clearToast} />
       </Specimen>
 
       <Specimen name="PickupPass" frame="14-452">

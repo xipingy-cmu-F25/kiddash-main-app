@@ -16,7 +16,7 @@ export interface MenuItem {
 export interface MenuButtonProps {
   /** Accessible name of the menu, e.g. “Class and account”. */
   label: string;
-  /** Visible trigger content, e.g. “Grade 2”. A “⌄” is added. */
+  /** Visible trigger content, e.g. “Grade 2”. A chevron is added. */
   trigger: ReactNode;
   items: MenuItem[];
 }
@@ -89,7 +89,7 @@ export function MenuButton({ label, trigger, items }: MenuButtonProps) {
         }}
       >
         {trigger}
-        <span aria-hidden="true">⌄</span>
+        <span className={styles.chevron} aria-hidden="true" />
       </button>
       {open && (
         <div

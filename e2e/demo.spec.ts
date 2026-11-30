@@ -88,14 +88,14 @@ test('official demo on two phones', async ({ browser }) => {
     .getByRole('dialog', { name: 'New from Ms. Chen' })
     .getByRole('button', { name: 'Later' })
     .click();
-  await expect(parent.getByRole('link', { name: /pickup pass/i })).toHaveCount(0);
-  await parent.getByRole('button', { name: /I’m at school/ }).click();
-  await expect(parent.getByRole('heading', { name: 'Your pickup pass.' })).toBeVisible();
-  await expect(parent.getByRole('img', { name: /Pickup pass QR code/ })).toBeVisible();
+  await expect(parent.getByRole('link', { name: /pickup code/i })).toHaveCount(0);
+  await parent.getByRole('button', { name: /I’m at school/ }).dblclick();
+  await expect(parent.getByRole('heading', { name: 'Your pickup code.' })).toBeVisible();
+  await expect(parent.getByRole('img', { name: /Pickup code QR/ })).toBeVisible();
   await teacher.goto('/teacher');
   await expect(teacher.getByRole('list', { name: 'Arrived' })).toContainText('Justin H.');
   await teacher.getByRole('button', { name: 'Scan pickup code' }).click();
-  await teacher.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await teacher.getByRole('button', { name: 'Use demo code for Justin' }).click();
   await teacher.getByRole('button', { name: 'Matches →' }).click();
   await teacher.getByRole('button', { name: 'Confirm handoff' }).click();
   await expect(teacher.getByRole('button', { name: /1\s*Picked up/ })).toBeVisible();
@@ -121,8 +121,8 @@ test('official demo on two phones', async ({ browser }) => {
   await expect(teacher.getByText(/Bring Sofia to the gate/)).toBeVisible();
   // The time trigger only rang: Elena still taps “I’m at school” to join Arrived and get a code.
   await parent.goto('/parent');
-  await parent.getByRole('button', { name: /I’m at school/ }).click();
-  await expect(parent.getByRole('heading', { name: 'Your pickup pass.' })).toBeVisible();
+  await parent.getByRole('button', { name: /I’m at school/ }).dblclick();
+  await expect(parent.getByRole('heading', { name: 'Your pickup code.' })).toBeVisible();
   await expect(teacher.getByRole('list', { name: 'Arrived' })).toContainText('Sofia R.');
 
   // Step 8 · Claire reaches school: Oliver rings; she taps “I’m at school” to join Arrived.
@@ -135,7 +135,7 @@ test('official demo on two phones', async ({ browser }) => {
     .getByRole('dialog', { name: 'New from Ms. Chen' })
     .getByRole('button', { name: 'Later' })
     .click();
-  await parent.getByRole('button', { name: /I’m at school/ }).click();
-  await expect(parent.getByRole('heading', { name: 'Your pickup pass.' })).toBeVisible();
+  await parent.getByRole('button', { name: /I’m at school/ }).dblclick();
+  await expect(parent.getByRole('heading', { name: 'Your pickup code.' })).toBeVisible();
   await expect(teacher.getByRole('list', { name: 'Arrived' })).toContainText('Oliver M.');
 });

@@ -11,6 +11,8 @@ import {
   type ParentTab,
   type TeacherTab,
 } from '../components';
+import { ArrivalAlert } from '../features/teacher/shared/ArrivalAlert';
+import { useTeacherActivity } from '../features/teacher/shared/useTeacherActivity';
 import { AppShell } from './AppShell';
 import type { RouteSpec } from './routes';
 import { clearSession } from './session';
@@ -82,6 +84,7 @@ function ParentHeaderControls() {
 function TeacherShell() {
   const route = useCurrentRoute();
   const tab = route?.nav as TeacherTab | null | undefined;
+  const activity = useTeacherActivity(route?.path === '/teacher');
   const { classId } = useTeacherClass();
   // A late pickup that rings shows its banner on whichever tab is open (demo-scenario step 7).
   const ringing = useApi(() => api.teacher.getRinging(classId), [classId]);
@@ -98,14 +101,24 @@ function TeacherShell() {
           {banner && <RingingBanner text={banner} />}
         </>
       }
-      nav={tab ? <TeacherNav current={tab} /> : undefined}
+      nav={
+        tab ? (
+          <>
+            <ArrivalAlert arrivals={activity.newArrivals} onDismiss={activity.acknowledge} />
+            <TeacherNav current={tab} badges={activity.badges} />
+          </>
+        ) : undefined
+      }
     >
       <Outlet />
     </AppShell>
   );
 }
 
-/** Wraps every /teacher/* route: header (“TEACHER” menu, Demo badge), content, TeacherNav. */
+/**
+ * Wraps every /teacher/* route: header (“TEACHER” menu, Demo badge), content, TeacherNav with
+ * counts, and the arrival alert shown on every tab except the Pickup board.
+ */
 export function TeacherLayout() {
   return (
     <TeacherClassProvider>

@@ -1,6 +1,7 @@
 import { BottomSheet, Button } from '../../../components';
 import styles from '../../shared/screen.module.css';
 import sheet from './respond.module.css';
+import { waitLength } from '../../shared/duration';
 
 /** T10 · Wait update delivered — F(44-3161). Sheet on T01 after T09 “Send update”. */
 export function T10WaitSentSheet({
@@ -21,7 +22,7 @@ export function T10WaitSentSheet({
           A little more time.
         </p>
         <p className={styles.text}>
-          {guardianFirstName} has been notified. Please wait about {minutes} minutes.
+          {guardianFirstName} has been notified. Please wait about {waitLength(minutes)}.
         </p>
         <Button variant="secondary" size="compact" onClick={onClose}>
           Back to pickup

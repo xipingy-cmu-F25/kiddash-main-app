@@ -1,0 +1,201 @@
+/* Slide (or tap twice) to confirm. A sunken track with a knob, not a raised button. */
+
+.row {
+  --knob: var(--kd-touch-min);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--kd-space-12);
+  width: 100%;
+  min-height: var(--kd-open-row-height);
+  padding: var(--kd-space-12);
+  overflow: hidden;
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-pill);
+  background: var(--kd-surface-subtle);
+  color: var(--kd-text);
+  font: inherit;
+  text-align: left;
+  /* Sunken, with no lip under it: a groove to slide along, not something to press. */
+  box-shadow: var(--kd-pressed);
+  cursor: grab;
+  /* The page still scrolls up and down from here; sideways belongs to the knob. */
+  touch-action: pan-y;
+  user-select: none;
+  transition: background var(--kd-state-time) var(--kd-ease);
+}
+
+.row[data-dragging] {
+  cursor: grabbing;
+}
+
+.row[data-armed],
+.row[data-ready] {
+  background: var(--kd-mist);
+}
+
+.row:disabled {
+  border-color: var(--kd-line);
+  background: var(--kd-disabled);
+  color: var(--kd-muted);
+  cursor: progress;
+}
+
+/* Behind the knob: fades in from the start of the track to full honey at the knob. */
+.trail {
+  position: absolute;
+  top: 50%;
+  left: var(--kd-space-12);
+  width: var(--knob);
+  height: var(--knob);
+  transform: translateY(-50%);
+  border-radius: var(--kd-radius-pill);
+  background: linear-gradient(to right, transparent, var(--kd-action));
+  opacity: 0;
+  transition:
+    width var(--kd-state-time) var(--kd-ease),
+    opacity var(--kd-state-time) var(--kd-ease);
+}
+
+.row[data-dragging] .trail {
+  opacity: 1;
+  transition: none;
+}
+
+.knob {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--knob);
+  height: var(--knob);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--kd-action);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+  transition: transform var(--kd-state-time) var(--kd-ease);
+}
+
+/* Follow the finger exactly while it is down; ease back only on release. */
+.row[data-dragging] .knob {
+  transition: none;
+}
+
+/* A rider (the person's avatar) fills the knob, inside its ink ring. */
+.knob > * {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.row:disabled .knob {
+  border-color: var(--kd-line);
+  background: var(--kd-surface-subtle);
+  box-shadow: none;
+}
+
+.text {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--kd-text-body-size);
+  line-height: var(--kd-text-body-lh);
+  font-weight: var(--kd-weight-bold);
+}
+
+.subtitle {
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+}
+
+.subtitle:empty {
+  display: none;
+}
+
+.row[data-armed] .subtitle {
+  color: var(--kd-text);
+  font-weight: var(--kd-weight-bold);
+}
+
+/* Three arrows on the track that light up one after another, towards the end. */
+.arrows {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: var(--kd-space-4);
+  padding-right: var(--kd-space-8);
+  font-size: var(--kd-text-title-size);
+  line-height: var(--kd-text-title-lh);
+  font-weight: var(--kd-weight-bold);
+}
+
+.arrows > span {
+  opacity: 0.25;
+  animation: beckon 1.5s var(--kd-ease) infinite;
+}
+
+.arrows > span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.arrows > span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes beckon {
+  30% {
+    opacity: 1;
+  }
+
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.row:disabled .arrows,
+.row[data-armed] .arrows {
+  visibility: hidden;
+}
+
+/* Shown only once the knob is past the end mark. */
+.release {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: var(--kd-weight-bold);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kd-state-time) var(--kd-ease);
+}
+
+.row[data-ready] .release {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrows > span {
+    opacity: 0.6;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .row {
+    border-color: ButtonText;
+  }
+
+  .trail {
+    background: Highlight;
+  }
+}

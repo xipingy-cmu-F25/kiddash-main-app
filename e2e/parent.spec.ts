@@ -63,13 +63,21 @@ test('Task 8 · show your pickup credential (P05 → P08), scannable by the teac
 }) => {
   await page.goto('/parent');
   await later(page);
-  await page.getByRole('link', { name: /Show pickup pass/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your pickup pass.');
+  await page.getByRole('link', { name: /Show pickup code/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your pickup code.');
   await expect(page.getByText('David Han · Dad')).toBeVisible();
-  const qr = page.getByRole('img', { name: /Pickup pass QR code/ });
+  const qr = page.getByRole('img', { name: /Pickup code QR/ });
   await expect(qr).toBeVisible();
   const box = await qr.boundingBox();
   expect(box?.width ?? 0).toBeGreaterThan(150);
+
+  // Tap the code: it fills the screen for the teacher's scanner; Esc puts it back.
+  await qr.click();
+  const large = page.getByRole('dialog', { name: 'Pickup code, enlarged' });
+  const big = await large.getByRole('img', { name: /Large pickup code/ }).boundingBox();
+  expect(big?.width ?? 0).toBeGreaterThan(330);
+  await page.keyboard.press('Escape');
+  await expect(large).toHaveCount(0);
 });
 
 test('Task 9 · you’ll be 20 minutes late (P01 → P20 → P21)', async ({ page }) => {
@@ -90,7 +98,7 @@ test('Task 10 · read today’s class announcement (P17 → P18)', async ({ page
   await page.getByRole('list', { name: 'Class announcements' }).getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grade 2 announcements.');
   await expect(page.getByText(/North gate/).first()).toBeVisible();
-  await expect(page.getByText(/pickup pass ready/).first()).toBeVisible();
+  await expect(page.getByText(/pickup code ready/).first()).toBeVisible();
 });
 
 test('parent screens: no horizontal scroll and the page never scrolls', async ({ page }) => {
@@ -122,4 +130,32 @@ test('parent chat: the keyboard pushes the composer up and hides the nav', async
   await page.keyboard.press('Enter');
   await expect(page.getByText('See you at the gate.')).toBeInViewport();
   await expect(box).toBeInViewport();
+});
+
+test('“I’m at school” needs a slide or a second tap, never one stray tap', async ({ page }) => {
+  // Step 1 of the official demo: no announcement yet, so no sign-in card to put off.
+  await reset(page, /Reset to the official demo/);
+  await page.goto('/parent');
+  const control = page.getByRole('button', { name: /I’m at school/ });
+
+  // One tap only arms it.
+  await control.click();
+  await expect(control).toContainText('Tap again to confirm');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Time for pickup.');
+
+  // A short drag springs back and changes nothing.
+  const box = (await control.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 36, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 120, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Time for pickup.');
+
+  // Sliding the knob to the end checks in and opens the code.
+  await page.mouse.move(box.x + 36, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 10, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your pickup code.');
 });
