@@ -63,6 +63,8 @@ Acceptance: same as M2, covering usability Tasks 7–10.
 
 ## M4 · Integration and polish ☐
 
+- **Official demo scenario** ([demo-scenario.md](./demo-scenario.md), built on `feat/demo-scenario`): one two-phone story from the teacher's dismissal update to late pickups, with a shared demo server, parent accounts, split queues, late items that ring, and a demo director on `/dev`.
+
 - Two-tab end-to-end demo script (Playwright, two pages): parent starts trip → approach → teacher Ready → parent arrives → scan → confirm → both sides update. Repeat for Wait, mismatch, offline, expired pass.
 - All 10 usability tasks pass from a reset scenario ([product-spec.md §7](./product-spec.md#7-usability-test-coverage-figma-evaluation-f29-781)).
 - Real-device scan test: parent P08 on one phone, teacher T05 on another, over HTTPS.

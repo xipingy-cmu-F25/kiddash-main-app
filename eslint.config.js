@@ -6,7 +6,16 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'kiddash-mock-backend'] },
+  {
+    ignores: [
+      'dist',
+      'dist-demo',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'kiddash-mock-backend',
+    ],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -30,7 +39,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/api/client.ts', 'src/api/types.ts'],
+    // The app's API wrapper, and the dev server that hosts the two-phone demo sync.
+    files: ['src/api/client.ts', 'src/api/types.ts', 'vite.config.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   prettier,

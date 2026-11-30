@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--kd-space-24);
-  min-height: 100dvh;
+  height: 100dvh;
   padding: max(var(--kd-space-48), env(safe-area-inset-top)) var(--kd-gutter)
     max(var(--kd-space-32), env(safe-area-inset-bottom));
 }
@@ -22,12 +22,46 @@
   display: flex;
   align-items: center;
   gap: var(--kd-space-16);
+  width: 100%;
   padding: var(--kd-space-16);
   border: var(--kd-hairline) solid var(--kd-border);
   border-radius: var(--kd-radius-24);
+  background: var(--kd-surface);
+  color: var(--kd-text);
+  font: inherit;
+  text-align: left;
+}
+
+button.account {
+  padding: var(--kd-space-12) var(--kd-space-16);
+  cursor: pointer;
+}
+
+button.account[aria-checked='true'] {
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  background: var(--kd-mist);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+}
+
+/* Six demo families: the list scrolls on its own so the page never does. */
+.accounts {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+  min-height: 0;
+  margin: calc(var(--kd-space-8) * -1) calc(var(--kd-space-4) * -1);
+  padding: var(--kd-space-4);
+  overflow-y: auto;
+}
+
+.accounts > * {
+  flex: none;
 }
 
 .accountText {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -39,6 +73,19 @@
 .detail {
   margin: 0;
   color: var(--kd-muted);
+}
+
+.hint {
+  color: var(--kd-muted);
+  font-size: var(--kd-text-caption-size);
+  font-weight: var(--kd-weight-bold);
+  line-height: var(--kd-text-caption-lh);
+}
+
+@media (forced-colors: active) {
+  button.account[aria-checked='true'] {
+    outline: var(--kd-focus-width) solid Highlight;
+  }
 }
 
 .footnote {

@@ -41,6 +41,8 @@ export function SegmentedControl<T extends string>({
     <div className={styles.group} role="radiogroup" aria-label={label}>
       {options.map((option, index) => {
         const checked = option.value === value;
+        // When nothing is chosen (e.g. P20 “I’m not sure”), the first option keeps the tab stop.
+        const tabStop = checked || (index === 0 && !options.some((o) => o.value === value));
         return (
           <button
             key={option.value}
@@ -50,7 +52,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={tabStop ? 0 : -1}
             className={styles.segment}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}

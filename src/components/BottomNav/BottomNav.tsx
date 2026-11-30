@@ -15,11 +15,14 @@ function BottomNav<T extends string>({
   items,
   current,
   badges,
+  dots,
 }: {
   label: string;
   items: NavItem<T>[];
   current: T;
   badges?: Partial<Record<T, NavBadge>>;
+  /** Tabs with something unread get a dot (and “, unread” for screen readers). */
+  dots?: Partial<Record<T, boolean>>;
 }) {
   return (
     <nav className={styles.nav} aria-label={label}>
@@ -44,8 +47,12 @@ function BottomNav<T extends string>({
                   {count > 9 ? '9+' : count}
                 </span>
               )}
+              {dots?.[item.tab] && <span className={styles.dot} aria-hidden="true" />}
             </span>
-            <span>{item.tab}</span>
+            <span>
+              {item.tab}
+              {dots?.[item.tab] && <span className={styles.srOnly}>, unread</span>}
+            </span>
           </Link>
         );
       })}
@@ -69,15 +76,14 @@ export function TeacherNav({
   );
 }
 
-/** Pickup · Chat · My code. */
-export function ParentNav({
-  current,
-  badges,
-}: {
-  current: ParentTab;
-  badges?: Partial<Record<ParentTab, NavBadge>>;
-}) {
+/** Pickup · Chat. */
+export function ParentNav({ current, chatUnread }: { current: ParentTab; chatUnread?: boolean }) {
   return (
-    <BottomNav label="Parent navigation" items={PARENT_NAV} current={current} badges={badges} />
+    <BottomNav
+      label="Parent navigation"
+      items={PARENT_NAV}
+      current={current}
+      dots={{ Chat: chatUnread }}
+    />
   );
 }

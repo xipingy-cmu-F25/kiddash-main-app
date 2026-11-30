@@ -13,6 +13,8 @@ import {
   Chip,
   Composer,
   GuardianMatch,
+  LateCard,
+  RingingBanner,
   CountTiles,
   Icon,
   ICON_NAMES,
@@ -402,7 +404,7 @@ export function ComponentsScreen() {
           <TeacherNav current="Pickup" />
         </div>
         <div className={styles.frameBox}>
-          <ParentNav current="My code" />
+          <ParentNav current="Chat" />
         </div>
       </Specimen>
       <Specimen name="IdentityPair">
@@ -411,6 +413,37 @@ export function ComponentsScreen() {
 
       <Specimen name="GuardianMatch" frame="43-557">
         <GuardianMatch student={JUSTIN} guardian={DAVID} onMatch={noop} onMismatch={noop} />
+      </Specimen>
+
+      <Specimen name="LateCard">
+        <div className={styles.stack}>
+          <LateCard
+            name="Sofia R."
+            initials="SR"
+            status="Late pickup · Expected 3:35 PM"
+            detail="Rings at 3:35 PM"
+            quote="I’ll be 20 minutes late today. I expect to arrive at 3:35 PM."
+            replied
+            ringing={false}
+            onOpen={noop}
+            onReady={noop}
+            onSnooze={noop}
+          />
+          <LateCard
+            name="Sofia R."
+            initials="SR"
+            status="Sofia R.’s mom is due now · North gate"
+            detail="Expected 3:35 PM"
+            ringing
+            onOpen={noop}
+            onReady={noop}
+            onSnooze={noop}
+          />
+        </div>
+      </Specimen>
+
+      <Specimen name="RingingBanner">
+        <RingingBanner text="2 late pickups now: Sofia R., Oliver M." />
       </Specimen>
 
       <Specimen name="Scanner" frame="14-448">

@@ -1,15 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { api } from '../../../api/client';
-import type { AttentionItem } from '../../../api/types';
+import { api, isApiError } from '../../../api/client';
+import type { AttentionItem, PickupBoard } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { useTeacherClass } from '../../../app/TeacherClass';
 import {
   AttentionCard,
+  Avatar,
   Button,
   Chip,
   CountTiles,
+  LateCard,
+  List,
+  ListRow,
+  Notice,
   SearchField,
   TextLink,
   type CountKind,
@@ -22,14 +27,19 @@ import { readPickupFlash } from '../shared/pickupFlash';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 
-const COUNT_ROUTES: Partial<Record<CountKind, string>> = {
-  remaining: '/teacher/remaining',
-  pickedUp: '/teacher/history',
+type Queue = 'notArrived' | 'arrived' | 'pickedUp';
+const QUEUES: Queue[] = ['notArrived', 'arrived', 'pickedUp'];
+const QUEUE_TITLES: Record<Queue, string> = {
+  notArrived: 'Not arrived',
+  arrived: 'Arrived',
+  pickedUp: 'Picked up',
 };
 
 /**
- * T01 · Pickup / Teacher start — F(19-7). Also hosts the T19/T19a/T20 sheet, the T10 sheet,
- * the T07 handoff result and E05 (nothing needs attention).
+ * T01 · Pickup / Teacher start — F(19-7), reshaped for the official demo (demo-scenario §5):
+ * Needs attention on top (late items ring and swipe here), then the class split into
+ * Not arrived · Arrived · Picked up (counts from the API; the tiles pick the list). Also hosts
+ * the T19 sheet, the T10 sheet, the T07 handoff result and E05.
  */
 export function T01PickupScreen() {
   const { classId } = useTeacherClass();
@@ -38,6 +48,7 @@ export function T01PickupScreen() {
   const flash = readPickupFlash(location.state);
   const board = useApi(() => api.teacher.getPickupBoard(classId), [classId]);
   const [query, setQuery] = useState('');
+  const [queue, setQueue] = useState<Queue>('arrived');
   const [responding, setResponding] = useState<AttentionItem | null>(null);
   const [handledRequest, setHandledRequest] = useState<string | null>(null);
 
@@ -60,18 +71,10 @@ export function T01PickupScreen() {
     navigate(q ? `/teacher/map?q=${encodeURIComponent(q)}` : '/teacher/map');
   };
 
-  const openItem = (item: AttentionItem) => {
-    if (item.kind === 'message' && item.conversationId) {
-      navigate(`/teacher/chat/${item.conversationId}`);
-    } else {
-      setResponding(item);
-    }
-  };
-
   const data = board.data;
   return (
     <ScrollScreen
-      label="Needs attention"
+      label="Pickup"
       top={
         <>
           <h1 className={styles.srOnly}>Pickup</h1>
@@ -86,12 +89,11 @@ export function T01PickupScreen() {
           </form>
           {data && (
             <CountTiles
+              kinds={QUEUES}
+              label="Class queues"
               counts={data.counts}
-              selected="attention"
-              onSelect={(kind) => {
-                const to = COUNT_ROUTES[kind];
-                if (to) navigate(to);
-              }}
+              selected={queue}
+              onSelect={(kind: CountKind) => setQueue(kind as Queue)}
             />
           )}
         </>
@@ -105,37 +107,10 @@ export function T01PickupScreen() {
       {flash?.kind === 'handoff' && <T07HandoffComplete result={flash.result} />}
       <ApiContent state={board} shapes={['title', 'card', 'card']}>
         {(board) => (
-          <section className={styles.stack} aria-labelledby="needs-attention">
-            <div className={styles.sectionHead}>
-              <h2 id="needs-attention" className={styles.title}>
-                Needs attention
-              </h2>
-              <TextLink to="/teacher/arrivals">{board.atGateCount} at gate →</TextLink>
-            </div>
-            {board.attention.length > 0 ? (
-              <ul className={styles.list} aria-label="Needs attention" role="list">
-                {board.attention.map((item) => (
-                  <li key={`${item.kind}-${item.student.id}`} className={styles.tight}>
-                    <AttentionCard
-                      kind={item.kind}
-                      name={item.student.displayName}
-                      initials={item.student.initials}
-                      avatarUrl={item.student.avatarUrl}
-                      status={
-                        item.kind === 'approaching' && item.detail
-                          ? `${item.label} · ${item.detail}`
-                          : item.label
-                      }
-                      quote={item.quote}
-                      onOpen={() => openItem(item)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <AllCaughtUp />
-            )}
-          </section>
+          <div className={styles.stack}>
+            <NeedsAttention board={board} onRespond={setResponding} />
+            <QueueList board={board} queue={queue} />
+          </div>
         )}
       </ApiContent>
 
@@ -150,6 +125,125 @@ export function T01PickupScreen() {
   );
 }
 
+function NeedsAttention({
+  board,
+  onRespond,
+}: {
+  board: PickupBoard;
+  onRespond: (item: AttentionItem) => void;
+}) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<{ tone: 'default' | 'warning'; text: string } | null>(null);
+
+  const openItem = (item: AttentionItem) => {
+    if ((item.kind === 'message' || item.kind === 'late') && item.conversationId) {
+      navigate(`/teacher/chat/${item.conversationId}`);
+    } else {
+      onRespond(item);
+    }
+  };
+
+  const act = async (item: AttentionItem, choice: 'ready' | 'snooze') => {
+    setBusy(item.student.id);
+    setNote(null);
+    try {
+      if (choice === 'ready') {
+        await api.teacher.lateReady(item.student.id);
+        setNote({
+          tone: 'default',
+          text: `Bring ${item.student.firstName} to the gate. ${item.guardian?.firstName ?? 'The parent'} wasn’t sent a message.`,
+        });
+      } else {
+        const result = await api.teacher.lateSnooze(item.student.id);
+        setNote({ tone: 'default', text: `${result.notified} was told: “${result.message.text}”` });
+      }
+    } catch (err) {
+      setNote({
+        tone: 'warning',
+        text:
+          isApiError(err) && err.code === 'OFFLINE'
+            ? 'You’re offline. Nothing was sent. Try again when you’re connected.'
+            : 'That didn’t go through. Try again.',
+      });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className={styles.stack} aria-labelledby="needs-attention">
+      <div className={styles.sectionHead}>
+        <h2 id="needs-attention" className={styles.title}>
+          Needs attention
+        </h2>
+        {board.counts.attention > 0 && <Chip tone="attention">{board.counts.attention}</Chip>}
+      </div>
+      <div aria-live="polite">{note && <Notice tone={note.tone} title={note.text} />}</div>
+      {board.attention.length > 0 ? (
+        <ul className={styles.list} aria-label="Needs attention" role="list">
+          {board.attention.map((item) => (
+            <li key={`${item.kind}-${item.student.id}`} className={styles.tight}>
+              {item.kind === 'late' && item.late ? (
+                <LateCard
+                  name={item.student.displayName}
+                  initials={item.student.initials}
+                  avatarUrl={item.student.avatarUrl}
+                  status={item.label}
+                  detail={item.detail}
+                  quote={item.quote}
+                  replied={item.late.replied}
+                  ringing={item.late.ringing}
+                  busy={busy === item.student.id}
+                  onOpen={() => openItem(item)}
+                  onReady={() => void act(item, 'ready')}
+                  onSnooze={() => void act(item, 'snooze')}
+                />
+              ) : (
+                <AttentionCard
+                  kind={item.kind}
+                  name={item.student.displayName}
+                  initials={item.student.initials}
+                  avatarUrl={item.student.avatarUrl}
+                  status={
+                    item.kind === 'approaching' && item.detail
+                      ? `${item.label} · ${item.detail}`
+                      : item.label
+                  }
+                  quote={item.quote}
+                  onOpen={() => openItem(item)}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : board.dismissalUpdate.published ? (
+        <AllCaughtUp />
+      ) : (
+        <DismissalShortcut conversationId={board.dismissalUpdate.conversationId} />
+      )}
+    </section>
+  );
+}
+
+/** Step 1 · T1: the empty board offers the dismissal update (opens the class chat, text filled in). */
+function DismissalShortcut({ conversationId }: { conversationId: string }) {
+  const navigate = useNavigate();
+  return (
+    <div className={styles.subtleCard}>
+      <p className={styles.subhead}>Nothing needs you yet.</p>
+      <p className={styles.text}>Let families know when and where pickup is today.</p>
+      <Button
+        variant="primary"
+        size="compact"
+        onClick={() => navigate(`/teacher/chat/${conversationId}?preset=dismissal`)}
+      >
+        Publish today’s dismissal update
+      </Button>
+    </div>
+  );
+}
+
 /** E05 · No attention items — F(169-8922). */
 function AllCaughtUp() {
   return (
@@ -161,5 +255,68 @@ function AllCaughtUp() {
       </p>
       <TextLink to="/teacher/remaining">View remaining students</TextLink>
     </div>
+  );
+}
+
+function QueueList({ board, queue }: { board: PickupBoard; queue: Queue }) {
+  const title = QUEUE_TITLES[queue];
+  const count = board.counts[queue];
+  return (
+    <section className={styles.stack} aria-labelledby="queue-title">
+      <div className={styles.sectionHead}>
+        <h2 id="queue-title" className={styles.title}>
+          {title} · {count}
+        </h2>
+        {queue === 'pickedUp' && count > 0 && (
+          <TextLink to="/teacher/history">Pickup history →</TextLink>
+        )}
+      </div>
+      {count === 0 ? (
+        <p className={styles.muted}>
+          {queue === 'arrived'
+            ? 'No families have arrived yet.'
+            : queue === 'notArrived'
+              ? 'Every family has arrived.'
+              : 'No pickups yet today.'}
+        </p>
+      ) : queue === 'arrived' ? (
+        <List ordered label={title}>
+          {board.queues.arrived.map((entry) => (
+            <ListRow
+              key={entry.tripId}
+              variant="arrival"
+              order={entry.position}
+              title={entry.student.displayName}
+              subtitle={`${entry.guardian.label} · ${entry.waitingSince}`}
+            />
+          ))}
+        </List>
+      ) : queue === 'notArrived' ? (
+        <List label={title}>
+          {board.queues.notArrived.map((s) => (
+            <ListRow
+              key={s.id}
+              leading={<Avatar initials={s.initials} src={s.avatarUrl} />}
+              title={s.displayName}
+              subtitle={s.statusLine}
+              to={`/teacher/students/${s.id}`}
+            />
+          ))}
+        </List>
+      ) : (
+        <List label={title}>
+          {board.queues.pickedUp.map((p) => (
+            <ListRow
+              key={p.id}
+              variant="history"
+              leading={<Avatar initials={p.student.initials} src={p.student.avatarUrl} />}
+              title={p.student.displayName}
+              subtitle={p.line}
+              to={`/teacher/history/${p.id}`}
+            />
+          ))}
+        </List>
+      )}
+    </section>
   );
 }

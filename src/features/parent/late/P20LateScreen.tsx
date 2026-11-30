@@ -4,6 +4,8 @@ import type { MessageView, ParentToday } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { PinnedAction } from '../../../app/AppShell';
 import {
+  BottomSheet,
+  Button,
   DurationPicker,
   Icon,
   MessageBubble,
@@ -17,17 +19,19 @@ import styles from '../../shared/screen.module.css';
 import { ChildCard } from '../shared/ChildCard';
 import parent from '../shared/parent.module.css';
 
-/** The wheels start on Figma's default choice (open-questions Q20). */
+/** The wheels start on Figma's default choice (open-questions Q31). */
 const DEFAULT_MINUTES = 20;
+const UNSURE_TEXT = 'I’m not sure when I can arrive today.';
 
 type Result =
-  | { kind: 'sent'; message: MessageView; tripActive: boolean }
+  | { kind: 'sent'; message: MessageView; tripActive: boolean; unsure: boolean }
   | { kind: 'failed'; message: MessageView };
 
 /**
  * `/parent/late` — P20 · Late update composer — F(94-2378) → P21 · before departure —
  * F(94-2452) / P22 · trip active — F(108-2952). A failed send keeps the draft: P26 · Message not
- * sent — F(108-3224) / E10. Sending never starts a trip or turns on location sharing.
+ * sent — F(108-3224) / E10. Any time is chosen on the wheels (Q31); demo step 3 adds “I’m not sure when I can arrive”,
+ * which asks for location for this pickup only (Q22, Q23). A time never turns on location.
  */
 export function P20LateScreen() {
   const today = useApi(() => api.parent.getToday(), []);
@@ -40,27 +44,37 @@ export function P20LateScreen() {
 
 function LateUpdate({ today }: { today: ParentToday }) {
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
+  const [unsure, setUnsure] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const { student, teacher, plan } = today;
   const tripActive = today.trip?.status === 'active';
 
-  const attempt = async (send: () => Promise<MessageView>) => {
+  const attempt = async (send: () => Promise<MessageView>, unsure = false) => {
     setBusy(true);
     setError(null);
     try {
-      setResult({ kind: 'sent', message: await send(), tripActive });
+      setResult({ kind: 'sent', message: await send(), tripActive, unsure });
     } catch (err) {
       const draft =
         isApiError(err) && err.code === 'MESSAGE_NOT_SENT'
           ? (err.details.message as MessageView | undefined)
           : undefined;
       if (draft) setResult({ kind: 'failed', message: draft });
+      else if (isApiError(err) && err.code === 'LOCATION_DENIED')
+        setError('Location access wasn’t allowed. Choose a time instead.');
       else setError('Your update didn’t send. Try again.');
     } finally {
       setBusy(false);
     }
+  };
+
+  const send = () => {
+    if (unsure) setAsking(true);
+    else if (minutes === 0) setError('Choose how much later you’ll be.');
+    else void attempt(() => api.parent.sendLateUpdate(undefined, minutes));
   };
 
   const card = <ChildCard student={student} teacher={teacher.name} gate={plan.gate} />;
@@ -68,6 +82,20 @@ function LateUpdate({ today }: { today: ParentToday }) {
   if (result?.kind === 'sent') {
     const expected =
       result.message.pickupChange?.type === 'late' ? result.message.pickupChange.expectedAt : null;
+    const notice = result.tripActive
+      ? {
+          title: 'Your pickup trip is still active.',
+          body: 'This message has not changed your location-sharing choice.',
+        }
+      : result.unsure
+        ? {
+            title: `We’ll tell ${teacher.name} when you’re near school.`,
+            body: 'Your location is used for this pickup only. Sharing stops at pickup.',
+          }
+        : {
+            title: `${teacher.name} has your new time.`,
+            body: 'Sending this message does not turn on location sharing.',
+          };
     return (
       <>
         <div className={styles.stack} data-screen={result.tripActive ? 'P22' : 'P21'}>
@@ -75,27 +103,15 @@ function LateUpdate({ today }: { today: ParentToday }) {
             <h1 className={styles.heading}>Update delivered.</h1>
             <p className={styles.lead}>
               {student.displayName}
-              {expected && ` · Expected at ${formatTime(expected)}`}
+              {expected ? ` · Expected at ${formatTime(expected)}` : ' · Time not set'}
             </p>
           </div>
           {card}
           <MessageBubble sender="You" time={result.message.timeLabel} outgoing>
             {result.message.text}
           </MessageBubble>
-          <Notice
-            tone="info"
-            role="status"
-            title={
-              result.tripActive
-                ? 'Your pickup trip is still active.'
-                : 'Your pickup trip hasn’t started.'
-            }
-          >
-            <p>
-              {result.tripActive
-                ? 'This message has not changed your location-sharing choice.'
-                : 'Sending this message does not turn on location sharing.'}
-            </p>
+          <Notice tone="info" role="status" title={notice.title}>
+            <p>{notice.body}</p>
           </Notice>
         </div>
         <PinnedAction>
@@ -108,19 +124,15 @@ function LateUpdate({ today }: { today: ParentToday }) {
               />
             ) : (
               <OpenRow
-                title="Start today’s pickup"
-                subtitle="Choose sharing or manual updates"
-                to="/parent/trip/start"
+                title="Back to pickup"
+                subtitle="Tap “I’m at school” when you arrive"
+                to="/parent"
               />
             )}
             <div className={parent.links}>
-              {result.tripActive ? (
-                <button type="button" className={parent.linkButton} onClick={() => setResult(null)}>
-                  Edit update
-                </button>
-              ) : (
-                <TextLink to="/parent">Back to pickup</TextLink>
-              )}
+              <button type="button" className={parent.linkButton} onClick={() => setResult(null)}>
+                Edit update
+              </button>
               <TextLink to={`/parent/chat/${today.conversationId}`}>View conversation</TextLink>
             </div>
           </div>
@@ -185,18 +197,38 @@ function LateUpdate({ today }: { today: ParentToday }) {
             {plan.gate}
           </p>
         </div>
-        <DurationPicker label="How much later?" value={minutes} onChange={setMinutes} />
-        <p className={parent.preview} aria-label={`New time ${expected}`}>
-          <span className={styles.muted}>{plan.scheduledLabel}</span>
-          <Icon name="arrow" />
-          <span>{expected}</span>
-        </p>
+        {!unsure && (
+          <DurationPicker label="How much later?" value={minutes} onChange={setMinutes} />
+        )}
+        <Button
+          variant={unsure ? 'secondary' : 'outline'}
+          size="compact"
+          fullWidth
+          aria-pressed={unsure}
+          onClick={() => setUnsure(!unsure)}
+        >
+          I’m not sure when I can arrive
+        </Button>
+        {unsure ? (
+          <p className={styles.text}>
+            We’ll ask to use your location for this pickup only, so {teacher.name} knows when you’re
+            near school.
+          </p>
+        ) : (
+          <p className={parent.preview} aria-label={`New time ${expected}`}>
+            <span className={styles.muted}>{plan.scheduledLabel}</span>
+            <Icon name="arrow" />
+            <span>{expected}</span>
+          </p>
+        )}
         <section className={styles.tight} aria-labelledby="late-message">
           <h2 id="late-message" className={styles.subhead}>
             Message
           </h2>
           <MessageBubble sender="You" outgoing>
-            I’ll be {waitLength(minutes)} late today. I expect to arrive at {expected}.
+            {unsure
+              ? UNSURE_TEXT
+              : `I’ll be ${waitLength(minutes)} late today. I expect to arrive at ${expected}.`}
           </MessageBubble>
         </section>
         {error && <Notice tone="warning" role="alert" title={error} />}
@@ -206,12 +238,46 @@ function LateUpdate({ today }: { today: ParentToday }) {
           title="Send update"
           subtitle={`Only ${teacher.name} gets this`}
           loading={busy}
-          onClick={() => {
-            if (minutes === 0) setError('Choose how much later you’ll be.');
-            else void attempt(() => api.parent.sendLateUpdate(undefined, minutes));
-          }}
+          onClick={send}
         />
       </PinnedAction>
+      <BottomSheet
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Use your location for this pickup?"
+        hideTitle
+      >
+        <div className={parent.prompt}>
+          <span className={parent.promptIcon} aria-hidden="true">
+            <Icon name="pin" />
+          </span>
+          <h2 className={styles.title}>Use your location for this pickup?</h2>
+          <p className={styles.text}>
+            We’ll let {teacher.name} know when you’re near school. Only for this pickup: sharing
+            stops at pickup.
+          </p>
+          <div className={styles.actions}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setAsking(false);
+                void attempt(() => api.parent.sendLateUpdate(undefined, { unsure: true }), true);
+              }}
+            >
+              Allow for this pickup
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAsking(false);
+                setError('Without your location, choose a time instead.');
+              }}
+            >
+              Don’t allow
+            </Button>
+          </div>
+        </div>
+      </BottomSheet>
     </>
   );
 }

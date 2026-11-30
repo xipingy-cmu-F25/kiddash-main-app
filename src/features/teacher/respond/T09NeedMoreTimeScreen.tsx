@@ -10,7 +10,7 @@ import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 import { moreTime } from '../../shared/duration';
 
-/** The wheels start here (open-questions Q20). */
+/** The wheels start here (open-questions Q31). */
 const DEFAULT_MINUTES = 10;
 
 const defaultReply = (child: string, gate: string, minutes: number) =>

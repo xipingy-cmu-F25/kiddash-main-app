@@ -3,8 +3,8 @@
 // All people and the school are fictional demo data.
 
 // Bump when the seed's shape or content changes, so browsers holding an older copy re-seed.
-// 2: portraits (avatarUrl) for Justin, Sofia, Noah and David.
-export const SCHEMA_VERSION = 2;
+// 2: official demo seed. 3: portraits (avatarUrl) for Justin, Sofia, Noah and David.
+export const SCHEMA_VERSION = 3;
 
 /** Today's date at a local "HH:MM" time, as an ISO string. */
 export function at(hhmm, base = new Date(), dayOffset = 0) {
@@ -59,7 +59,7 @@ function baseSeed(now) {
     schemaVersion: SCHEMA_VERSION,
     scenario: 'teacher-start',
     // Demo clock: "now" starts at 3:14 PM and then moves with real time.
-    clock: { demoAnchor: t('15:14'), realAnchor: Date.now() },
+    clock: { demoAnchor: t('15:14'), realAnchor: now.getTime() },
     settings: { latencyMs: 250, offline: false, locationPermission: 'granted', cameraPermission: 'granted', summaryAvailable: true },
     lastSyncAt: t('15:14'),
 
@@ -91,6 +91,9 @@ function baseSeed(now) {
     conversations: [],
     messages: [],
     events: [],
+    // Late pickup items (teacher “Needs attention”): one per late update, with a time or
+    // school-zone trigger (docs/demo-scenario.md §5).
+    lateItems: [],
   };
 
   for (const [first, last, loc, gs, pickedAt] of GRADE_2) {
@@ -224,6 +227,7 @@ function addTrip(state, { student, guardian, mode, start, arrive, ack }) {
 
 // Scenarios: named starting points that line up with specific Figma frames.
 export const SCENARIOS = {
+  'official-demo': { label: 'Official demo · Step 1 (2:50 PM)', apply: applyOfficialDemo },
   'teacher-start': { label: 'T01 · Teacher start (2 attention · 3 at gate)', apply: () => {} },
   'parent-start': {
     label: 'P01 · Parent start (Justin’s trip not started)',
@@ -264,6 +268,47 @@ export const SCENARIOS = {
     },
   },
 };
+
+// ---------- Official two-phone demo (docs/demo-scenario.md) ----------
+
+/** Where each child is at 2:45 PM: Classrooms 7, Library 4, Playground 6, Gym 3. */
+const DEMO_AREAS = {
+  loc_classroom: ['ava', 'mia', 'oliver', 'sofia', 'ben', 'ella', 'henry'],
+  loc_library: ['lucas', 'isla', 'grace', 'leo'],
+  loc_playground: ['emma', 'justin', 'noah', 'zoe', 'ethan', 'lily'],
+  loc_gym: ['jack', 'eva', 'max'],
+};
+
+/** Demo accounts on the start page's Parent variation (demo-scenario §2). */
+export const DEMO_ACCOUNTS = [
+  { guardianId: 'g_david_han', kind: 'regular' },
+  { guardianId: 'g_jordan_kim', kind: 'regular' },
+  { guardianId: 'g_alex_li', kind: 'regular' },
+  { guardianId: 'g_raj_patel', kind: 'regular' },
+  { guardianId: 'g_elena_rossi', kind: 'late_time' },
+  { guardianId: 'g_claire_martin', kind: 'late_location' },
+];
+
+/** Step 1 state at 2:50 PM: everyone at school, empty chat, no trips, no pickups today. */
+function applyOfficialDemo(s) {
+  const anchor = new Date(s.clock.demoAnchor);
+  const t = (hhmm) => at(hhmm, anchor);
+  s.clock.demoAnchor = t('14:50');
+  s.lastSyncAt = t('14:50');
+  for (const stu of s.students) {
+    const locationId = Object.keys(DEMO_AREAS).find((id) => DEMO_AREAS[id].includes(stu.firstName.toLowerCase()));
+    stu.status = 'at_school';
+    stu.location = { locationId, withStaffId: 'staff_chen', reportedBy: 'staff_chen', reportedAt: t('14:45') };
+    stu.plan = { ...stu.plan, expectedAt: null, note: null };
+  }
+  const today = new Date(anchor).toDateString();
+  s.pickups = s.pickups.filter((p) => new Date(p.at).toDateString() !== today);
+  s.messages = [];
+  s.trips = [];
+  s.events = [];
+  s.lateItems = [];
+  for (const p of s.passes) p.issuedAt = t('14:30');
+}
 
 export function buildSeed(scenario = 'teacher-start', now = new Date()) {
   const def = SCENARIOS[scenario];

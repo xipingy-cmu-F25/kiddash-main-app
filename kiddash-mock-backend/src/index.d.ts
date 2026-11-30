@@ -10,7 +10,8 @@ export type ApiErrorCode =
   | 'MESSAGE_NOT_SENT'
   | 'ALREADY_PICKED_UP'
   | 'INVALID_STATE'
-  | 'SUMMARY_UNAVAILABLE';
+  | 'SUMMARY_UNAVAILABLE'
+  | 'NOT_CHECKED_IN';
 
 export class ApiError extends Error {
   constructor(code: ApiErrorCode, message: string, details?: Record<string, unknown>);
@@ -29,6 +30,7 @@ export interface ScenarioInfo {
   label: string;
 }
 export type ScenarioId =
+  | 'official-demo'
   | 'teacher-start'
   | 'parent-start'
   | 'parent-approaching'
@@ -54,6 +56,10 @@ export interface DevApi {
   setLocationPermission(value?: MockSettings['locationPermission']): void;
   setSummaryAvailable(value?: boolean): void;
   advanceClock(minutes: number): void;
+  /** Demo director: set the demo clock to a time today, e.g. "15:14". */
+  setClock(hhmm: string): void;
+  /** Step 8: a “not sure” parent reaches school (default Claire → Oliver). */
+  enterSchoolZone(studentId?: string): void;
   /** Report a student in another campus area now (default: Noah → Library). */
   moveStudent(studentId?: string, locationId?: string): void;
   simulateApproach(studentId?: string, etaMinutes?: number): void;
@@ -67,13 +73,25 @@ export interface KiddashMockApi {
   dev: DevApi;
   subscribe(listener: (state: Json) => void): () => void;
   now(): string;
+  accounts(): Promise<Json>;
+  signInAs(guardianId: string): void;
+  signedInGuardian(): string;
+  ready: Promise<void>;
+  syncStatus(): 'local' | 'connecting' | 'connected' | 'disconnected';
+  onSyncStatus(listener: (status: 'local' | 'connecting' | 'connected' | 'disconnected') => void): () => void;
 }
 
 export interface CreateKiddashApiOptions {
+  /** This device's own clock in ms (tests pass a skewed one). Default `Date.now`. */
+  clock?: () => number;
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+  /** Per-phone sign-in storage (default sessionStorage). */
+  session?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   scenario?: ScenarioId;
   teacherId?: string;
   guardianId?: string;
+  /** Sync with the laptop demo server (two-phone demo). */
+  remote?: { baseUrl: string };
 }
 
 export function createKiddashApi(options?: CreateKiddashApiOptions): KiddashMockApi;

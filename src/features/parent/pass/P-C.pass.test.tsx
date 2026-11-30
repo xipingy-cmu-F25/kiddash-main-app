@@ -23,6 +23,17 @@ describe('P-C · Pickup pass', () => {
     ).toBeInTheDocument();
   });
 
+  it('P08 shows no code before “I’m at school”, then checks in from there', async () => {
+    api.dev.reset('official-demo');
+    renderApp('/parent/pass');
+    expect(await screen.findByText('It shows when you’re at school.')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /I’m at school/ }));
+    expect(await screen.findByRole('heading', { name: 'Your pickup pass.' })).toBeInTheDocument();
+    const board = await api.teacher.getPickupBoard();
+    expect(board.queues.arrived.map((q) => q.student.id)).toContain('stu_justin');
+  });
+
   it('P08’s QR is the pass the teacher scanner accepts', async () => {
     const pass = await api.parent.getPass();
     const scan = await api.teacher.scanPass(pass.qrPayload);

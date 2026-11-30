@@ -9,7 +9,8 @@ export type { ApiErrorCode, DevApi, ScenarioId };
 // ---------- core views ----------
 
 export type StudentStatus = 'at_school' | 'picked_up';
-export type TripMode = 'sharing' | 'manual';
+/** `checkin`: “I’m at school” or the school-zone trigger (no trip setup, no location). */
+export type TripMode = 'sharing' | 'manual' | 'checkin';
 export type TripStage = 'planned' | 'on_the_way' | 'approaching' | 'arrived';
 export type ParentStage =
   | 'not_started'
@@ -76,8 +77,36 @@ export interface TripView {
   guardian: GuardianView;
 }
 
+/** A late pickup item (demo-scenario §5). Its state always comes from the API. */
+export interface LateView {
+  id: string;
+  trigger: 'time' | 'location';
+  state: 'waiting' | 'ringing' | 'snoozed' | 'done';
+  ringing: boolean;
+  ringingSince: string | null;
+  expectedAt: string | null;
+  /** “Expected 3:35 PM” / “Time not set” */
+  expectedLabel: string;
+  snoozedUntil: string | null;
+  /** “Rings at 3:35 PM” / “We’ll tell you when Claire is near school” / “Rings again at 3:40 PM” */
+  triggerLabel: string;
+  replied: boolean;
+  /** “Sofia R.’s mom is due now · North gate” / “Claire Martin is near school · Oliver M.” */
+  ringText: string;
+  presetReplies: string[];
+}
+
+export interface RingingView {
+  count: number;
+  /** One line for every ringing item (null when nothing rings). */
+  banner: string | null;
+  items: { studentId: string; displayName: string; text: string }[];
+}
+
 export interface AttentionItem {
-  kind: 'arrived' | 'approaching' | 'message';
+  kind: 'arrived' | 'approaching' | 'message' | 'late';
+  /** Only for kind 'late'. */
+  late?: LateView;
   at: string;
   /** "Dad arrived · Just now" */
   label: string;
@@ -105,6 +134,9 @@ export interface Counts {
   attention: number;
   pickedUp: number;
   remaining: number;
+  /** Not arrived + Arrived + Picked up = class size. */
+  arrived: number;
+  notArrived: number;
 }
 
 export interface PickupView {
@@ -132,7 +164,8 @@ export interface PlanView {
 }
 
 export type PickupChange =
-  | { type: 'late'; minutes: number; expectedAt: string }
+  | { type: 'late'; minutes: number; expectedAt: string; unsure?: false }
+  | { type: 'late'; minutes: null; expectedAt: null; unsure: true }
   | { type: 'note'; title: string; detail: string };
 
 export interface MessageView {
@@ -164,6 +197,10 @@ export interface ConversationView {
   lastMessage: MessageView | null;
   plan: PlanView | null;
   messages?: MessageView[];
+  /** Teacher only: preset chips above the composer. `fill` puts the text in the box; `send` sends it. */
+  presets?: { mode: 'fill' | 'send'; label: string; replies: string[] } | null;
+  /** Teacher only: the open late pickup item for this family. */
+  late?: LateView | null;
 }
 
 // ---------- teacher payloads ----------
@@ -195,6 +232,9 @@ export interface PickupBoard {
   arrivalQueue: QueueEntry[];
   atGateCount: number;
   nextInQueue: QueueEntry | null;
+  queues: { notArrived: StudentView[]; arrived: QueueEntry[]; pickedUp: PickupView[] };
+  ringing: RingingView;
+  dismissalUpdate: { conversationId: string; text: string; published: boolean };
   lastSyncAt: string;
 }
 
@@ -315,6 +355,14 @@ export interface TeacherApi {
   /** The ONLY call that records a pickup (product-spec §2). */
   confirmHandoff(verificationId: string): Promise<HandoffResult>;
   getAlerts(classId?: string): Promise<{ attention: AttentionItem[]; events: ActivityEvent[] }>;
+  getRinging(classId?: string): Promise<RingingView>;
+  /** Swipe right · I’m ready. No message to the parent. */
+  lateReady(studentId: string): Promise<{ done: true }>;
+  /** Swipe left · 5 more minutes. The parent is told. */
+  lateSnooze(
+    studentId: string,
+    minutes?: number,
+  ): Promise<{ message: MessageView; notified: string }>;
 }
 
 // ---------- parent payloads ----------
@@ -331,6 +379,28 @@ export interface ParentToday {
   pickup: PickupView | null;
   locationPermission: 'granted' | 'denied' | 'prompt';
   conversationId: string;
+  late: {
+    trigger: 'time' | 'location';
+    expectedAt: string | null;
+    expectedLabel: string;
+    sentAt: string;
+  } | null;
+}
+
+export type LateOption = number | { expectedAt: string } | { unsure: true };
+
+export interface AnnouncementNotice {
+  conversationId: string;
+  channel: string;
+  teacher: string;
+  message: MessageView;
+}
+
+export interface DemoAccount extends GuardianView {
+  kind: 'regular' | 'late_time' | 'late_location';
+  child: string;
+  /** “Mom of Sofia R. · Grade 2” */
+  detail: string;
 }
 
 export interface PassView {
@@ -354,7 +424,11 @@ export interface ParentApi {
   endTrip(tripId: string): Promise<TripView>;
   getPass(studentId?: string): Promise<PassView>;
   refreshPass(studentId?: string): Promise<PassView>;
-  sendLateUpdate(studentId: string | undefined, minutes?: number): Promise<MessageView>;
+  sendLateUpdate(studentId: string | undefined, option?: LateOption): Promise<MessageView>;
+  /** “I’m at school”: joins Arrived. */
+  checkIn(studentId?: string): Promise<TripView>;
+  getNewAnnouncement(): Promise<AnnouncementNotice | null>;
+  dismissAnnouncement(messageId: string): Promise<{ dismissed: true }>;
   retryMessage(messageId: string): Promise<MessageView>;
   getConversations(): Promise<{
     classes: ConversationView[];
@@ -379,4 +453,17 @@ export interface KiddashApi {
   subscribe(listener: () => void): () => void;
   /** Current demo-clock time (ISO). */
   now(): string;
+  /** Demo parent accounts for the start page. */
+  accounts(): Promise<DemoAccount[]>;
+  /** This phone now acts as this parent. */
+  signInAs(guardianId: string): void;
+  signedInGuardian(): string;
+  /** Resolves once the first sync with the demo server is done. */
+  ready: Promise<void>;
+  /** Whether this phone shares the laptop's data right now. */
+  syncStatus(): SyncStatus;
+  onSyncStatus(listener: (status: SyncStatus) => void): () => void;
 }
+
+/** `local` = no demo server (`npm run dev`); `disconnected` = the laptop can't be reached. */
+export type SyncStatus = 'local' | 'connecting' | 'connected' | 'disconnected';

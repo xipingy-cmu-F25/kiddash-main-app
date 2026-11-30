@@ -18,7 +18,11 @@ describe('P-D · Messages and late update', () => {
       await screen.findByRole('heading', { name: 'Grade 2 announcements.' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Please have your pickup pass ready/)).toBeInTheDocument();
-    expect(screen.getByText('Your reply goes only to the teacher.')).toBeInTheDocument();
+    expect(screen.getByText('Only Ms. Chen sees your update.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Running late\?/ })).toHaveAttribute(
+      'href',
+      '/parent/late',
+    );
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(await screen.findByText(/Read by you · /)).toBeInTheDocument();
   });
@@ -43,7 +47,7 @@ describe('P-D · Messages and late update', () => {
     await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
     expect(await screen.findByRole('heading', { name: 'Update delivered.' })).toBeInTheDocument();
     expect(screen.getByText('Justin H. · Expected at 3:35 PM')).toBeInTheDocument();
-    expect(screen.getByText('Your pickup trip hasn’t started.')).toBeInTheDocument();
+    expect(screen.getByText('Ms. Chen has your new time.')).toBeInTheDocument();
     expect((await api.parent.getToday()).trip).toBeNull();
   });
 
@@ -71,5 +75,32 @@ describe('P-D · Messages and late update', () => {
     api.dev.setOffline(false);
     await userEvent.click(screen.getByRole('button', { name: /Try sending again/ }));
     expect(await screen.findByRole('heading', { name: 'Update delivered.' })).toBeInTheDocument();
+  });
+
+  it('P20 the wheels send any other time (demo step 3)', async () => {
+    renderApp('/parent/late');
+    (await screen.findByRole('spinbutton', { name: 'Minutes' })).focus();
+    await userEvent.keyboard('{PageUp}{PageUp}{PageUp}{PageUp}{PageUp}');
+    expect(
+      screen.getByText(/I’ll be 45 minutes late today. I expect to arrive at 4:00 PM./),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
+    expect(await screen.findByText('Justin H. · Expected at 4:00 PM')).toBeInTheDocument();
+  });
+
+  it('P20 “I’m not sure” asks for location for this pickup, then rings on arrival', async () => {
+    renderApp('/parent/late');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'I’m not sure when I can arrive' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Use your location for this pickup?' });
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Allow for this pickup' }));
+    expect(await screen.findByText('Justin H. · Time not set')).toBeInTheDocument();
+    expect(screen.getByText('We’ll tell Ms. Chen when you’re near school.')).toBeInTheDocument();
+    const item = (await api.teacher.getPickupBoard()).attention.find(
+      (a) => a.student.id === 'stu_justin',
+    );
+    expect(item?.late?.trigger).toBe('location');
   });
 });

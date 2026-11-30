@@ -1,25 +1,32 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // M2 teacher usability tasks (product-spec §7) at 402 × 874, from the seeded `teacher-start` data.
-// Each test gets a fresh browser context, so the mock database starts from the seed.
+// Each test gets a fresh browser context; it starts from `teacher-start` (the app's default seed
+// is now the official demo, so reset first from the hidden test tools on /dev).
 
 const tile = (page: Page, label: string) =>
   page.getByRole('button', { name: new RegExp(`\\d+\\s*${label}`) });
 
-test('Task 1 · how many families have arrived (T01 → T02)', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
+  await page.goto('/dev?tools=all');
+  await page.getByRole('button', { name: /T01 · Teacher start/ }).click();
+});
+
+test('Task 1 · how many families have arrived (T01 Arrived queue, T02)', async ({ page }) => {
   await page.goto('/teacher');
-  await page.getByRole('link', { name: '3 at gate →' }).click();
+  await expect(tile(page, 'Arrived')).toContainText('3');
+  const queue = page.getByRole('list', { name: 'Arrived' }).getByRole('listitem');
+  await expect(queue).toHaveCount(3);
+  await expect(queue.first()).toContainText('Justin H.');
+  await page.goto('/teacher/arrivals');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('3 families at the gate');
-  const rows = page.getByRole('list', { name: 'Arrival order' }).getByRole('link');
-  await expect(rows).toHaveCount(3);
-  await expect(rows.first()).toContainText('Justin H.');
 });
 
 test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 → T07)', async ({
   page,
 }) => {
   await page.goto('/teacher');
-  await expect(tile(page, 'Remaining')).toContainText('8');
+  await expect(tile(page, 'Arrived')).toContainText('3');
   await page.getByRole('button', { name: 'Scan pickup code' }).click();
   await expect(page).toHaveURL(/\/teacher\/scan$/);
   await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
@@ -32,7 +39,7 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
   await expect(page).toHaveURL(/\/teacher$/);
   await expect(page.getByRole('heading', { name: 'Justin is picked up.' })).toBeVisible();
   await expect(tile(page, 'Picked up')).toContainText('13');
-  await expect(tile(page, 'Remaining')).toContainText('7');
+  await expect(tile(page, 'Arrived')).toContainText('2');
   await expect(page.getByText('Next: Noah K.')).toBeVisible();
 
   // A second scan of the same child never creates a duplicate (E06).
@@ -103,7 +110,7 @@ test('map: a staff report in another tab hops Noah to the Library', async ({ con
   await map.goto('/teacher/map');
   await expect(map.getByRole('button', { name: 'Library, 1 student' })).toBeVisible();
   const dev = await context.newPage();
-  await dev.goto('/dev');
+  await dev.goto('/dev?tools=all');
   await dev.getByRole('button', { name: 'Noah reported in Library' }).click();
   await expect(map.getByRole('button', { name: 'Library, 2 students' })).toBeVisible();
   await expect(map.getByRole('button', { name: 'Playground, 2 students' })).toBeVisible();
@@ -122,6 +129,16 @@ test('map: the list pops up from an area and closes by swipe or a tap on the map
   const half = (await sheet.boundingBox())!.height;
   await page.getByRole('button', { name: 'Show more' }).click();
   await expect.poll(async () => (await sheet.boundingBox())!.height).toBeGreaterThan(half + 100);
+  // Wait for the open animation to finish, or the handle is grabbed where it no longer is.
+  let last = 0;
+  await expect
+    .poll(async () => {
+      const h = (await sheet.boundingBox())!.height;
+      const still = h === last;
+      last = h;
+      return still;
+    })
+    .toBe(true);
   // Swipe the handle down to the bottom: closes.
   const handle = (await page.getByRole('button', { name: 'Show less' }).boundingBox())!;
   await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
@@ -250,7 +267,7 @@ test('arrival alert: a parent checking in reaches the teacher on another tab', a
   context,
 }) => {
   const dev = await context.newPage();
-  await dev.goto('/dev');
+  await dev.goto('/dev?tools=all');
   await dev.getByRole('button', { name: /P01 · Parent start/ }).click();
 
   const teacher = await context.newPage();
@@ -262,6 +279,8 @@ test('arrival alert: a parent checking in reaches the teacher on another tab', a
   const parent = await context.newPage();
   await parent.goto('/parent/trip/start');
   await parent.getByRole('button', { name: /Use manual updates/ }).click();
+  // The sign-in card for a new class announcement covers the Pickup tab until it's put off.
+  await parent.getByRole('button', { name: 'Later' }).click();
   await parent.getByRole('button', { name: /I’m on my way/ }).click();
   await parent.getByRole('button', { name: /I’m at the North gate/ }).click();
 
@@ -276,5 +295,5 @@ test('arrival alert: a parent checking in reaches the teacher on another tab', a
   // Replying is still preparation only: nothing is recorded.
   await teacher.getByRole('button', { name: 'Ready →' }).click();
   await teacher.getByRole('button', { name: 'Back to pickup' }).click();
-  await expect(tile(teacher, 'Remaining')).toContainText('8');
+  await expect(tile(teacher, 'Picked up')).toContainText('12');
 });

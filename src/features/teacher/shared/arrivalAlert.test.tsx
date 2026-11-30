@@ -74,15 +74,3 @@ describe('teacher: work waiting on other tabs', () => {
     expect(screen.queryByRole('link', { name: 'Reply →' })).not.toBeInTheDocument();
   });
 });
-
-describe('parent: unread messages on the nav', () => {
-  it('counts unread conversations on Chat from any tab', async () => {
-    api.dev.reset('parent-start');
-    api.dev.setLatency(0);
-    renderApp('/parent/pass');
-    const parentNav = await screen.findByRole('navigation', { name: 'Parent navigation' });
-    expect(
-      await within(parentNav).findByRole('link', { name: /Chat, 1 unread conversation/ }),
-    ).toBeInTheDocument();
-  });
-});

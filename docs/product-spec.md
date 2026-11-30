@@ -52,7 +52,7 @@ These apply to every screen. A PR that breaks one is not mergeable.
 | Role | Bottom nav (fixed order) | Header right |
 |---|---|---|
 | Teacher | **Map · Pickup · Chat · Alerts** (Pickup is home) | “TEACHER” account menu (Sign out) + “Demo” badge. No class switcher: the demo teacher always sees Grade 2 (removed for the demo, Xiping 2026-11-29) |
-| Parent | **Pickup · Chat · My code** (Pickup is home) | “PARENT” label |
+| Parent | **Pickup · Chat** (Pickup is home; the “My code” tab was removed 2026-11-30, see §5.3) | “PARENT” label |
 
 Full-screen focused flows (scanner T05–T08, trip setup P02, end trip P15) hide the bottom nav and show a Close (×) that returns to where the user came from, at the same list position.
 
@@ -87,7 +87,7 @@ Routes are the contract between people building different screens. Do not rename
 | `/parent/trip/options` | P13 (sharing) / P14 (manual) | Pickup |
 | `/parent/trip/end` | P15 | (nav hidden) |
 | `/parent/late` | P20 → P21 / P22, P26 | Pickup |
-| `/parent/pass` | P08, P25, P27/E07 | My code |
+| `/parent/pass` | P08, P25, P27/E07 | Pickup |
 | `/parent/chat` | P17 | Chat |
 | `/parent/chat/:conversationId` | P18 (class), P19 (private), E10 | Chat |
 | `/parent/history` | P23 | Pickup |
@@ -131,7 +131,7 @@ Sheet over T01 with 28% scrim. Opened from an arrived/approaching attention card
 **T19 · Parent approaching** — F(44-2943). Eyebrow “PARENT APPROACHING”, “Justin’s dad is almost here.”, “David Han · Dad”, “About 2 min · North gate”, “On Justin’s pickup list”, “Can you get Justin ready?”, buttons **← Wait** / **Ready →**, footnote “Your reply goes straight to David.”
 **T19a · Parent arrived** — F(169-9126). Same sheet: “Justin’s dad is here.”, “At the North gate · 3:12 PM”.
 - **Ready →** → `replyToArrival(id, { type: 'ready' })` → **T20 · Getting Justin ready** F(44-3058): ✓ “Getting Justin ready. David has been notified. Justin stays in your care.” + “Back to pickup”. Parent sees P07 (arrived) or P04b (approaching).
-- **← Wait** → **T09 · Need more time** F(19-754) (`/teacher/respond/:studentId/wait`): “A little more time · Send a clear update to Justin’s dad.”, David’s last message, hours + minutes scroll wheels (10 minutes by default; Figma shows chips **2 minutes / 5 minutes**, see open-questions Q20), editable reply “Justin isn’t quite ready. Please wait at the North gate — I need about 10 more minutes.”, **Send update**, “Write a different reply”. Send → `replyToArrival(id, { type: 'wait', minutes, text })` → **T10 · Wait update delivered** F(44-3161) sheet on T01 (honey): “A little more time. David has been notified. Please wait about 10 minutes.” Parent sees P06 (arrived) or P04a (approaching).
+- **← Wait** → **T09 · Need more time** F(19-754) (`/teacher/respond/:studentId/wait`): “A little more time · Send a clear update to Justin’s dad.”, David’s last message, hours + minutes scroll wheels (10 minutes by default; Figma shows chips **2 minutes / 5 minutes**, see open-questions Q31), editable reply “Justin isn’t quite ready. Please wait at the North gate — I need about 10 more minutes.”, **Send update**, “Write a different reply”. Send → `replyToArrival(id, { type: 'wait', minutes, text })` → **T10 · Wait update delivered** F(44-3161) sheet on T01 (honey): “A little more time. David has been notified. Please wait about 10 minutes.” Parent sees P06 (arrived) or P04a (approaching).
 - After replying, the card leaves Needs attention (the API handles it).
 
 ### 4.3 Scan and check the guardian (section “03”, F(55-3928)) — `/teacher/scan`
@@ -224,7 +224,9 @@ The teacher's exact reply text (`latestTeacherMessage`) is always shown with “
 - **P13 · Trip options / sharing on** F(108-2674) and **P14 · manual** F(108-2746) — `/parent/trip/options`: “This pickup. Justin H. · Trip active”, sharing status, “Message Ms. Chen”, “Pickup history”, and an **End trip** action.
 - **P15 · End trip confirmation** — F(94-2615): “End this pickup trip? Justin H. is still at school. Location sharing will stop and Ms. Chen will see that your arrival request has ended. Justin stays on the school’s remaining list.” Safe first action “Keep trip active”; “End trip” → `endTrip()` → P16.
 
-### 5.3 Pickup pass — `/parent/pass` (My code tab)
+### 5.3 Pickup pass — `/parent/pass` (opens after “I’m at school”)
+
+- **No “My code” tab** (Xiping, 2026-11-30). The code exists only after the parent taps **I’m at school**, which also puts the family in Arrived; that tap opens this screen. Opened before check-in, it shows “Your pickup code. It shows when you’re at school.” with an **I’m at school** row (guessed copy, open-questions Q27 note). Late families check in the same way: a late time or school-zone trigger only rings the teacher's card. After the handoff the screen returns to the Pickup tab.
 
 - **P08 · Pickup pass** — F(94-1797): “Your pickup pass. Justin H. · Today · North gate”, QR (from `qrPayload`), “David Han · Dad · On Justin’s approved pickup list”, “Show this to the teacher. Pickup is recorded only after the teacher confirms the handoff.” Status line reflects the journey (“Ms. Chen is bringing Justin”).
 - Expired → **P27 / E07 · Refresh pickup pass** F(168-3657): “Let’s get a new pass. Justin’s approved pickup details haven’t changed.” → `refreshPass()`.
@@ -235,7 +237,7 @@ The teacher's exact reply text (`latestTeacherMessage`) is always shown with “
 - **P17 · Messages** — F(108-2818) — `/parent/chat`: “Messages. School updates and your pickup. Choose who you’re talking to.” Class announcements (“Ms. Chen · North gate pickup today · Updates for every family in Grade 2”) and private (“Ms. Chen · Private · About Justin’s pickup · Only your family and the teacher”).
 - **P18 · Class announcement** — F(94-2553): read-only for parents, “Read by you · 3:02 PM”, “Your reply goes only to the teacher.”
 - **P19 · Private conversation** — F(108-2893): “Only your family and Ms. Chen can see this.”, composer “Message Ms. Chen…”, “Send becomes available when you type.” (draft F(168-3626)).
-- **P20 · Late update composer** — F(94-2378) — `/parent/late`: “A quick heads-up. To Ms. Chen · About Justin H.”, hours + minutes scroll wheels (20 minutes by default; Figma shows **10 / 20 / 30 min**, open-questions Q20), time preview “3:15 → 3:35 PM”, message preview “I’ll be 20 minutes late today. I expect to arrive at 3:35 PM.” (edit: F(168-3643)). Send → `sendLateUpdate(undefined, minutes)`.
+- **P20 · Late update composer** — F(94-2378) — `/parent/late`: “A quick heads-up. To Ms. Chen · About Justin H.”, hours + minutes scroll wheels (20 minutes by default; Figma shows **10 / 20 / 30 min**, open-questions Q31), time preview “3:15 → 3:35 PM”, message preview “I’ll be 20 minutes late today. I expect to arrive at 3:35 PM.” (edit: F(168-3643)). Send → `sendLateUpdate(undefined, minutes)`.
   - No trip → **P21 · before departure** F(94-2452): “Update delivered. Justin H. · Expected at 3:35 PM. Your pickup trip hasn’t started. Sending this message does not turn on location sharing.”
   - Trip active → **P22 · trip active** F(108-2952): “Your pickup trip is still active. This message has not changed your location-sharing choice.”
   - Failure → **P26 · Message not sent** F(108-3224) / **E10** F(29-707): “Your update didn’t send. Ms. Chen hasn’t received it. Your draft is saved. Check your connection, then try again.” “Edit draft” / retry → `retryMessage(id)`.
