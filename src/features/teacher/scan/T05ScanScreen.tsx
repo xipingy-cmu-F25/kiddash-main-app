@@ -89,7 +89,7 @@ export function T05ScanScreen() {
           go({ name: 'match', scan }, 'Pickup code verified. Check the child and guardian.');
           break;
         case 'expired':
-          go({ name: 'expired', childName: scan.student.firstName }, 'Pass expired.');
+          go({ name: 'expired', childName: scan.student.firstName }, 'Code expired.');
           break;
         case 'already_picked_up':
           go(
@@ -324,10 +324,10 @@ export function T05ScanScreen() {
 
       {step.name === 'expired' && (
         <>
-          <Chip tone="warning">Pass expired</Chip>
+          <Chip tone="warning">Code expired</Chip>
           <h1 className={styles.heading}>Ask for a new pickup code.</h1>
           <p className={styles.text}>
-            No handoff recorded. {step.childName} stays with you until a valid pass is scanned.
+            No handoff recorded. {step.childName} stays with you until a valid code is scanned.
           </p>
           <div className={styles.actions}>
             <Button variant="secondary" onClick={restartScan}>

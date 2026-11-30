@@ -225,7 +225,7 @@ export function ComponentsScreen() {
           <Chip>Picked up</Chip>
           <Chip tone="successSoft">Identity checked</Chip>
           <Chip tone="attention">New message</Chip>
-          <Chip tone="warning">Pass expired</Chip>
+          <Chip tone="warning">Code expired</Chip>
           <Chip tone="info">AI summary</Chip>
         </div>
       </Specimen>
@@ -301,7 +301,7 @@ export function ComponentsScreen() {
         <Notice title="Next: Justin H.">
           <p>Parent is waiting. Verify their pickup code before the handoff.</p>
         </Notice>
-        <Notice tone="warning" title="Pass expired">
+        <Notice tone="warning" title="Code expired">
           <p>Ask the parent to refresh their pickup code.</p>
         </Notice>
         <Notice tone="info" title="AI summary">

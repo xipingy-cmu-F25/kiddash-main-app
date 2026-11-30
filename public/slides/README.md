@@ -1,6 +1,6 @@
 # Slides
 
-The presentation deck. It lives inside `public/`, so it is published together with the app, at `…/slides/`. Being on the same site as the app is what lets the embedded demo work without storage limits.
+The pitch deck (“Kiddash · Story pitch”, 9 slides, 12 minutes). It lives inside `public/`, so it is published together with the app, at `…/slides/`. Being on the same site as the app is what lets the deck embed the live demo with no storage limits.
 
 ## Open it
 
@@ -10,24 +10,63 @@ The presentation deck. It lives inside `public/`, so it is published together wi
 | `npm run demo` | https://localhost:5173/slides/index.html |
 | Published site | `<site address>/slides/`                 |
 
-Left and Right arrows move between slides. `#3` at the end of the address opens slide 3.
+Double-clicking `index.html` still works for the slides themselves, but the live demo needs one of the addresses above.
 
-## Files
+## Keys
 
-- `index.html`: the slides. Each `<section class="slide">` is one slide.
-- `slides.css`: the look. Colours are copied from `design/tokens.css`.
-- `slides.js`: moving between slides and sizing the phones.
+| Key           | Does                                                     |
+| ------------- | -------------------------------------------------------- |
+| ← →           | Previous / next slide                                    |
+| **D**         | Open or close the **live demo** (slides 4, 5 and 6)      |
+| Esc           | Close the live demo                                      |
+| P             | Presenter window (notes, timer). Allow pop-ups.          |
+| F · B · R · N | Fullscreen · blank the screen · replay animation · notes |
 
-The title and thank-you slides are placeholders. Replace them with the real deck, and put images in this folder.
+## The live demo
 
-## The live demo slide
+Slides 4, 5 and 6 are the three demo acts. On each, press **D** or the **▶ Live demo** button: the slide is covered by the real app, twice, as two phones.
 
-It embeds the real app twice: `../teacher` and `../parent`. Both frames are the same browser on the same site, so they share the app's data: the parent slides “I’m at school” and the teacher's Arrived count changes, with no server.
+| Slide | Act                           | Teacher starts on | Parent starts on |
+| ----- | ----------------------------- | ----------------- | ---------------- |
+| 4     | A parent says they’ll be late | Pickup            | Running late?    |
+| 5     | The parent arrives            | Pickup            | Pickup           |
+| 6     | Scan, check, confirm          | Scan pickup code  | Pickup code      |
 
-- **Before presenting**, press **Demo director** and tap **Reset to the official demo**. It opens in a new tab and resets both phones.
-- **Follow [USER_FLOW.md](../../USER_FLOW.md)** for what to tap. On one computer the teacher scans with **Use demo code for Justin**, so the parent must be David Han (the default).
-- **To switch the parent account**, use the PARENT menu inside the right-hand phone.
-- Arrow keys pressed while a phone has focus go to the app. Click the ‹ › buttons in the corner to change slide.
-- Use **Chrome**. If a phone looks stuck, press **Reload both phones**.
+- Both phones are the same site in the same browser, so they share the app's data: what the parent does shows on the teacher's phone, with no server.
+- The demo carries on from one act to the next. Each act moves both phones to the screen it starts on.
+- The middle column lists what to do. In act 2 it has a **Jump to 3:35 PM** button. **Director** swaps the column for the whole demo director (`/dev`).
+- **Before presenting**: open the live demo and press **Reset demo**.
+- Keys typed while a phone has focus go to the app. Use the ← → buttons at the top of the live demo to change slide.
+- On one computer the teacher scans with **Use demo code for Justin**, so the parent stays signed in as David Han.
+- Use **Chrome**. If a phone looks stuck, press **Reload phones**.
 
-Keep a backup: run the project locally and open the same address on `localhost`, in case the room has no network.
+Keep a backup for a room with no network: run the project on the laptop and open the `localhost` address.
+
+## Updating the deck
+
+`index.html` is one generated, self-contained file (fonts and pictures are inside it), so it is not formatted by Prettier. The live demo is an addition on top of the generated deck: a `<style id="live-demo-style">`, the `#live` layer inside the stage, and the last `<script>`.
+
+When a new version of the deck is exported, add the live demo to it again:
+
+```bash
+python3 scripts/add_live_demo_to_deck.py path/to/new-deck.html public/slides/index.html
+```
+
+The acts (titles, starting screens, steps) are the `ACTS` table in that script. Its keys are slide numbers counted from 0, so slide 4 is `3`. Change them if the deck's slide order changes.
+
+## Speaker notes and slide text
+
+The generated deck was written for the older Figma prototype. The script that adds the live demo also brings these in line with the app as it is now:
+
+- **Notes** for slide 3, the three demo acts (slides 4, 5, 6) and slide 8. The demo is inside the deck, check-in is the **I’m at school** slide, a regular arrival needs no teacher reply, and the app says **pickup code**.
+- **Act 2 is the “saves the day” moment**: the presenter taps **Jump to 3:35 PM**, Justin's late card rings on the teacher's phone, Ms. Chen taps **I’m ready →**, then David checks in.
+- **Slide text**: the value proposition is on slide 3, slide 5's headline and lines match act 2, slide 8 states the difference from Pikmykid in one line, and the footers of slides 3, 4 and 5 are updated.
+
+All of it is the `NOTES`, `SLIDE_TEXT` and `ACTS` tables in `scripts/add_live_demo_to_deck.py`, so it is applied again whenever the deck is re-exported.
+
+Notes edited in the Presenter window are saved in that browser and win over the built-in ones. If the old notes still show, a saved copy is in the way: clear the site's data.
+
+## Still to do before presenting
+
+- **Slide 7 has no data.** It still says “Not yet supplied” three times. Add the landing page's visitors, sign-ups, roles and sources for a dated period, and a conclusion about which customers to target.
+- Rehearse with a timer: the two minutes per act are an estimate.

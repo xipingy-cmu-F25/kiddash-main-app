@@ -1,3 +1,4 @@
+import { useRef, type PointerEvent } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
@@ -33,7 +34,8 @@ export interface LateCardProps {
  * Late pickup item in “Needs attention” (docs/demo-scenario.md §5). Quiet, it is one button
  * that opens the chat. When it rings it “vibrates” on screen only: a short bounce, then a
  * honey glow that pulses (like the campus map's find highlight). Then it is a swipe card:
- * right = I’m ready, left = 5 more minutes, with buttons that do the same.
+ * right = I’m ready, left = 5 more minutes, with buttons that do the same. A plain tap on the
+ * ringing card still opens the chat, as it does while the card is quiet.
  */
 export function LateCard({
   name,
@@ -54,6 +56,26 @@ export function LateCard({
     onLeft: onSnooze,
     disabled: busy || !ringing,
   });
+  // While ringing the card is a swipe surface, but a tap that doesn't travel is still “open”.
+  const pressedAt = useRef<number | null>(null);
+  const travelled = useRef(0);
+  const ringSurface = {
+    ...surfaceProps,
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      pressedAt.current = event.clientX;
+      travelled.current = 0;
+      surfaceProps.onPointerDown(event);
+    },
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      if (pressedAt.current !== null)
+        travelled.current = Math.abs(event.clientX - pressedAt.current);
+      pressedAt.current = null;
+      surfaceProps.onPointerUp(event);
+    },
+    onClick: () => {
+      if (travelled.current < 8 && !busy) onOpen();
+    },
+  };
 
   const head = (
     <span className={styles.head}>
@@ -97,7 +119,7 @@ export function LateCard({
           data-kind="late"
           data-ringing="true"
           data-testid="late-card-surface"
-          {...surfaceProps}
+          {...ringSurface}
         >
           {head}
           {meta}
@@ -113,7 +135,7 @@ export function LateCard({
         </Button>
       </div>
       <p className={styles.hint}>
-        Swipe right when you’re ready, or left for 5 more minutes.{' '}
+        Swipe right when you’re ready, or left for 5 more minutes. Tap the card to reply.{' '}
         <button type="button" className={styles.link} onClick={onOpen}>
           Open chat
         </button>
