@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
-import type { ParentToday, PassView } from '../../../api/types';
+import type { GuardianView, ParentToday, PassView } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { PinnedAction } from '../../../app/AppShell';
 import {
+  Avatar,
   Chip,
   Icon,
   Notice,
@@ -26,20 +27,20 @@ import parent from '../shared/parent.module.css';
  */
 export function P08PassScreen() {
   const state = useApi(async () => {
-    const today = await api.parent.getToday();
-    if (today.stage === 'picked_up') return { today, pass: null };
+    const [today, me] = await Promise.all([api.parent.getToday(), api.parent.me()]);
+    if (today.stage === 'picked_up') return { today, me, pass: null };
     try {
-      return { today, pass: await api.parent.getPass() };
+      return { today, me, pass: await api.parent.getPass() };
     } catch (err) {
-      if (isApiError(err) && err.code === 'NOT_CHECKED_IN') return { today, pass: null };
+      if (isApiError(err) && err.code === 'NOT_CHECKED_IN') return { today, me, pass: null };
       throw err;
     }
   }, []);
   if (state.data) {
-    const { today, pass } = state.data;
+    const { today, me, pass } = state.data;
     // Handed off: the code is spent, so go back to the Pickup tab (“Together again.”).
     if (today.stage === 'picked_up') return <Navigate to="/parent" replace />;
-    if (!pass) return <CheckInFirst onDone={state.reload} />;
+    if (!pass) return <CheckInFirst me={me} onDone={state.reload} />;
     return <Pass pass={pass} today={today} />;
   }
   if (state.error)
@@ -168,7 +169,7 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
 }
 
 /** No code yet: the pickup code appears only after “I’m at school” (copy guessed, Q27 note). */
-function CheckInFirst({ onDone }: { onDone: () => void }) {
+function CheckInFirst({ me, onDone }: { me: GuardianView; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const checkIn = async () => {
@@ -196,7 +197,7 @@ function CheckInFirst({ onDone }: { onDone: () => void }) {
         </div>
         <div className={parent.unavailable}>
           <Icon name="qr" />
-          <p className={styles.subhead}>Tap “I’m at school” when you get to the gate</p>
+          <p className={styles.subhead}>Slide “I’m at school” when you get to the gate</p>
         </div>
         {error && <Notice tone="warning" role="alert" title={error} />}
       </div>
@@ -204,7 +205,7 @@ function CheckInFirst({ onDone }: { onDone: () => void }) {
         <div className={styles.tight}>
           <SlideToConfirm
             title="I’m at school"
-            subtitle="Slide to get your pickup code"
+            knob={<Avatar initials={me.initials} src={me.avatarUrl} />}
             loading={busy}
             onConfirm={() => void checkIn()}
           />

@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type RefObject } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import type { AttentionItem, PickupBoard } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
@@ -304,12 +304,6 @@ function QueueList({
               leading={<Avatar initials={entry.student.initials} src={entry.student.avatarUrl} />}
               title={entry.student.displayName}
               subtitle={`${entry.guardian.label} · ${entry.waitingSince}`}
-              actions={
-                <>
-                  <Link to="/teacher/scan">Scan</Link>
-                  <Link to={`/teacher/students/${entry.student.id}`}>Details</Link>
-                </>
-              }
             />
           ))}
         </List>

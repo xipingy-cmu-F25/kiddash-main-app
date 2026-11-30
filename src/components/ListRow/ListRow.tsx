@@ -22,11 +22,6 @@ export interface ListRowProps {
   order?: number;
   /** Extra trailing content (a Chip, a time). */
   trailing?: ReactNode;
-  /**
-   * Links or buttons revealed by swiping the row left (they are also reachable with Tab, which
-   * scrolls them into view). For rows that aren't links themselves.
-   */
-  actions?: ReactNode;
   /** Makes the whole row a link. */
   to?: string;
   onClick?: () => void;
@@ -40,7 +35,6 @@ export function ListRow({
   leading,
   order,
   trailing,
-  actions,
   to,
   onClick,
 }: ListRowProps) {
@@ -77,16 +71,6 @@ export function ListRow({
         <button type="button" className={className} onClick={onClick}>
           {body}
         </button>
-      ) : actions ? (
-        <div className={styles.swipe}>
-          <div className={cx(className, styles.swipeMain)}>
-            {body}
-            <span className={styles.grip} aria-hidden="true">
-              ‹
-            </span>
-          </div>
-          <div className={styles.actions}>{actions}</div>
-        </div>
       ) : (
         <div className={className}>{body}</div>
       )}

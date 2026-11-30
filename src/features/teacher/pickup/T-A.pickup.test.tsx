@@ -18,13 +18,6 @@ describe('T-A · Pickup board', () => {
       'true',
     );
     expect(screen.getByRole('button', { name: /5\s*Not arrived/ })).toBeInTheDocument();
-    // Each arrived row carries its swipe actions (also reachable with Tab).
-    const arrivedRows = screen.getByRole('list', { name: 'Arrived' });
-    expect(within(arrivedRows).getAllByRole('link', { name: 'Scan' })).toHaveLength(3);
-    expect(within(arrivedRows).getAllByRole('link', { name: 'Details' })[0]).toHaveAttribute(
-      'href',
-      '/teacher/students/stu_justin',
-    );
     expect(screen.getByRole('button', { name: /12\s*Picked up/ })).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Needs attention' });
     expect(within(list).getByText('Justin H.')).toBeInTheDocument();

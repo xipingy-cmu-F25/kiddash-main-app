@@ -127,7 +127,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
             ) : (
               <OpenRow
                 title="Back to pickup"
-                subtitle="Tap “I’m at school” when you arrive"
+                subtitle="Slide “I’m at school” when you arrive"
                 to="/parent"
               />
             )}

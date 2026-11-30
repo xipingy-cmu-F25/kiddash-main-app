@@ -195,8 +195,8 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
         eta: null,
         sharing: 'off',
         body: lateLine
-          ? [lateLine, `Tap “I’m at school” when you get to the ${gate}.`]
-          : [`Tap “I’m at school” when you get to the ${gate}.`],
+          ? [lateLine, `Slide “I’m at school” when you get to the ${gate}.`]
+          : [`Slide “I’m at school” when you get to the ${gate}.`],
         passStatus: late?.expectedAt
           ? `Pickup today · Expected ${late.expectedLabel}`
           : `Pickup today · ${t.plan.scheduledLabel}`,

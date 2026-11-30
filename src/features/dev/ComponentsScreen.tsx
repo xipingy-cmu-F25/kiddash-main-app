@@ -541,7 +541,7 @@ export function ComponentsScreen() {
       <Specimen name="SlideToConfirm · Toast">
         <SlideToConfirm
           title="I’m at school"
-          subtitle="Slide to tell Ms. Chen you’re at the North gate"
+          knob={<Avatar initials="DH" src="/portraits/david.jpg" />}
           onConfirm={() => setToast('Delivered · 3:12 PM')}
         />
         <Toast message={toast} onDone={clearToast} />

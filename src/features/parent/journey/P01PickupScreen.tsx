@@ -105,6 +105,8 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // How far “I’m at school” has been slid: the scene's traveller rides to the gate with it.
+  const [slide, setSlide] = useState(0);
   const copy = journeyCopy(today);
   const trip = today.trip?.status === 'active' ? today.trip : null;
   const { teacher, plan, student, stage } = today;
@@ -136,7 +138,8 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
       return (
         <SlideToConfirm
           title="I’m at school"
-          subtitle={`Slide to tell ${teacher.name} you’re at the ${plan.gate}`}
+          knob={<Avatar initials={me.initials} src={me.avatarUrl} />}
+          onProgress={setSlide}
           loading={busy}
           onConfirm={() =>
             void run(async () => {
@@ -218,6 +221,7 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
           status={chip && <Chip tone={copy.sharing === 'sharing' ? 'info' : 'subtle'}>{chip}</Chip>}
           traveller={{ initials: me.initials, avatarUrl: me.avatarUrl }}
           child={{ initials: student.initials, avatarUrl: student.avatarUrl }}
+          slide={slide}
         />
         {copy.body.length > 0 && (
           <div className={styles.tight} role="status">

@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Icon } from '../Icon/Icon';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { haptic } from '../haptics';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './SlideToConfirm.module.css';
 
 export interface SlideToConfirmProps {
   title: string;
-  /** Says what sliding does, e.g. “Slide to tell Ms. Chen you’re at the North gate”. */
+  /** Optional second line. The arrows already say “slide”, so most uses need none. */
   subtitle?: string;
+  /** What rides in the knob, e.g. the person's <Avatar>. Without it the knob is a plain disc. */
+  knob?: ReactNode;
+  /** How far along the knob is while a finger is on it, 0 to 1; back to 0 on release. */
+  onProgress?: (progress: number) => void;
   /** Shows a spinner in the knob and blocks the control. */
   loading?: boolean;
   onConfirm: () => void;
@@ -19,12 +23,16 @@ const COMMIT = 0.85;
 const ARMED_TEXT = 'Tap again to confirm';
 
 /**
- * An action that one stray tap must not trigger. Slide the knob to the end, or tap twice
- * (keyboard: Enter twice): the first tap only arms it and says so. Same chunky look as OpenRow.
+ * An action that one stray tap must not trigger. It reads as a track, not a button: a knob at the
+ * left (it can carry the person's avatar), arrows on the track showing which way to go, and a trail that fills in behind
+ * the knob as it moves. Past the end mark the track turns green (“Release to confirm”).
+ * Without dragging: tap twice (keyboard: Enter twice); the first tap only arms it and says so.
  */
 export function SlideToConfirm({
   title,
   subtitle,
+  knob: rider,
+  onProgress,
   loading = false,
   onConfirm,
 }: SlideToConfirmProps) {
@@ -41,6 +49,7 @@ export function SlideToConfirm({
   const confirm = () => {
     window.clearTimeout(disarm.current);
     setArmed(false);
+    haptic('success');
     onConfirm();
   };
 
@@ -61,6 +70,7 @@ export function SlideToConfirm({
     if (next > 6) d.moved = true;
     setDx(next);
     setProgress(d.max ? next / d.max : 0);
+    onProgress?.(d.max ? next / d.max : 0);
   };
 
   const onPointerEnd = (event: PointerEvent<HTMLButtonElement>) => {
@@ -72,6 +82,7 @@ export function SlideToConfirm({
     skipClick.current = d.moved;
     setDx(0);
     setProgress(0);
+    onProgress?.(0);
     if (done) confirm();
   };
 
@@ -97,27 +108,47 @@ export function SlideToConfirm({
       aria-busy={loading || undefined}
       data-armed={armed || undefined}
       data-dragging={dx > 0 || undefined}
+      data-ready={progress >= COMMIT || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
       onClick={onClick}
-      // The arrow is an image: without this the browser starts dragging the picture instead.
+      // Never let the browser start its own drag (of the row or anything in it).
       onDragStart={(event) => event.preventDefault()}
     >
+      {/* The trail: everything the knob has passed fills in behind it. */}
+      <span
+        className={styles.trail}
+        aria-hidden="true"
+        style={dx ? { width: `calc(var(--knob) + ${dx}px)` } : undefined}
+      />
       <span
         ref={knob}
         className={styles.knob}
         aria-hidden="true"
         style={dx ? { transform: `translateX(${dx}px)` } : undefined}
       >
-        {loading ? <Spinner /> : <Icon name="arrow" />}
+        {loading ? <Spinner /> : rider}
       </span>
       <span className={styles.text} style={progress ? { opacity: 1 - progress } : undefined}>
         <span className={styles.title}>{title}</span>
         <span className={styles.subtitle} aria-live="polite">
           {armed ? ARMED_TEXT : subtitle}
         </span>
+      </span>
+      {/* The arrows sit on the track, ahead of the knob, and point where it should go. */}
+      <span
+        className={styles.arrows}
+        aria-hidden="true"
+        style={progress ? { opacity: 1 - progress } : undefined}
+      >
+        <span>›</span>
+        <span>›</span>
+        <span>›</span>
+      </span>
+      <span className={styles.release} aria-hidden="true">
+        Release to confirm
       </span>
     </button>
   );

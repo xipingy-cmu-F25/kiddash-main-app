@@ -47,6 +47,12 @@ export interface JourneySceneProps {
   /** The parent (traveller) and the child, shown together when the pickup is complete. */
   traveller: { initials: string; avatarUrl?: string | null };
   child: { initials: string; avatarUrl?: string | null };
+  /**
+   * While the parent slides “I’m at school”: how far the slide is, 0 to 1. The traveller rides
+   * the road from where they are to the gate in step with the finger, and the gate wakes up near
+   * the end. Null or 0 when nobody is sliding.
+   */
+  slide?: number | null;
 }
 
 /**
@@ -63,11 +69,19 @@ export function JourneyScene({
   status,
   traveller,
   child,
+  slide,
 }: JourneySceneProps) {
-  const spot = roadPoint(PROGRESS[state]);
+  const sliding = slide != null && slide > 0;
+  const from = PROGRESS[state];
+  const spot = roadPoint(sliding ? from + (1 - from) * slide : from);
   const together = state === 'complete';
   return (
-    <figure className={styles.journey} data-state={state}>
+    <figure
+      className={styles.journey}
+      data-state={state}
+      data-sliding={sliding || undefined}
+      data-nearly={(sliding && slide >= 0.85) || undefined}
+    >
       <figcaption className={styles.caption}>
         <div className={styles.captionText}>
           {etaMinutes != null ? (
@@ -135,7 +149,14 @@ export function JourneyScene({
         </div>
         <span
           className={cx(styles.traveller, together && styles.together)}
-          style={{ '--x': `${spot.left}%`, '--y': `${spot.top}%` } as CSSProperties}
+          style={
+            {
+              '--x': `${spot.left}%`,
+              '--y': `${spot.top}%`,
+              // The pin grows as it nears the gate, so the slide feels like arriving.
+              '--grow': sliding ? 1 + slide * 0.35 : 1,
+            } as CSSProperties
+          }
         >
           <span className={styles.bubble}>
             <Avatar initials={traveller.initials} src={traveller.avatarUrl} size="small" />
