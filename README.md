@@ -7,6 +7,8 @@ Kiddash is a school pickup app with two sides:
 
 This repo is an adaptive mobile web MVP built from our Figma prototype. It runs entirely on a **mocked backend**: there is no real server, database or login. Everything you need to try it is below.
 
+**Want to test it step by step?** Follow [USER_FLOW.md](USER_FLOW.md): every tap for the teacher and the parent, and what you should see after each one.
+
 **Contents:** [1. Operation instructions](#1-operation-instructions) · [2. Technology stack](#2-technology-stack) · [3. Style guide](#3-style-guide) · [4. Limitations](#4-limitations) · [5. For contributors](#5-for-contributors)
 
 ---
@@ -43,9 +45,14 @@ npm install
 
 Stop any of them with `Ctrl + C`.
 
+Two things to get right before you judge the app:
+
+- **On a computer, use the browser's inspector in phone view.** Kiddash is built for a phone and for fingers. In a normal desktop window the layout is too wide and the slide, swipe and wheel gestures don't behave like touch. Open the inspector (**Cmd + Option + I** on a Mac, **Ctrl + Shift + I** on Windows), turn on the device toolbar (**Cmd + Shift + M** / **Ctrl + Shift + M**), pick a phone size and reload.
+- **A phone and a computer (or two phones) share data only through `npm run demo`.** Start it once on the computer, then open an address **it** prints on every device: `https://localhost:5173` on that computer, the **Network** address on phones and other computers on the same Wi-Fi. A page opened from `npm run dev`, or from a different run, keeps its own separate data.
+
 ### 1.4 Run the two-phone demo (`npm run demo`)
 
-This is how we present Kiddash: one phone is the teacher and the other is a parent. The laptop holds the one shared copy of the data, so whatever happens on one phone shows up on the other within a second.
+This is how we present Kiddash: one phone is the teacher and the other is a parent. A computer can stand in for either phone (open `https://localhost:5173` on it, in phone view). The laptop holds the one shared copy of the data, so whatever happens on one phone shows up on the other within a second.
 
 1. On the laptop, run `npm run demo`. Leave it running.
 2. It prints a **Network** address such as `https://192.168.1.20:5173`. Open that address on **both** phones.
@@ -54,15 +61,15 @@ This is how we present Kiddash: one phone is the teacher and the other is a pare
    - Phone 1: choose **Teacher** (Ms. Chen) and press **Continue**.
    - Phone 2: choose **Parent**, pick a family (for example **David Han**) and press **Continue**. There are no passwords.
 5. Open **`/dev`** (the **Demo director**) on either phone or on the laptop. Check that the chip says **Connected to the laptop**, then tap **Reset to the official demo**.
-6. Follow the script in [docs/demo-scenario.md](docs/demo-scenario.md). The director has one button for each step that needs one: jump the clock to dismissal or 3:35 PM, add 5 minutes, or make a late parent "enter the school zone".
+6. Follow the steps in [USER_FLOW.md](USER_FLOW.md) (what to tap and what you should see). The reasoning behind each step is in [docs/demo-scenario.md](docs/demo-scenario.md). The director has one button for each step that needs one: jump the clock to dismissal or 3:35 PM, add 5 minutes, or make a late parent "enter the school zone".
 
 **A short version of the story:**
 
 1. The teacher publishes today's dismissal update. Parents get a pop-up when they sign in.
 2. Two parents send **Running late** updates. One gives a time (3:35 PM), and one isn't sure.
-3. At dismissal, regular parents tap **I'm at school**. That puts them in the teacher's **Arrived** list and shows their pickup code. The teacher scans the code and confirms the handoff.
+3. At dismissal, regular parents slide **I'm at school**. That puts them in the teacher's **Arrived** list and shows their pickup code. The teacher scans the code and confirms the handoff.
 4. At 3:35 PM the late family's card **rings** on the teacher's phone (on screen only). The teacher swipes it: right for "I'm ready", left for "5 more minutes", which messages the parent.
-5. The "not sure" parent enters the school zone and their card rings. They tap **I'm at school**, and the handoff finishes as usual.
+5. The "not sure" parent enters the school zone and their card rings. They slide **I'm at school**, and the handoff finishes as usual.
 
 **If the phones don't stay in sync:**
 
@@ -83,7 +90,7 @@ This is how we present Kiddash: one phone is the teacher and the other is a pare
 
 ### 1.6 Testing the camera scanner on one phone
 
-Browsers only allow the camera over HTTPS. Run `npm run dev:https` and open the printed **Network** address on a phone. Accept the certificate warning once. The teacher's scan screen also has a **Use demo pass** button, so you can run the demo without pointing a camera at another phone.
+Browsers only allow the camera over HTTPS. Run `npm run dev:https` and open the printed **Network** address on a phone. Accept the certificate warning once. The teacher's scan screen also has a **Use demo code for Justin** button, so you can run the demo without pointing a camera at another phone (it works for Justin H. only, so sign the parent in as David Han).
 
 ### 1.7 If installing or starting fails
 
@@ -140,7 +147,7 @@ Kiddash is a prototype for demonstrating the pickup flow. It is **not ready for 
 
 - **No real backend.** All data lives in the browser (`localStorage`). In the two-phone demo it lives in the laptop's memory and is **lost when `npm run demo` stops**. Nothing is saved to a server.
 - **No real sign-in.** The start page lets anyone act as the teacher or any demo parent, with no password or account.
-- **No push notifications.** The parent's "New from Ms. Chen" pop-up only shows when the app is open, after sign-in. The phone never vibrates or plays a sound: a "ringing" late card is an on-screen bounce and glow only.
+- **No push notifications.** The parent's "New from Ms. Chen" pop-up only shows when the app is open, after sign-in. A "ringing" late card is an on-screen bounce and glow only, with no sound. The only vibration is a short buzz on the teacher's phone when a code is scanned or a handoff is confirmed, and only on Android (iPhone browsers don't allow it).
 - **No real location.** The school zone for "not sure" late parents is not a GPS geofence. The presenter fires it from the Demo director. The older "share my location on the way" trip screens use simulated movement and are not part of the demo path.
 - **Simulated time.** The app runs on a demo clock that starts at 2:50 PM and can be jumped from `/dev`. It is not your phone's real time.
 - **Simulated offline mode and errors.** "Offline", "location denied", "summary unavailable" and "pass expired" are switches in `/dev?tools=all`. They aren't detected from the real device.
@@ -159,7 +166,7 @@ All demo data is built in [`kiddash-mock-backend/src/seed.js`](kiddash-mock-back
 - **Parent accounts** on the start page: **David Han, Jordan Kim, Alex Li, Raj Patel** (regular pickups), **Elena Rossi** (late at a set time) and **Claire Martin** (late, not sure when).
 - **Pickup codes** are generated from the seed and are not secure. Anyone who sees a code could copy it.
 - **Message templates** are fixed: the dismissal update, the teacher's preset replies, and the "5 more minutes" message.
-- **People are made up.** Names are invented, and avatars show initials instead of photos.
+- **People are made up.** Names are invented. Every portrait is an AI-generated face, not a real person: four come from our Figma file and the rest from Generated Photos, which allows non-commercial use with the credit shown on the start page (see [`public/portraits/README.md`](public/portraits/README.md)).
 
 ---
 
@@ -170,7 +177,8 @@ Read [CLAUDE.md](CLAUDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changi
 - [docs/product-spec.md](docs/product-spec.md): screens, routes, copy and safety rules
 - [docs/design-system.md](docs/design-system.md): tokens and components
 - [docs/mock-api.md](docs/mock-api.md): how to read and change data
-- [docs/demo-scenario.md](docs/demo-scenario.md): the official two-phone demo
+- [USER_FLOW.md](USER_FLOW.md): the step-by-step test script for the demo
+- [docs/demo-scenario.md](docs/demo-scenario.md): the official two-phone demo and why each step is there
 - [docs/roadmap.md](docs/roadmap.md): milestones
 - [docs/open-questions.md](docs/open-questions.md): open decisions and the defaults in use
 
