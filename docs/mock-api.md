@@ -52,7 +52,7 @@ The backend is plain JS. Add `src/api/types.ts` with the TypeScript types in §4
 | T15 | `getConversations()` | `atAGlance {changeCount, sinceLabel}`, `classes[]`, `pickupConversations[]` |
 | T16, T18, T22–T24 | `getConversation(id, { markAsRead = true })` | `ConversationView` with `messages[]`, `plan` |
 | composer | `sendMessage(conversationId, text)` | `MessageView` |
-| T19 → T20 / T09 → T10 | `replyToArrival(studentId, { type: 'ready' } \| { type: 'wait', minutes: 2 \| 5, text? })` | `{ trip, message, notified }` |
+| T19 → T20 / T09 → T10 | `replyToArrival(studentId, { type: 'ready' } \| { type: 'wait', minutes, text? })` | `{ trip, message, notified }` |
 | T17, E09 | `getPickupSummary(classId?)` (~1.2 s) | `{ updatedLabel, items[] {title, detail, source{label, conversationId, messageId}}, disclaimer }` |
 | T05 | `scanPass(codeOrQr)` | `{ result: 'verified' \| 'expired' \| 'already_picked_up' \| 'invalid' \| 'not_approved', verificationId?, student, guardian, pickup? }` |
 | T05a → T06 / T08 | `confirmIdentity(verificationId, matches: boolean)` | matched → `{status:'matched'}`; mismatch → `{status:'mismatch', office, guidance}` |
@@ -170,7 +170,7 @@ No server and no database: all data lives in one `localStorage` key, `kiddash:mo
 | `demo.html` | Debug console for clicking through both roles; exposes the API as `window.kiddash` |
 | `test/smoke.mjs` | `npm test` runs the full teacher and parent flows and checks the numbers |
 
-- **Seed data** matches Figma: Grade 2 with Ms. Chen (20 children), Justin H. and David Han, 12 picked up and 8 remaining, 3 families at the North gate (Justin 3:12, Noah 3:13, Emma 3:14 PM), Sofia's mom 20 minutes late, Noah's blue coat. All people and the school are fictional.
+- **Seed data** matches Figma: Grade 2 with Ms. Chen (20 children), Justin H. and David Han, 12 picked up and 8 remaining, 3 families at the North gate (Justin 3:12, Noah 3:13, Emma 3:14 PM), Sofia's mom 20 minutes late, Noah's blue coat. All people and the school are fictional. Justin, Sofia, Noah and David have an `avatarUrl` (`/portraits/<name>.jpg`, the four fictional Figma portraits served from the app's `public/portraits/`); everyone else has `null` and shows initials. `SCHEMA_VERSION` in `seed.js` is bumped whenever the seed changes so browsers re-seed.
 - **Demo clock** starts at **3:14 PM** on every reset, then moves with real time (`dev.advanceClock` jumps it).
 - **Two tabs:** open teacher screens in one tab and parent screens in another. Both read the same `localStorage`, and `subscribe` fires when the other tab changes something, so a parent tapping “I’m at the North gate” shows up on the teacher's board right away.
 - **Serving `demo.html` on its own:** browsers block ES modules on `file://`, so serve the folder over HTTP (`npx serve` or `python3 -m http.server`). The Vite dev server handles this for the app.

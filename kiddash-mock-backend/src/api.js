@@ -4,7 +4,7 @@
 
 import { createStore } from './store.js';
 import { SCENARIOS, at } from './seed.js';
-import { formatTime, formatRelative, formatDayTime } from './format.js';
+import { formatTime, formatRelative, formatDayTime, formatDuration } from './format.js';
 
 export class ApiError extends Error {
   constructor(code, message, details = {}) {
@@ -334,7 +334,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
 
     /**
      * T19 → T20 ("Ready →") or T09 → T10 ("← Wait").
-     * reply: { type: 'ready' } or { type: 'wait', minutes: 2 | 5, text? }
+     * reply: { type: 'ready' } or { type: 'wait', minutes, text? }
      */
     replyToArrival: (studentId, reply = { type: 'ready' }) => call(() => {
       const trip = activeTrip(studentId);
@@ -440,7 +440,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         const c = m.pickupChange;
         return {
           student: studentView(stu), type: c.type,
-          title: `${stu.displayName} · ${c.type === 'late' ? `${c.minutes} minutes late` : c.title}`,
+          title: `${stu.displayName} · ${c.type === 'late' ? `${formatDuration(c.minutes)} late` : c.title}`,
           detail: c.type === 'late' ? `${g.firstName} will arrive at about ${formatTime(c.expectedAt)}.` : c.detail,
           source: { messageId: m.id, conversationId: conv.id, senderName: g.firstName, timeLabel: formatTime(m.sentAt), label: `Source: ${g.firstName} · ${formatTime(m.sentAt)}` },
         };
@@ -576,7 +576,7 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
     sendLateUpdate: (studentId, minutes = 20) => {
       const stu = myStudent(studentId);
       const expectedAt = new Date(Date.parse(stu.plan.scheduledAt) + minutes * 60000).toISOString();
-      const text = `I’ll be ${minutes} minutes late today. I expect to arrive at ${formatTime(expectedAt)}.`;
+      const text = `I’ll be ${formatDuration(minutes)} late today. I expect to arrive at ${formatTime(expectedAt)}.`;
       return postMessage(privateConv(stu.id).id, guardianId, text, { pickupChange: { type: 'late', minutes, expectedAt } });
     },
 

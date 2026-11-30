@@ -272,7 +272,7 @@ export interface ActivityEvent {
 }
 
 export type ArrivalReply =
-  { type: 'ready'; text?: string } | { type: 'wait'; minutes: 2 | 5; text?: string };
+  { type: 'ready'; text?: string } | { type: 'wait'; minutes: number; text?: string };
 
 export interface TeacherApi {
   me(): Promise<StaffMe>;

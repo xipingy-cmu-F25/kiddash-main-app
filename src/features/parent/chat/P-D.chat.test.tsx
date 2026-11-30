@@ -50,7 +50,8 @@ describe('P-D · Messages and late update', () => {
   it('P22 when a trip is active', async () => {
     await api.parent.startTrip(undefined, { mode: 'manual' });
     renderApp('/parent/late');
-    await userEvent.click(await screen.findByRole('radio', { name: '10 min' }));
+    (await screen.findByRole('spinbutton', { name: 'Minutes' })).focus();
+    await userEvent.keyboard('{PageDown}{PageDown}');
     await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
     expect(await screen.findByText('Your pickup trip is still active.')).toBeInTheDocument();
     expect(screen.getByText(/I’ll be 10 minutes late today/)).toBeInTheDocument();

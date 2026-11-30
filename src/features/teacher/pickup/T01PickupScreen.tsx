@@ -17,6 +17,7 @@ import {
 import { T10WaitSentSheet } from '../respond/T10WaitSentSheet';
 import { T19ApproachingSheet } from '../respond/T19ApproachingSheet';
 import { T07HandoffComplete } from '../scan/T07HandoffComplete';
+import { readRespondRequest } from '../shared/respondRequest';
 import { readPickupFlash } from '../shared/pickupFlash';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
@@ -38,6 +39,18 @@ export function T01PickupScreen() {
   const board = useApi(() => api.teacher.getPickupBoard(classId), [classId]);
   const [query, setQuery] = useState('');
   const [responding, setResponding] = useState<AttentionItem | null>(null);
+  const [handledRequest, setHandledRequest] = useState<string | null>(null);
+
+  // “Reply →” on the arrival alert (shown on other tabs) lands here and opens the same sheet as
+  // tapping the card. Handled once per navigation, while rendering, so no effect is needed.
+  const requested = readRespondRequest(location.state);
+  if (requested && handledRequest !== location.key && board.data) {
+    setHandledRequest(location.key);
+    const item = board.data.attention.find(
+      (a) => a.student.id === requested && a.kind !== 'message',
+    );
+    if (item) setResponding(item);
+  }
 
   const clearFlash = () => navigate('.', { replace: true, state: null });
 

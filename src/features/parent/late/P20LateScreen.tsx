@@ -4,24 +4,21 @@ import type { MessageView, ParentToday } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { PinnedAction } from '../../../app/AppShell';
 import {
+  DurationPicker,
   Icon,
   MessageBubble,
   Notice,
   OpenRow,
-  SegmentedControl,
   TextLink,
 } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
+import { waitLength } from '../../shared/duration';
 import styles from '../../shared/screen.module.css';
 import { ChildCard } from '../shared/ChildCard';
 import parent from '../shared/parent.module.css';
 
-type Minutes = '10' | '20' | '30';
-const OPTIONS = [
-  { value: '10' as const, label: '10 min' },
-  { value: '20' as const, label: '20 min' },
-  { value: '30' as const, label: '30 min' },
-];
+/** The wheels start on Figma's default choice (open-questions Q20). */
+const DEFAULT_MINUTES = 20;
 
 type Result =
   | { kind: 'sent'; message: MessageView; tripActive: boolean }
@@ -42,7 +39,7 @@ export function P20LateScreen() {
 }
 
 function LateUpdate({ today }: { today: ParentToday }) {
-  const [minutes, setMinutes] = useState<Minutes>('20');
+  const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -171,7 +168,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
 
   // Preview only: the backend writes the real message with the same arithmetic.
   const expected = formatTime(
-    new Date(Date.parse(plan.scheduledAt) + Number(minutes) * 60000).toISOString(),
+    new Date(Date.parse(plan.scheduledAt) + minutes * 60000).toISOString(),
   );
   return (
     <>
@@ -188,12 +185,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
             {plan.gate}
           </p>
         </div>
-        <SegmentedControl
-          label="How much later?"
-          options={OPTIONS}
-          value={minutes}
-          onChange={setMinutes}
-        />
+        <DurationPicker label="How much later?" value={minutes} onChange={setMinutes} />
         <p className={parent.preview} aria-label={`New time ${expected}`}>
           <span className={styles.muted}>{plan.scheduledLabel}</span>
           <Icon name="arrow" />
@@ -204,7 +196,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
             Message
           </h2>
           <MessageBubble sender="You" outgoing>
-            I’ll be {minutes} minutes late today. I expect to arrive at {expected}.
+            I’ll be {waitLength(minutes)} late today. I expect to arrive at {expected}.
           </MessageBubble>
         </section>
         {error && <Notice tone="warning" role="alert" title={error} />}
@@ -214,7 +206,10 @@ function LateUpdate({ today }: { today: ParentToday }) {
           title="Send update"
           subtitle={`Only ${teacher.name} gets this`}
           loading={busy}
-          onClick={() => void attempt(() => api.parent.sendLateUpdate(undefined, Number(minutes)))}
+          onClick={() => {
+            if (minutes === 0) setError('Choose how much later you’ll be.');
+            else void attempt(() => api.parent.sendLateUpdate(undefined, minutes));
+          }}
         />
       </PinnedAction>
     </>

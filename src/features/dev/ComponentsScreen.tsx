@@ -30,6 +30,7 @@ import {
   PickupPass,
   Scanner,
   SearchField,
+  DurationPicker,
   SegmentedControl,
   Skeleton,
   SummaryCard,
@@ -122,6 +123,7 @@ export function ComponentsScreen() {
   const [journey, setJourney] = useState<JourneyState>('moving');
   const [query, setQuery] = useState('Jus');
   const [draft, setDraft] = useState('I’ll be 20 minutes late today.');
+  const [wait, setWait] = useState(10);
   const [sheet, setSheet] = useState(false);
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
   const [sheetOpen, setSheetOpen] = useState(true);
@@ -349,6 +351,10 @@ export function ComponentsScreen() {
       <Specimen name="Skeleton">
         <Skeleton inline shapes={['tile', 'tile', 'tile']} label="Loading counts" />
         <Skeleton shapes={['title', 'card', 'row', 'row']} label="Loading list" />
+      </Specimen>
+
+      <Specimen name="DurationPicker">
+        <DurationPicker label="How much more time?" value={wait} onChange={setWait} />
       </Specimen>
 
       <Specimen name="SegmentedControl · MenuButton">

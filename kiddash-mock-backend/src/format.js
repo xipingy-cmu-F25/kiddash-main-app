@@ -23,3 +23,12 @@ export function formatRelative(iso, nowIso) {
   if (mins < 60) return `${mins} min ago`;
   return formatTime(iso);
 }
+
+/** "20 minutes", "1 hour", "1 hour 15 minutes" (late updates). */
+export function formatDuration(totalMinutes) {
+  const unit = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (!hours) return unit(minutes, 'minute');
+  return minutes ? `${unit(hours, 'hour')} ${unit(minutes, 'minute')}` : unit(hours, 'hour');
+}

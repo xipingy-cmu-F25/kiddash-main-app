@@ -279,7 +279,19 @@ export function T05ScanScreen() {
             <h1 className={styles.heading}>Let’s check with school</h1>
             <p className={styles.lead}>This person doesn’t match the pickup pass.</p>
           </div>
-          <Notice tone="warning" title={step.guidance} />
+          {/* Child + guardian stay together on screen while the school checks (product-spec §2.3). */}
+          <div className={styles.card}>
+            <Chip>Pickup pass verified</Chip>
+            <IdentityPair
+              student={studentSummary(step.scan.student)}
+              guardian={guardianSummary(step.scan.guardian)}
+            />
+            <p className={styles.caption}>{step.guidance}</p>
+          </div>
+          <Notice tone="warning" title={`Keep ${step.scan.student.firstName} with you`}>
+            Ask the school office to verify this person before releasing{' '}
+            {step.scan.student.firstName}.
+          </Notice>
           <div className={styles.actions}>
             {step.office && (
               <Button

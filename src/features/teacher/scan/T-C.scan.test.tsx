@@ -69,6 +69,11 @@ describe('T-C · Scan and handoff', () => {
       await screen.findByRole('heading', { name: 'Let’s check with school' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Keep Justin with you while the school checks.')).toBeInTheDocument();
+    // The child and the guardian on the pass stay on screen together while the school checks.
+    expect(screen.getByText('Justin H.')).toBeInTheDocument();
+    expect(screen.getByText('David Han')).toBeInTheDocument();
+    expect(screen.getByText('Dad · Authorized')).toBeInTheDocument();
+    expect(screen.getByText('Keep Justin with you')).toBeInTheDocument();
     expect(screen.getByText('Pickup has not been recorded.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Contact school office' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Confirm handoff' })).toBeNull();

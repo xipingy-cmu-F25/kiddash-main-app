@@ -49,33 +49,51 @@ describe('T-B · Arrival replies', () => {
     expect(screen.getByText('I’m at the North gate.')).toBeInTheDocument();
     const reply = screen.getByRole('textbox', { name: 'Your reply' });
     expect(reply).toHaveValue(
-      'Justin isn’t quite ready. Please wait at the North gate — I need about 5 more minutes.',
+      'Justin isn’t quite ready. Please wait at the North gate — I need about 10 more minutes.',
     );
-    expect(screen.getByRole('radio', { name: '5 minutes' })).toHaveAttribute(
-      'aria-checked',
-      'true',
+    expect(screen.getByRole('spinbutton', { name: 'Hours' })).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByRole('spinbutton', { name: 'Minutes' })).toHaveAttribute(
+      'aria-valuenow',
+      '10',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Send update' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/teacher'));
     const sheet = await screen.findByRole('dialog', { name: 'A little more time.' });
     expect(
-      within(sheet).getByText('David has been notified. Please wait about 5 minutes.'),
+      within(sheet).getByText('David has been notified. Please wait about 10 minutes.'),
     ).toBeInTheDocument();
     const conversation = await api.teacher.getConversation('conv_justin', { markAsRead: false });
-    expect(conversation.messages.at(-1)?.text).toContain('about 5 more minutes');
+    expect(conversation.messages.at(-1)?.text).toContain('about 10 more minutes');
   });
 
-  it('T09 2 minutes updates the suggested reply; “Write a different reply” clears it', async () => {
+  it('T09 the wheels update the suggested reply; “Write a different reply” clears it', async () => {
     renderApp('/teacher/respond/stu_justin/wait');
     const reply = await screen.findByRole('textbox', { name: 'Your reply' });
-    await userEvent.click(screen.getByRole('radio', { name: '2 minutes' }));
+    screen.getByRole('spinbutton', { name: 'Minutes' }).focus();
+    await userEvent.keyboard('{PageUp}');
     expect(reply).toHaveValue(
-      'Justin isn’t quite ready. Please wait at the North gate — I need about 2 more minutes.',
+      'Justin isn’t quite ready. Please wait at the North gate — I need about 15 more minutes.',
+    );
+    screen.getByRole('spinbutton', { name: 'Hours' }).focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(reply).toHaveValue(
+      'Justin isn’t quite ready. Please wait at the North gate — I need about 1 hour 15 more minutes.',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Write a different reply' }));
     expect(reply).toHaveValue('');
     expect(reply).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Send update' }));
     expect(screen.getByText('Write a reply before sending.')).toBeInTheDocument();
+  });
+
+  it('T09 does not send a wait of 0 minutes', async () => {
+    renderApp('/teacher/respond/stu_justin/wait');
+    await screen.findByRole('textbox', { name: 'Your reply' });
+    screen.getByRole('spinbutton', { name: 'Minutes' }).focus();
+    await userEvent.keyboard('{Home}');
+    await userEvent.click(screen.getByRole('button', { name: 'Send update' }));
+    expect(screen.getByText('Choose how much more time you need.')).toBeInTheDocument();
+    const details = await api.teacher.getStudent('stu_justin');
+    expect(details.trip?.teacherReply ?? null).toBeNull();
   });
 });

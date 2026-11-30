@@ -1,0 +1,97 @@
+.field {
+  --row: var(--kd-control-height-compact);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--kd-space-8);
+}
+
+.label {
+  margin: 0;
+  font-size: var(--kd-text-caption-size);
+  line-height: var(--kd-text-caption-lh);
+  font-weight: var(--kd-weight-bold);
+}
+
+.picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--kd-space-4) var(--kd-space-16);
+  border-radius: var(--kd-radius-24);
+  background: var(--kd-surface-subtle);
+}
+
+/* The selected row sits on this band; the wheels scroll over it. */
+.band {
+  position: absolute;
+  inset-inline: var(--kd-space-8);
+  top: 50%;
+  height: var(--row);
+  transform: translateY(-50%);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-mist);
+  box-shadow: var(--kd-raised-small);
+  pointer-events: none;
+}
+
+.column {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--kd-space-8);
+}
+
+.wheel {
+  height: calc(var(--row) * 3);
+  padding-block: var(--row);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: var(--kd-radius-16);
+  mask-image: linear-gradient(transparent, black 35%, black 65%, transparent);
+  cursor: grab;
+}
+
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+
+/* The wheel fades at its edges, so the focus ring goes on the column around it. */
+.wheel:focus-visible {
+  outline: none;
+}
+
+.column:has(.wheel:focus-visible) {
+  border-radius: var(--kd-radius-16);
+  outline: var(--kd-focus-width) solid var(--kd-focus-color);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--row);
+  scroll-snap-align: center;
+  font-size: var(--kd-text-title-size);
+  line-height: var(--kd-text-title-lh);
+  font-weight: var(--kd-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.row[data-selected] {
+  font-weight: var(--kd-weight-bold);
+}
+
+.unit {
+  font-weight: var(--kd-weight-semibold);
+}
+
+@media (forced-colors: active) {
+  .band {
+    border: calc(var(--kd-hairline) * 2) solid Highlight;
+  }
+}

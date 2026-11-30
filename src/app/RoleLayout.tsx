@@ -8,6 +8,9 @@ import {
   type ParentTab,
   type TeacherTab,
 } from '../components';
+import { useParentUnread } from '../features/parent/shared/useParentUnread';
+import { ArrivalAlert } from '../features/teacher/shared/ArrivalAlert';
+import { useTeacherActivity } from '../features/teacher/shared/useTeacherActivity';
 import { AppShell } from './AppShell';
 import type { RouteSpec } from './routes';
 import { clearSession } from './session';
@@ -78,6 +81,7 @@ function ParentHeaderControls() {
 function TeacherShell() {
   const route = useCurrentRoute();
   const tab = route?.nav as TeacherTab | null | undefined;
+  const activity = useTeacherActivity(route?.path === '/teacher');
   return (
     <AppShell
       header={
@@ -87,14 +91,24 @@ function TeacherShell() {
           trailing={tab ? <TeacherHeaderControls /> : undefined}
         />
       }
-      nav={tab ? <TeacherNav current={tab} /> : undefined}
+      nav={
+        tab ? (
+          <>
+            <ArrivalAlert arrivals={activity.newArrivals} onDismiss={activity.acknowledge} />
+            <TeacherNav current={tab} badges={activity.badges} />
+          </>
+        ) : undefined
+      }
     >
       <Outlet />
     </AppShell>
   );
 }
 
-/** Wraps every /teacher/* route: header (“TEACHER” menu, Demo badge), content, TeacherNav. */
+/**
+ * Wraps every /teacher/* route: header (“TEACHER” menu, Demo badge), content, TeacherNav with
+ * counts, and the arrival alert shown on every tab except the Pickup board.
+ */
 export function TeacherLayout() {
   return (
     <TeacherClassProvider>
@@ -107,6 +121,7 @@ export function TeacherLayout() {
 export function ParentLayout() {
   const route = useCurrentRoute();
   const tab = route?.nav as ParentTab | null | undefined;
+  const badges = useParentUnread();
   return (
     <AppShell
       header={
@@ -116,7 +131,7 @@ export function ParentLayout() {
           trailing={tab ? <ParentHeaderControls /> : undefined}
         />
       }
-      nav={tab ? <ParentNav current={tab} /> : undefined}
+      nav={tab ? <ParentNav current={tab} badges={badges} /> : undefined}
     >
       <Outlet />
     </AppShell>

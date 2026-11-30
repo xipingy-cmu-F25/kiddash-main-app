@@ -2,7 +2,9 @@
 // Every name, time and count here mirrors the Figma screens (T01–T24, P01–P27, E01–E10).
 // All people and the school are fictional demo data.
 
-export const SCHEMA_VERSION = 1;
+// Bump when the seed's shape or content changes, so browsers holding an older copy re-seed.
+// 2: portraits (avatarUrl) for Justin, Sofia, Noah and David.
+export const SCHEMA_VERSION = 2;
 
 /** Today's date at a local "HH:MM" time, as an ISO string. */
 export function at(hhmm, base = new Date(), dayOffset = 0) {
@@ -14,6 +16,15 @@ export function at(hhmm, base = new Date(), dayOffset = 0) {
 }
 
 const initials = (first, last) => (first[0] + last[0]).toUpperCase();
+
+// The four fictional portraits from the Figma file (public/portraits/ in the app).
+// Paths are relative to the app's base URL. Everyone else has no photo and shows initials.
+const PORTRAITS = {
+  stu_justin: '/portraits/justin.jpg',
+  stu_sofia: '/portraits/sofia.jpg',
+  stu_noah: '/portraits/noah.jpg',
+  g_david_han: '/portraits/david.jpg',
+};
 
 // [first, last, location, guardians[[first,last,relation]], pickedUpAt?]
 const GRADE_2 = [
@@ -92,7 +103,7 @@ function baseSeed(now) {
       lastName: last,
       displayName: `${first} ${last[0]}.`,
       initials: initials(first, last),
-      avatarUrl: null,
+      avatarUrl: PORTRAITS[sid] ?? null,
       classId: 'cls_g2',
       familyId,
       guardianIds,
@@ -111,7 +122,7 @@ function baseSeed(now) {
         familyId,
         studentIds: [sid],
         approvedFor: [sid],
-        avatarUrl: null,
+        avatarUrl: PORTRAITS[guardianIds[i]] ?? null,
       });
     });
     // Private pickup conversation, one per family.
