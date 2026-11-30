@@ -7,10 +7,13 @@ function BottomNav<T extends string>({
   label,
   items,
   current,
+  dots,
 }: {
   label: string;
   items: NavItem<T>[];
   current: T;
+  /** Tabs with something unread get a dot (and “, unread” for screen readers). */
+  dots?: Partial<Record<T, boolean>>;
 }) {
   return (
     <nav className={styles.nav} aria-label={label}>
@@ -25,8 +28,12 @@ function BottomNav<T extends string>({
           >
             <span className={styles.glyph}>
               <Icon name={item.icon} muted={!selected} />
+              {dots?.[item.tab] && <span className={styles.dot} aria-hidden="true" />}
             </span>
-            <span>{item.tab}</span>
+            <span>
+              {item.tab}
+              {dots?.[item.tab] && <span className={styles.srOnly}>, unread</span>}
+            </span>
           </Link>
         );
       })}
@@ -39,7 +46,14 @@ export function TeacherNav({ current }: { current: TeacherTab }) {
   return <BottomNav label="Teacher navigation" items={TEACHER_NAV} current={current} />;
 }
 
-/** Pickup · Chat · My code. */
-export function ParentNav({ current }: { current: ParentTab }) {
-  return <BottomNav label="Parent navigation" items={PARENT_NAV} current={current} />;
+/** Pickup · Chat. */
+export function ParentNav({ current, chatUnread }: { current: ParentTab; chatUnread?: boolean }) {
+  return (
+    <BottomNav
+      label="Parent navigation"
+      items={PARENT_NAV}
+      current={current}
+      dots={{ Chat: chatUnread }}
+    />
+  );
 }

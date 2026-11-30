@@ -52,7 +52,7 @@ These apply to every screen. A PR that breaks one is not mergeable.
 | Role | Bottom nav (fixed order) | Header right |
 |---|---|---|
 | Teacher | **Map · Pickup · Chat · Alerts** (Pickup is home) | “TEACHER” account menu (Sign out) + “Demo” badge. No class switcher: the demo teacher always sees Grade 2 (removed for the demo, Xiping 2026-11-29) |
-| Parent | **Pickup · Chat · My code** (Pickup is home) | “PARENT” label |
+| Parent | **Pickup · Chat** (Pickup is home; the “My code” tab was removed 2026-11-30, see §5.3) | “PARENT” label |
 
 Full-screen focused flows (scanner T05–T08, trip setup P02, end trip P15) hide the bottom nav and show a Close (×) that returns to where the user came from, at the same list position.
 
@@ -87,7 +87,7 @@ Routes are the contract between people building different screens. Do not rename
 | `/parent/trip/options` | P13 (sharing) / P14 (manual) | Pickup |
 | `/parent/trip/end` | P15 | (nav hidden) |
 | `/parent/late` | P20 → P21 / P22, P26 | Pickup |
-| `/parent/pass` | P08, P25, P27/E07 | My code |
+| `/parent/pass` | P08, P25, P27/E07 | Pickup |
 | `/parent/chat` | P17 | Chat |
 | `/parent/chat/:conversationId` | P18 (class), P19 (private), E10 | Chat |
 | `/parent/history` | P23 | Pickup |
@@ -224,7 +224,9 @@ The teacher's exact reply text (`latestTeacherMessage`) is always shown with “
 - **P13 · Trip options / sharing on** F(108-2674) and **P14 · manual** F(108-2746) — `/parent/trip/options`: “This pickup. Justin H. · Trip active”, sharing status, “Message Ms. Chen”, “Pickup history”, and an **End trip** action.
 - **P15 · End trip confirmation** — F(94-2615): “End this pickup trip? Justin H. is still at school. Location sharing will stop and Ms. Chen will see that your arrival request has ended. Justin stays on the school’s remaining list.” Safe first action “Keep trip active”; “End trip” → `endTrip()` → P16.
 
-### 5.3 Pickup pass — `/parent/pass` (My code tab)
+### 5.3 Pickup pass — `/parent/pass` (opens after “I’m at school”)
+
+- **No “My code” tab** (Xiping, 2026-11-30). The code exists only after the parent taps **I’m at school**, which also puts the family in Arrived; that tap opens this screen. Opened before check-in, it shows “Your pickup code. It shows when you’re at school.” with an **I’m at school** row (guessed copy, open-questions Q27 note). Late families check in the same way: a late time or school-zone trigger only rings the teacher's card. After the handoff the screen returns to the Pickup tab.
 
 - **P08 · Pickup pass** — F(94-1797): “Your pickup pass. Justin H. · Today · North gate”, QR (from `qrPayload`), “David Han · Dad · On Justin’s approved pickup list”, “Show this to the teacher. Pickup is recorded only after the teacher confirms the handoff.” Status line reflects the journey (“Ms. Chen is bringing Justin”).
 - Expired → **P27 / E07 · Refresh pickup pass** F(168-3657): “Let’s get a new pass. Justin’s approved pickup details haven’t changed.” → `refreshPass()`.

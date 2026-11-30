@@ -11,8 +11,17 @@ import type { KiddashApi } from './types';
 
 export { ApiError, formatTime, formatRelative, formatDayTime };
 
-/** Teacher = Ms. Chen (staff_chen), parent = David Han (g_david_han). */
-export const api: KiddashApi = createKiddashApi() as unknown as KiddashApi;
+/**
+ * `npm run demo`: the two-phone demo. Both phones share one database on the laptop's demo
+ * server (docs/demo-scenario.md §1). Otherwise each browser keeps its own copy.
+ */
+export const DEMO_SERVER = import.meta.env.MODE === 'demo';
+
+/** Teacher = Ms. Chen (staff_chen); parent = the demo account this phone signed in as. */
+export const api: KiddashApi = createKiddashApi({
+  scenario: 'official-demo',
+  remote: DEMO_SERVER ? { baseUrl: '/demo-api' } : undefined,
+}) as unknown as KiddashApi;
 
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;

@@ -33,6 +33,14 @@
   background: var(--kd-remaining);
 }
 
+.notArrived {
+  background: var(--kd-surface-subtle);
+}
+
+.arrived {
+  background: var(--kd-honey);
+}
+
 .count {
   font-size: var(--kd-text-count-size);
   line-height: var(--kd-text-count-lh);

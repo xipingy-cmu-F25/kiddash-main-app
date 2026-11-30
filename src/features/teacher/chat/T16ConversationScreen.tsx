@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { Composer, MessageBubble, Notice, TextLink } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
+import chat from './chat.module.css';
 
 /**
  * `/teacher/chat/:conversationId` — T16 · Class chat — F(19-1346), T24 · Grade 1 — F(169-9380),
@@ -18,6 +19,8 @@ export function T16ConversationScreen() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [prefilled, setPrefilled] = useState(false);
 
   const send = async (text: string) => {
     const message = text.trim();
@@ -40,6 +43,15 @@ export function T16ConversationScreen() {
   };
 
   const conversation = state.data;
+  const presets = conversation?.presets ?? null;
+
+  // “Publish today’s dismissal update” on the Pickup tab opens here with the text filled in
+  // (once; Ms. Chen can edit it before sending).
+  if (!prefilled && params.get('preset') === 'dismissal' && presets?.mode === 'fill') {
+    setPrefilled(true);
+    setDraft(presets.replies[0] ?? '');
+  }
+
   const isClass = conversation?.type === 'class';
   const guardian = conversation?.guardians[0];
   const prompt = isClass ? 'Write to the class' : `Message ${guardian?.firstName ?? 'family'}`;
@@ -74,6 +86,21 @@ export function T16ConversationScreen() {
         conversation && (
           <>
             {error && <Notice tone="warning" role="alert" title={error} />}
+            {presets && presets.replies.length > 0 && (
+              <div className={chat.presets} role="group" aria-label={presets.label}>
+                {presets.replies.map((text) => (
+                  <button
+                    key={text}
+                    type="button"
+                    className={chat.preset}
+                    disabled={sending}
+                    onClick={() => (presets.mode === 'send' ? void send(text) : setDraft(text))}
+                  >
+                    {presets.mode === 'fill' ? presets.label : text}
+                  </button>
+                ))}
+              </div>
+            )}
             <Composer
               label={prompt}
               placeholder={`${prompt}…`}
@@ -104,6 +131,12 @@ export function T16ConversationScreen() {
                   {data.student?.status === 'at_school' &&
                     ` · ${data.student.firstName} remains on the school roster.`}
                 </p>
+                {data.late && (
+                  <p className={styles.caption}>
+                    Late pickup · {data.late.expectedLabel} · {data.late.triggerLabel}
+                    {data.late.replied && ' · Replied'}
+                  </p>
+                )}
               </section>
             )}
             {data.type === 'class' && data.classId === 'cls_g2' && (

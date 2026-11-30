@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { api } from '../../../api/client';
@@ -10,32 +10,47 @@ describe('T-A · Pickup board', () => {
     api.dev.setLatency(0);
   });
 
-  it('T01 shows API counts, attention cards and the scan action', async () => {
+  it('T01 shows the queues (API counts), attention cards and the scan action', async () => {
     renderApp('/teacher');
-    expect(await screen.findByRole('button', { name: /2\s*Attention/ })).toHaveAttribute(
+    // Not arrived + Arrived + Picked up = 20 (demo-scenario §5); Arrived is shown first.
+    expect(await screen.findByRole('button', { name: /3\s*Arrived/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    expect(screen.getByRole('button', { name: /5\s*Not arrived/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /12\s*Picked up/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /8\s*Remaining/ })).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Needs attention' });
     expect(within(list).getByText('Justin H.')).toBeInTheDocument();
     expect(within(list).getByText('“I’m at the North gate.”')).toBeInTheDocument();
     expect(within(list).getByText('Sofia R.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '3 at gate →' })).toHaveAttribute(
-      'href',
-      '/teacher/arrivals',
-    );
+    const arrived = screen.getByRole('list', { name: 'Arrived' });
+    expect(
+      within(arrived)
+        .getAllByRole('listitem')
+        .map((r) => r.textContent),
+    ).toEqual([
+      expect.stringContaining('Justin H.David Han · Dad · Waiting since 3:12 PM'),
+      expect.stringContaining('Noah K.'),
+      expect.stringContaining('Emma L.'),
+    ]);
     expect(screen.getByRole('button', { name: 'Scan pickup code' })).toBeInTheDocument();
   });
 
-  it('T01 message card opens the private conversation; count tiles open their lists', async () => {
+  it('T01 message card opens the private conversation; tiles switch the list', async () => {
     const router = renderApp('/teacher');
     await userEvent.click(await screen.findByRole('button', { name: /Sofia R\./ }));
     expect(router.state.location.pathname).toBe('/teacher/chat/conv_sofia');
     await router.navigate('/teacher');
-    await userEvent.click(await screen.findByRole('button', { name: /8\s*Remaining/ }));
-    expect(router.state.location.pathname).toBe('/teacher/remaining');
+    await userEvent.click(await screen.findByRole('button', { name: /5\s*Not arrived/ }));
+    expect(screen.getByRole('heading', { name: 'Not arrived · 5' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Not arrived' })).getAllByRole('link'),
+    ).toHaveLength(5);
+    await userEvent.click(screen.getByRole('button', { name: /12\s*Picked up/ }));
+    expect(screen.getByRole('link', { name: 'Pickup history →' })).toHaveAttribute(
+      'href',
+      '/teacher/history',
+    );
   });
 
   it('T01 search goes to the map search', async () => {
@@ -109,11 +124,62 @@ describe('T-A · Pickup board', () => {
 
   it('keeps the last data and shows the offline chip when a refetch fails', async () => {
     renderApp('/teacher');
-    await screen.findByText('Justin H.');
+    const list = await screen.findByRole('list', { name: 'Needs attention' });
     api.dev.setOffline(true);
     api.dev.simulateApproach('stu_justin', 2); // any change triggers a refetch
     await waitFor(() => expect(screen.getByText(/^Offline/)).toBeInTheDocument());
-    expect(screen.getByText('Justin H.')).toBeInTheDocument();
+    expect(within(list).getByText('Justin H.')).toBeInTheDocument();
     api.dev.setOffline(false);
+  });
+});
+
+describe('T-A · Official demo late items (demo-scenario steps 1, 4, 7)', () => {
+  beforeEach(() => {
+    api.dev.reset('official-demo');
+    api.dev.setLatency(0);
+  });
+
+  it('the empty board offers the dismissal update, filled into the class chat', async () => {
+    const router = renderApp('/teacher');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Publish today’s dismissal update' }),
+    );
+    expect(router.state.location.pathname).toBe('/teacher/chat/conv_cls_g2');
+    expect(
+      await screen.findByDisplayValue(
+        'Today’s dismissal is at 3:15 PM at the North gate. Please have your pickup pass ready.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('a late item stays after a preset reply, rings at its time, and swipes', async () => {
+    api.signInAs('g_elena_rossi');
+    await api.parent.sendLateUpdate(undefined, 20);
+    const router = renderApp('/teacher');
+    await userEvent.click(await screen.findByRole('button', { name: /Sofia R\./ }));
+    expect(router.state.location.pathname).toBe('/teacher/chat/conv_sofia');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Got it, see you at 3:35 PM.' }),
+    );
+    await router.navigate('/teacher');
+    expect(await screen.findByText('Rings at 3:35 PM')).toBeInTheDocument();
+    expect(screen.getByText('Replied')).toBeInTheDocument();
+
+    act(() => api.dev.setClock('15:35'));
+    expect(await screen.findByTestId('late-card-surface')).toHaveAttribute('data-ringing', 'true');
+    // The banner shows on every teacher tab.
+    expect(screen.getAllByText('Sofia R.’s mom is due now · North gate').length).toBeGreaterThan(0);
+
+    await userEvent.click(screen.getByRole('button', { name: '← 5 more minutes' }));
+    expect(await screen.findByText(/Elena Rossi was told/)).toBeInTheDocument();
+    expect(screen.getByText('Rings again at 3:40 PM')).toBeInTheDocument();
+
+    act(() => api.dev.advanceClock(5));
+    const surface = await screen.findByTestId('late-card-surface');
+    fireEvent.pointerDown(surface, { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(surface, { clientX: 110, clientY: 12, pointerId: 1 });
+    fireEvent.pointerUp(surface, { clientX: 110, clientY: 12, pointerId: 1 });
+    expect(await screen.findByText(/Bring Sofia to the gate/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('late-card-surface')).toBeNull());
   });
 });

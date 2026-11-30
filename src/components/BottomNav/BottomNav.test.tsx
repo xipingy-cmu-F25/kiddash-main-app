@@ -13,17 +13,17 @@ describe('TeacherNav / ParentNav', () => {
     expect(links[0]).toHaveAttribute('href', '/teacher/map');
   });
 
-  it('parent: Pickup · Chat · My code', () => {
-    renderWithRouter(<ParentNav current="My code" />);
+  it('parent: Pickup · Chat', () => {
+    renderWithRouter(<ParentNav current="Chat" />);
     const nav = screen.getByRole('navigation', { name: 'Parent navigation' });
     expect(
       within(nav)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Pickup', 'Chat', 'My code']);
+    ).toEqual(['Pickup', 'Chat']);
     expect(within(nav).getByRole('link', { current: 'page' })).toHaveAttribute(
       'href',
-      '/parent/pass',
+      '/parent/chat',
     );
   });
 });

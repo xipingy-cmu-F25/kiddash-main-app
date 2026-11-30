@@ -1,7 +1,8 @@
 import type { IconName } from '../Icon/iconNames';
 
 export type TeacherTab = 'Map' | 'Pickup' | 'Chat' | 'Alerts';
-export type ParentTab = 'Pickup' | 'Chat' | 'My code';
+/** No “My code” tab: the pickup code shows only after “I’m at school” (demo-scenario §5). */
+export type ParentTab = 'Pickup' | 'Chat';
 
 export interface NavItem<T extends string> {
   tab: T;
@@ -20,5 +21,4 @@ export const TEACHER_NAV: NavItem<TeacherTab>[] = [
 export const PARENT_NAV: NavItem<ParentTab>[] = [
   { tab: 'Pickup', icon: 'pickup', to: '/parent' },
   { tab: 'Chat', icon: 'chat', to: '/parent/chat' },
-  { tab: 'My code', icon: 'qr', to: '/parent/pass' },
 ];

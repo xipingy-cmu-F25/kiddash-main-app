@@ -1,0 +1,39 @@
+/* Preset chips above the teacher composer (demo-scenario steps 1 and 4). */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-8);
+  margin-bottom: var(--kd-space-8);
+}
+
+.preset {
+  padding: var(--kd-space-8) var(--kd-space-12);
+  border: var(--kd-outline-bold) solid var(--kd-ink);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-surface);
+  box-shadow: 0 var(--kd-lip) 0 var(--kd-ink);
+  color: var(--kd-ink);
+  font: inherit;
+  font-size: var(--kd-text-caption-size);
+  font-weight: var(--kd-weight-bold);
+  line-height: var(--kd-text-caption-lh);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--kd-press-time) var(--kd-ease);
+}
+
+.preset:active {
+  box-shadow: none;
+  transform: translateY(var(--kd-lip));
+}
+
+.preset:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .preset {
+    border-color: ButtonText;
+  }
+}

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { within, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { api } from '../../../api/client';
@@ -12,20 +12,32 @@ describe('P-A · Pickup journey', () => {
     api.dev.setLatency(0);
   });
 
-  it('P01 shows the start of the journey and links to trip setup', async () => {
+  it('P01 · “I’m at school” checks in with no trip setup and opens the code (demo step 6)', async () => {
     renderApp('/parent');
     expect(await screen.findByRole('heading', { name: 'Time for pickup.' })).toBeInTheDocument();
     expect(screen.getByText('Justin H. · Today, 3:15 PM')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Start today’s pickup/ })).toHaveAttribute(
-      'href',
-      '/parent/trip/start',
-    );
     expect(screen.getByRole('link', { name: 'Running late?' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /pickup pass/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /I’m at school/ }));
+    expect(await screen.findByRole('heading', { name: 'Your pickup pass.' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Back to pickup' }));
+    expect(await screen.findByRole('heading', { name: 'You’re checked in.' })).toBeInTheDocument();
+    expect(screen.getByText('Ms. Chen will bring Justin to the North gate.')).toBeInTheDocument();
+    const board = await api.teacher.getPickupBoard();
+    expect(board.queues.arrived.map((q) => q.student.id)).toContain('stu_justin');
+    expect(board.attention.some((a) => a.student.id === 'stu_justin')).toBe(false);
   });
 
-  it('Task 7: P01 → P02 → P03 shares location only after the parent allows it', async () => {
-    const router = renderApp('/parent');
-    await userEvent.click(await screen.findByRole('link', { name: /Start today’s pickup/ }));
+  it('P01 pops up an unread class announcement until “Later”', async () => {
+    renderApp('/parent');
+    const sheet = await screen.findByRole('dialog', { name: 'New from Ms. Chen' });
+    expect(within(sheet).getByText(/Grade 2 Dismissal/)).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Later' }));
+    expect(await api.parent.getNewAnnouncement()).toBeNull();
+  });
+
+  it('Task 7: P02 → P03 shares location only after the parent allows it', async () => {
+    const router = renderApp('/parent/trip/start');
     expect(
       await screen.findByRole('heading', { name: 'Your trip. Your choice.' }),
     ).toBeInTheDocument();

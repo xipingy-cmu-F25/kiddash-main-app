@@ -29,6 +29,7 @@
 }
 
 .glyph {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--kd-touch-min);
@@ -52,7 +53,31 @@
   transform: scale(0.92);
 }
 
+.dot {
+  position: absolute;
+  top: var(--kd-space-4);
+  right: var(--kd-space-8);
+  width: var(--kd-space-12);
+  height: var(--kd-space-12);
+  border: var(--kd-avatar-ring) solid var(--kd-surface);
+  border-radius: 50%;
+  background: var(--kd-clay);
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--kd-hairline);
+  height: var(--kd-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (forced-colors: active) {
+  .dot {
+    background: Highlight;
+  }
+
   .item[aria-current='page'] {
     outline: calc(var(--kd-hairline) * 2) solid Highlight;
   }

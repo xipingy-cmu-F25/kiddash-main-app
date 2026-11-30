@@ -33,8 +33,16 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
   const teacher = t.teacher.name;
   const trip = t.trip;
   const manual = trip?.mode === 'manual';
+  const checkin = trip?.mode === 'checkin';
   const reply = t.teacherReply?.type;
-  const sharing: SharingState = manual ? 'manual' : 'sharing';
+  const sharing: SharingState = checkin ? 'off' : manual ? 'manual' : 'sharing';
+  const late = t.late;
+  // What the parent told school today (demo step 3). Guessed copy, see open-questions Q17.
+  const lateLine = !late
+    ? null
+    : late.trigger === 'time'
+      ? `You told ${teacher} you’ll arrive at about ${late.expectedLabel}.`
+      : `${teacher} will be told when you reach school.`;
   const atSchool = `${child} is at school`;
 
   switch (t.stage) {
@@ -106,6 +114,19 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
               : 'Nearly there',
       };
     case 'arrived':
+      if (checkin && !reply)
+        return {
+          screen: 'P05',
+          heading: 'You’re checked in.',
+          subtitle: `${name} · ${gate}`,
+          scene: 'atGate',
+          sceneTitle: 'You’re here.',
+          sceneSubtitle: gate,
+          eta: null,
+          sharing: 'off',
+          body: ['School received your arrival.', `${teacher} will bring ${child} to the ${gate}.`],
+          passStatus: `Checked in at the ${gate}`,
+        };
       return {
         screen: reply === 'wait' ? 'P06' : reply === 'ready' ? 'P07' : 'P05',
         heading:
@@ -173,8 +194,12 @@ export function journeyCopy(t: ParentToday): JourneyCopy {
         sceneSubtitle: atSchool,
         eta: null,
         sharing: 'off',
-        body: ['Start this pickup when you’re ready. You choose whether to share your location.'],
-        passStatus: `Pickup today · ${t.plan.scheduledLabel}`,
+        body: lateLine
+          ? [lateLine, `Tap “I’m at school” when you get to the ${gate}.`]
+          : [`Tap “I’m at school” when you get to the ${gate}.`],
+        passStatus: late?.expectedAt
+          ? `Pickup today · Expected ${late.expectedLabel}`
+          : `Pickup today · ${t.plan.scheduledLabel}`,
       };
   }
 }
