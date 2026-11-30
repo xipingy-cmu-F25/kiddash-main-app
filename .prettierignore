@@ -8,3 +8,5 @@ docs
 # Hand-aligned token tables (source of truth for values)
 design
 dist-demo
+# The pitch deck is one generated, self-contained HTML file
+public/slides/index.html

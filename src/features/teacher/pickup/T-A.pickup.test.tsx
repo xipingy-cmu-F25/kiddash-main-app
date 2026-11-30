@@ -182,4 +182,19 @@ describe('T-A · Official demo late items (demo-scenario steps 1, 4, 7)', () => 
     expect(await screen.findByText(/Bring Sofia to the gate/)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId('late-card-surface')).toBeNull());
   });
+
+  it('a tap on a ringing late card opens the chat, so the teacher can still reply', async () => {
+    api.signInAs('g_elena_rossi');
+    await api.parent.sendLateUpdate(undefined, 20);
+    const router = renderApp('/teacher');
+    await screen.findByRole('button', { name: /Sofia R\./ });
+    act(() => api.dev.setClock('15:35'));
+    const surface = await screen.findByTestId('late-card-surface');
+    expect(screen.getByText(/Tap the card to reply\./)).toBeInTheDocument();
+    await userEvent.click(surface);
+    expect(router.state.location.pathname).toBe('/teacher/chat/conv_sofia');
+    expect(
+      await screen.findByRole('button', { name: 'Got it, see you at 3:35 PM.' }),
+    ).toBeInTheDocument();
+  });
 });

@@ -63,8 +63,8 @@ function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
       } catch (err) {
         setError(
           isApiError(err) && err.code === 'OFFLINE'
-            ? 'You’re offline. Connect, then refresh your pass.'
-            : 'We couldn’t refresh your pass. Try again.',
+            ? 'You’re offline. Connect, then refresh your code.'
+            : 'We couldn’t refresh your code. Try again.',
         );
       } finally {
         setRefreshing(false);
@@ -73,9 +73,9 @@ function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
     return (
       <>
         <div className={styles.stack} data-screen="P27">
-          <Chip tone="warning">Pass expired</Chip>
+          <Chip tone="warning">Code expired</Chip>
           <div className={styles.intro}>
-            <h1 className={styles.heading}>Let’s get a new pass.</h1>
+            <h1 className={styles.heading}>Let’s get a new code.</h1>
             <p className={styles.lead}>
               {student.firstName}’s approved pickup details haven’t changed.
             </p>
@@ -88,7 +88,7 @@ function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
             status={pass.status}
           />
           <p className={styles.text}>
-            Stay at the {pass.gate}. The teacher still needs to verify your new pass before the
+            Stay at the {pass.gate}. The teacher still needs to verify your new code before the
             handoff.
           </p>
           {error && <Notice tone="warning" role="alert" title={error} />}
@@ -141,7 +141,7 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
     <>
       <div className={styles.stack} data-screen="P25">
         <div className={styles.intro}>
-          <h1 className={styles.heading}>Let’s get your pass.</h1>
+          <h1 className={styles.heading}>Let’s get your code.</h1>
           <p className={styles.lead}>{offline ? 'You’re offline' : 'Something went wrong'}</p>
         </div>
         <div className={parent.unavailable}>
