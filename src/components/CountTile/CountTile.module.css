@@ -38,13 +38,31 @@
 }
 
 .arrived {
-  background: var(--kd-honey);
+  background: var(--kd-mist);
 }
 
 .count {
   font-size: var(--kd-text-count-size);
   line-height: var(--kd-text-count-lh);
   font-weight: var(--kd-weight-bold);
+}
+
+.changed {
+  display: inline-block;
+  transform-origin: left bottom;
+  animation: hop var(--kd-entrance-time) var(--kd-ease-spring);
+}
+
+@keyframes hop {
+  from {
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .changed {
+    animation: none;
+  }
 }
 
 .label {

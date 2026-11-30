@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cx } from '../cx';
 import styles from './Avatar.module.css';
 
@@ -17,10 +18,23 @@ export interface AvatarProps {
 const resolve = (src: string) =>
   src.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${src}` : src;
 
-/** Circle: photo, or ink initials on mist. Decorative; the name next to it is the label. */
+/** Circle: photo or illustration, or ink initials on mist when there is none or it can't load. Decorative; the name next to it is the label. */
 export function Avatar({ initials, src, size = 'default', className }: AvatarProps) {
   const cls = cx(styles.avatar, size !== 'default' && styles[size], className);
-  if (src) return <img className={cls} src={resolve(src)} alt="" />;
+  // A picture that fails to load (missing file, offline) gives way to the initials.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && failed !== src)
+    return (
+      <img
+        className={cls}
+        src={resolve(src)}
+        alt=""
+        // Not draggable: a browser's drag-the-picture gesture would steal swipes that start on
+        // or over an avatar (map sheet, swipe cards).
+        draggable={false}
+        onError={() => setFailed(src)}
+      />
+    );
   return (
     <span className={cls} aria-hidden="true">
       {initials}

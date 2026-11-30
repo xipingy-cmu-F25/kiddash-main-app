@@ -371,7 +371,7 @@ export interface ParentToday {
   stage: ParentStage;
   /** location is always null: parents never see on-campus location. */
   student: StudentView;
-  teacher: { name: string; initials: string };
+  teacher: { name: string; initials: string; avatarUrl: string | null };
   plan: PlanView;
   trip: TripView | null;
   teacherReply: TeacherReply;

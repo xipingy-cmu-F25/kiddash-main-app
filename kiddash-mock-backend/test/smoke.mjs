@@ -17,7 +17,7 @@ assert.deepEqual(board.attention.map((a) => [a.student.displayName, a.kind]), [[
 assert.equal(board.attention[0].quote, 'I’m at the North gate.');
 ok(`counts ${JSON.stringify(board.counts)}, 3 at gate, cards: ${board.attention.map((a) => a.label).join(' | ')}`);
 
-// Portraits: only the four Figma portraits have a photo; everyone else shows initials.
+// Portraits: the four Figma photos, and an AI-generated portrait named after the id for everyone else.
 assert.equal(board.attention[0].student.avatarUrl, '/portraits/justin.jpg');
 assert.equal(board.attention[0].guardian.avatarUrl, '/portraits/david.jpg');
 assert.equal(board.attention[1].student.avatarUrl, '/portraits/sofia.jpg');
@@ -27,7 +27,7 @@ const queue = await api.teacher.getArrivalQueue();
 assert.deepEqual(queue.families.map((f) => f.student.displayName), ['Justin H.', 'Noah K.', 'Emma L.']);
 ok('T02 arrival order: ' + queue.families.map((f) => `${f.position} ${f.student.displayName} · ${f.guardian.label} · ${f.timeLabel}`).join(', '));
 
-assert.deepEqual(queue.families.map((f) => f.student.avatarUrl), ['/portraits/justin.jpg', '/portraits/noah.jpg', null]);
+assert.deepEqual(queue.families.map((f) => f.student.avatarUrl), ['/portraits/justin.jpg', '/portraits/noah.jpg', '/portraits/stu_emma.jpg']);
 
 const remaining = await api.teacher.getRemainingStudents();
 ok('T03 ' + remaining.map((s) => `${s.displayName} (${s.statusLine})`).join(', '));

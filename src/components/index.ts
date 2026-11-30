@@ -22,6 +22,9 @@ export { List, ListRow, type ListRowProps, type ListRowVariant } from './ListRow
 export { Logo } from './Logo/Logo';
 export { MenuButton, type MenuButtonProps, type MenuItem } from './Menu/MenuButton';
 export { DurationPicker, type DurationPickerProps } from './DurationPicker/DurationPicker';
+export { SlideToConfirm, type SlideToConfirmProps } from './SlideToConfirm/SlideToConfirm';
+export { Toast, type ToastProps } from './Toast/Toast';
+export { haptic } from './haptics';
 export { MessageBubble, type MessageBubbleProps } from './MessageBubble/MessageBubble';
 export { Notice, type NoticeProps, type NoticeTone } from './Notice/Notice';
 export { SearchField, type SearchFieldProps } from './SearchField/SearchField';

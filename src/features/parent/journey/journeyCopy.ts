@@ -16,7 +16,7 @@ export interface JourneyCopy {
   sharing: SharingState;
   /** Context lines under the scene. */
   body: string[];
-  /** The journey in one line, for the pickup pass (P08 “Ms. Chen is bringing Justin”). */
+  /** The journey in one line, for the pickup code (P08 “Ms. Chen is bringing Justin”). */
   passStatus: string;
 }
 

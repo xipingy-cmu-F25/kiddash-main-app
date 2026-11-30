@@ -21,7 +21,7 @@ describe('Skeleton, Chip, Notice', () => {
   it('notice can be an alert with a title and body', () => {
     render(
       <Notice tone="warning" role="alert" title="Pass expired">
-        <p>Ask the parent to refresh their pickup pass.</p>
+        <p>Ask the parent to refresh their pickup code.</p>
       </Notice>,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Pass expired');

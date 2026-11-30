@@ -16,6 +16,8 @@ export interface DurationPickerProps {
   onChange: (minutes: number) => void;
   /** Largest value on the hours wheel. */
   maxHours?: number;
+  /** Keeps the wheels in place but dimmed and fixed, e.g. while “not sure” is chosen. */
+  disabled?: boolean;
 }
 
 const plural = (count: number, one: string, other: string) =>
@@ -25,7 +27,13 @@ const plural = (count: number, one: string, other: string) =>
  * Hours and minutes on two scroll wheels (like a phone's timer picker). Each wheel is a
  * spinbutton: swipe or scroll it, tap a row, or use the arrow keys, Page Up/Down, Home and End.
  */
-export function DurationPicker({ label, value, onChange, maxHours = 5 }: DurationPickerProps) {
+export function DurationPicker({
+  label,
+  value,
+  onChange,
+  maxHours = 5,
+  disabled = false,
+}: DurationPickerProps) {
   const labelId = useId();
   const hours = Math.min(maxHours, Math.floor(value / 60));
   const minutes = value % 60;
@@ -34,7 +42,7 @@ export function DurationPicker({ label, value, onChange, maxHours = 5 }: Duratio
       <p id={labelId} className={styles.label}>
         {label}
       </p>
-      <div className={styles.picker}>
+      <div className={styles.picker} data-disabled={disabled || undefined}>
         <div className={styles.band} aria-hidden="true" />
         <Wheel
           label="Hours"
@@ -42,6 +50,7 @@ export function DurationPicker({ label, value, onChange, maxHours = 5 }: Duratio
           valueText={plural(hours, 'hour', 'hours')}
           count={maxHours + 1}
           value={hours}
+          disabled={disabled}
           onChange={(next) => onChange(next * 60 + minutes)}
         />
         <Wheel
@@ -50,6 +59,7 @@ export function DurationPicker({ label, value, onChange, maxHours = 5 }: Duratio
           valueText={plural(minutes, 'minute', 'minutes')}
           count={60}
           value={minutes}
+          disabled={disabled}
           onChange={(next) => onChange(hours * 60 + next)}
         />
       </div>
@@ -65,9 +75,10 @@ interface WheelProps {
   count: number;
   value: number;
   onChange: (value: number) => void;
+  disabled: boolean;
 }
 
-function Wheel({ label, unit, valueText, count, value, onChange }: WheelProps) {
+function Wheel({ label, unit, valueText, count, value, onChange, disabled }: WheelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const settle = useRef<number | undefined>(undefined);
   const mounted = useRef(false);
@@ -98,13 +109,14 @@ function Wheel({ label, unit, valueText, count, value, onChange }: WheelProps) {
     settle.current = window.setTimeout(() => {
       const el = ref.current;
       const height = rowHeight();
-      if (!el || !height) return;
+      if (!el || !height || disabled) return;
       const next = clamp(Math.round(el.scrollTop / height));
       if (next !== value) onChange(next);
     }, 100);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    if (disabled) return;
     const next =
       event.key === 'ArrowUp'
         ? value + 1
@@ -126,7 +138,8 @@ function Wheel({ label, unit, valueText, count, value, onChange }: WheelProps) {
 
   const onClick = (event: MouseEvent) => {
     const row = (event.target as HTMLElement).closest<HTMLElement>('[data-index]');
-    if (row && Number(row.dataset.index) !== value) onChange(Number(row.dataset.index));
+    if (!disabled && row && Number(row.dataset.index) !== value)
+      onChange(Number(row.dataset.index));
   };
 
   return (
@@ -135,7 +148,8 @@ function Wheel({ label, unit, valueText, count, value, onChange }: WheelProps) {
         ref={ref}
         className={styles.wheel}
         role="spinbutton"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={count - 1}

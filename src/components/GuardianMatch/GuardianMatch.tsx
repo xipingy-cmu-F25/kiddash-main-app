@@ -38,7 +38,7 @@ export function GuardianMatch({
           </span>
         )}
         <div className={styles.surface} {...surfaceProps} data-testid="guardian-match-surface">
-          <Chip tone="successSoft">✓ Pickup pass verified</Chip>
+          <Chip tone="successSoft">✓ Pickup code verified</Chip>
           <IdentityPair student={student} guardian={guardian} />
         </div>
       </div>

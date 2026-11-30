@@ -17,7 +17,7 @@ describe('P-D · Messages and late update', () => {
     expect(
       await screen.findByRole('heading', { name: 'Grade 2 announcements.' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Please have your pickup pass ready/)).toBeInTheDocument();
+    expect(screen.getByText(/Please have your pickup code ready/)).toBeInTheDocument();
     expect(screen.getByText('Only Ms. Chen sees your update.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Running late\?/ })).toHaveAttribute(
       'href',
@@ -75,6 +75,19 @@ describe('P-D · Messages and late update', () => {
     api.dev.setOffline(false);
     await userEvent.click(screen.getByRole('button', { name: /Try sending again/ }));
     expect(await screen.findByRole('heading', { name: 'Update delivered.' })).toBeInTheDocument();
+  });
+
+  it('P20 a common time sets the wheels in one tap', async () => {
+    renderApp('/parent/late');
+    await userEvent.click(await screen.findByRole('button', { name: '30 min' }));
+    expect(screen.getByRole('spinbutton', { name: 'Minutes' })).toHaveAttribute(
+      'aria-valuenow',
+      '30',
+    );
+    expect(screen.getByRole('button', { name: '30 min' })).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByText(/I’ll be 30 minutes late today. I expect to arrive at 3:45 PM./),
+    ).toBeInTheDocument();
   });
 
   it('P20 the wheels send any other time (demo step 3)', async () => {

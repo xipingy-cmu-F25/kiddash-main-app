@@ -10,6 +10,7 @@ import styles from './StartScreen.module.css';
 const TEACHER = {
   name: 'Ms. Chen',
   initials: 'MC',
+  avatarUrl: '/portraits/staff_chen.jpg',
   detail: 'Grade 2 · Kiddash Demo School',
 };
 
@@ -55,7 +56,7 @@ export function StartScreen() {
       </h1>
       {role === 'teacher' ? (
         <div className={styles.account}>
-          <Avatar initials={TEACHER.initials} />
+          <Avatar initials={TEACHER.initials} src={TEACHER.avatarUrl} />
           <div className={styles.accountText}>
             <p className={styles.name}>{TEACHER.name}</p>
             <p className={styles.detail}>{TEACHER.detail}</p>
@@ -94,7 +95,13 @@ export function StartScreen() {
       >
         Continue as {role === 'teacher' ? TEACHER.name : (parent?.name ?? '…')}
       </Button>
-      <p className={styles.footnote}>Demo accounts · fictional data</p>
+      <p className={styles.footnote}>
+        Demo accounts · fictional data ·{' '}
+        {/* The portraits' licence asks for this visible credit (public/portraits/README.md). */}
+        <a href="https://generated.photos" target="_blank" rel="noreferrer">
+          Photos by Generated.Photos
+        </a>
+      </p>
       <TextLink to="/dev" className={styles.devLink}>
         Demo controls
       </TextLink>

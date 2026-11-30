@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useRef, useState, type FormEvent, type RefObject } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api, isApiError } from '../../../api/client';
 import type { AttentionItem, PickupBoard } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
@@ -49,6 +49,13 @@ export function T01PickupScreen() {
   const board = useApi(() => api.teacher.getPickupBoard(classId), [classId]);
   const [query, setQuery] = useState('');
   const [queue, setQueue] = useState<Queue>('arrived');
+  const queueHead = useRef<HTMLHeadingElement>(null);
+  // A tile is a shortcut to its list: show it and bring it up from under Needs attention.
+  const openQueue = (kind: Queue) => {
+    setQueue(kind);
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    queueHead.current?.scrollIntoView?.({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  };
   const [responding, setResponding] = useState<AttentionItem | null>(null);
   const [handledRequest, setHandledRequest] = useState<string | null>(null);
 
@@ -93,7 +100,7 @@ export function T01PickupScreen() {
               label="Class queues"
               counts={data.counts}
               selected={queue}
-              onSelect={(kind: CountKind) => setQueue(kind as Queue)}
+              onSelect={(kind: CountKind) => openQueue(kind as Queue)}
             />
           )}
         </>
@@ -109,7 +116,7 @@ export function T01PickupScreen() {
         {(board) => (
           <div className={styles.stack}>
             <NeedsAttention board={board} onRespond={setResponding} />
-            <QueueList board={board} queue={queue} />
+            <QueueList board={board} queue={queue} headRef={queueHead} />
           </div>
         )}
       </ApiContent>
@@ -258,13 +265,21 @@ function AllCaughtUp() {
   );
 }
 
-function QueueList({ board, queue }: { board: PickupBoard; queue: Queue }) {
+function QueueList({
+  board,
+  queue,
+  headRef,
+}: {
+  board: PickupBoard;
+  queue: Queue;
+  headRef: RefObject<HTMLHeadingElement | null>;
+}) {
   const title = QUEUE_TITLES[queue];
   const count = board.counts[queue];
   return (
     <section className={styles.stack} aria-labelledby="queue-title">
       <div className={styles.sectionHead}>
-        <h2 id="queue-title" className={styles.title}>
+        <h2 id="queue-title" ref={headRef} className={styles.title}>
           {title} · {count}
         </h2>
         {queue === 'pickedUp' && count > 0 && (
@@ -286,8 +301,15 @@ function QueueList({ board, queue }: { board: PickupBoard; queue: Queue }) {
               key={entry.tripId}
               variant="arrival"
               order={entry.position}
+              leading={<Avatar initials={entry.student.initials} src={entry.student.avatarUrl} />}
               title={entry.student.displayName}
               subtitle={`${entry.guardian.label} · ${entry.waitingSince}`}
+              actions={
+                <>
+                  <Link to="/teacher/scan">Scan</Link>
+                  <Link to={`/teacher/students/${entry.student.id}`}>Details</Link>
+                </>
+              }
             />
           ))}
         </List>

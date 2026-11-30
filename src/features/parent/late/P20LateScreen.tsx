@@ -21,6 +21,8 @@ import parent from '../shared/parent.module.css';
 
 /** The wheels start on Figma's default choice (open-questions Q31). */
 const DEFAULT_MINUTES = 20;
+/** One tap sets the wheels to a common answer (Figma's three chips). */
+const QUICK_MINUTES = [10, 20, 30];
 const UNSURE_TEXT = 'I’m not sure when I can arrive today.';
 
 type Result =
@@ -197,9 +199,26 @@ function LateUpdate({ today }: { today: ParentToday }) {
             {plan.gate}
           </p>
         </div>
-        {!unsure && (
-          <DurationPicker label="How much later?" value={minutes} onChange={setMinutes} />
-        )}
+        <DurationPicker
+          label="How much later?"
+          value={minutes}
+          onChange={setMinutes}
+          disabled={unsure}
+        />
+        <div className={parent.quick} role="group" aria-label="Common times">
+          {QUICK_MINUTES.map((quick) => (
+            <Button
+              key={quick}
+              variant={!unsure && minutes === quick ? 'secondary' : 'outline'}
+              size="compact"
+              aria-pressed={!unsure && minutes === quick}
+              disabled={unsure}
+              onClick={() => setMinutes(quick)}
+            >
+              {quick} min
+            </Button>
+          ))}
+        </div>
         <Button
           variant={unsure ? 'secondary' : 'outline'}
           size="compact"

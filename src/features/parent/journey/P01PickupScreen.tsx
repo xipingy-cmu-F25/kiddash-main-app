@@ -14,6 +14,7 @@ import {
   MessageBubble,
   Notice,
   OpenRow,
+  SlideToConfirm,
   TextLink,
 } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
@@ -133,11 +134,11 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
     // That joins Arrived and is the only way to get the pickup code, so the pass opens next.
     if (stage === 'not_started' || stage === 'trip_ended')
       return (
-        <OpenRow
+        <SlideToConfirm
           title="I’m at school"
-          subtitle={`Tell ${teacher.name} you’re at the ${plan.gate}`}
+          subtitle={`Slide to tell ${teacher.name} you’re at the ${plan.gate}`}
           loading={busy}
-          onClick={() =>
+          onConfirm={() =>
             void run(async () => {
               await api.parent.checkIn();
               void navigate('/parent/pass');
@@ -166,7 +167,7 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
     if (stage === 'arrived')
       return (
         <OpenRow
-          title="Show pickup pass"
+          title="Show pickup code"
           subtitle={`${teacher.name} scans it at the gate`}
           icon="qr"
           to="/parent/pass"
@@ -229,7 +230,7 @@ function Journey({ today, me }: { today: ParentToday; me: GuardianView }) {
         )}
         {reply && (
           <div className={parent.reply} role="status">
-            <Avatar initials={teacher.initials} size="small" />
+            <Avatar initials={teacher.initials} src={teacher.avatarUrl} size="small" />
             <MessageBubble sender={teacher.name} time={reply.relativeLabel}>
               {reply.text}
             </MessageBubble>

@@ -4,7 +4,8 @@
 
 // Bump when the seed's shape or content changes, so browsers holding an older copy re-seed.
 // 2: official demo seed. 3: portraits (avatarUrl) for Justin, Sofia, Noah and David.
-export const SCHEMA_VERSION = 3;
+// 4: messages say “pickup code”, not “pickup pass”. 5: a portrait for every student, guardian and teacher.
+export const SCHEMA_VERSION = 5;
 
 /** Today's date at a local "HH:MM" time, as an ISO string. */
 export function at(hhmm, base = new Date(), dayOffset = 0) {
@@ -17,14 +18,16 @@ export function at(hhmm, base = new Date(), dayOffset = 0) {
 
 const initials = (first, last) => (first[0] + last[0]).toUpperCase();
 
-// The four fictional portraits from the Figma file (public/portraits/ in the app).
-// Paths are relative to the app's base URL. Everyone else has no photo and shows initials.
+// Everyone has a photo portrait in the app's public/portraits/ (paths are relative to the app's
+// base URL). None shows a real person: these four are from the Figma file, and everyone else has
+// an AI-generated face named after their id (see that folder's README for source and licence).
 const PORTRAITS = {
   stu_justin: '/portraits/justin.jpg',
   stu_sofia: '/portraits/sofia.jpg',
   stu_noah: '/portraits/noah.jpg',
   g_david_han: '/portraits/david.jpg',
 };
+const portrait = (id) => PORTRAITS[id] ?? `/portraits/${id}.jpg`;
 
 // [first, last, location, guardians[[first,last,relation]], pickedUpAt?]
 const GRADE_2 = [
@@ -76,7 +79,7 @@ function baseSeed(now) {
       { id: 'loc_north_gate', name: 'North gate', shortName: 'North gate', kind: 'gate' },
     ],
     staff: [
-      { id: 'staff_chen', name: 'Ms. Chen', fullName: 'Lin Chen', role: 'teacher', initials: 'MC', avatarUrl: null },
+      { id: 'staff_chen', name: 'Ms. Chen', fullName: 'Lin Chen', role: 'teacher', initials: 'MC', avatarUrl: portrait('staff_chen') },
     ],
     classes: [
       { id: 'cls_g2', name: 'Grade 2', teacherId: 'staff_chen', gateId: 'loc_north_gate', dismissalTime: '15:15', channelName: 'Grade 2 Dismissal' },
@@ -106,7 +109,7 @@ function baseSeed(now) {
       lastName: last,
       displayName: `${first} ${last[0]}.`,
       initials: initials(first, last),
-      avatarUrl: PORTRAITS[sid] ?? null,
+      avatarUrl: portrait(sid),
       classId: 'cls_g2',
       familyId,
       guardianIds,
@@ -125,7 +128,7 @@ function baseSeed(now) {
         familyId,
         studentIds: [sid],
         approvedFor: [sid],
-        avatarUrl: PORTRAITS[guardianIds[i]] ?? null,
+        avatarUrl: portrait(guardianIds[i]),
       });
     });
     // Private pickup conversation, one per family.
@@ -168,12 +171,12 @@ function baseSeed(now) {
     state.messages.push({ id, conversationId, senderId, sentAt: t(time), text, status: 'delivered', kind: 'text', pickupChange: null, readBy: {}, ...extra });
 
   msg('msg_g2_morning', 'conv_cls_g2', 'staff_chen', '09:41',
-    'Today’s dismissal is at 3:15 PM. Please meet us at the North gate and have your pickup pass ready.',
+    'Today’s dismissal is at 3:15 PM. Please meet us at the North gate and have your pickup code ready.',
     { readBy: { g_david_han: t('15:02') } });
   msg('msg_g2_gate', 'conv_cls_g2', 'staff_chen', '14:45',
-    'Today’s pickup is at the North gate. Please have your pickup pass ready.');
+    'Today’s pickup is at the North gate. Please have your pickup code ready.');
   msg('msg_g1_pass', 'conv_cls_g1', 'staff_chen', '14:45',
-    'Please have your pickup pass ready at dismissal.', { readBy: { staff_chen: t('14:45') } });
+    'Please have your pickup code ready at dismissal.', { readBy: { staff_chen: t('14:45') } });
   msg('msg_justin_morning', 'conv_justin', 'staff_chen', '09:41',
     'Please meet us at the North gate today.', { readBy: { g_david_han: t('10:02') } });
   msg('msg_noah_coat', 'conv_noah', 'g_jordan_kim', '14:58',
@@ -185,7 +188,7 @@ function baseSeed(now) {
   state.students.find((s) => s.id === 'stu_sofia').plan.expectedAt = t('15:35');
   state.students.find((s) => s.id === 'stu_noah').plan.note = 'Bring Noah’s blue coat.';
 
-  // Pickup passes (QR payload is a demo string, never a live credential).
+  // Pickup codes (QR payload is a demo string, never a live credential).
   for (const g of state.guardians) {
     state.passes.push({
       id: `pass_${g.id}`,

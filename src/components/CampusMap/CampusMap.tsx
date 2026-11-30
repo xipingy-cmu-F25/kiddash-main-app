@@ -35,7 +35,7 @@ export interface CampusMapGate {
   name: string;
   /** Families waiting (from the API). */
   count: number;
-  people: { id: string; initials: string }[];
+  people: { id: string; initials: string; avatarUrl?: string | null }[];
 }
 
 export interface CampusMapProps {
@@ -227,7 +227,18 @@ export function CampusMap({
           bubble.className = styles.bubble!;
           const badge = document.createElement('span');
           badge.className = styles.pinAvatar!;
-          badge.textContent = target.textContent?.trim() ?? '';
+          // The pin repeats the student's avatar: their portrait if the huddle shows one,
+          // otherwise their initials.
+          const portrait = target.querySelector('img');
+          if (portrait) {
+            const img = document.createElement('img');
+            img.src = portrait.src;
+            img.alt = '';
+            img.draggable = false;
+            badge.appendChild(img);
+          } else {
+            badge.textContent = target.textContent?.trim() ?? '';
+          }
           const text = document.createElement('span');
           const name = document.createElement('b');
           name.textContent = found.title;
@@ -439,7 +450,11 @@ export function CampusMap({
               <span className={styles.huddle}>
                 {gate.people.map((p) => (
                   <span key={p.id} className={cx(styles.person, styles.parent)}>
-                    {p.initials}
+                    {p.avatarUrl ? (
+                      <Avatar initials={p.initials} src={p.avatarUrl} size="small" />
+                    ) : (
+                      p.initials
+                    )}
                   </span>
                 ))}
               </span>

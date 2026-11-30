@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cx } from '../cx';
 import { COUNT_LABELS, type CountKind } from './countLabels';
 import styles from './CountTile.module.css';
@@ -14,6 +15,13 @@ export interface CountTileProps {
 
 /** 48px numeral + 12px label. A toggle button (`aria-pressed`) that filters or opens its list. */
 export function CountTile({ kind, count, selected = false, onSelect }: CountTileProps) {
+  // A new number hops once, so a recorded pickup is noticed without reading (not on first show).
+  const [shown, setShown] = useState(count);
+  const [changes, setChanges] = useState(0);
+  if (shown !== count) {
+    setShown(count);
+    setChanges(changes + 1);
+  }
   return (
     <button
       type="button"
@@ -21,7 +29,9 @@ export function CountTile({ kind, count, selected = false, onSelect }: CountTile
       aria-pressed={selected}
       onClick={onSelect}
     >
-      <span className={styles.count}>{count}</span>{' '}
+      <span key={changes} className={cx(styles.count, changes > 0 && styles.changed)}>
+        {count}
+      </span>{' '}
       <span className={styles.label}>{COUNT_LABELS[kind]}</span>
     </button>
   );

@@ -3,7 +3,7 @@ import { api } from '../../../api/client';
 import { useApi } from '../../../api/useApi';
 import { ScrollScreen } from '../../../app/AppShell';
 import { useTeacherClass } from '../../../app/TeacherClass';
-import { Button, List, ListRow, Notice, TextLink } from '../../../components';
+import { Avatar, Button, List, ListRow, Notice, TextLink } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 
@@ -53,6 +53,9 @@ export function T02ArrivalOrderScreen() {
                       key={entry.tripId}
                       variant="arrival"
                       order={entry.position}
+                      leading={
+                        <Avatar initials={entry.student.initials} src={entry.student.avatarUrl} />
+                      }
                       title={entry.student.displayName}
                       subtitle={`${entry.guardian.name} · ${entry.guardian.relation} · ${entry.timeLabel}`}
                       to={`/teacher/students/${entry.student.id}`}
@@ -64,7 +67,7 @@ export function T02ArrivalOrderScreen() {
               )}
               {next && (
                 <Notice title={`Next: ${next.student.displayName}`}>
-                  <p>Parent is waiting. Verify their pickup pass before the handoff.</p>
+                  <p>Parent is waiting. Verify their pickup code before the handoff.</p>
                 </Notice>
               )}
             </>

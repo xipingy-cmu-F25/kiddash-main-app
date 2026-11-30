@@ -46,6 +46,14 @@ describe('DurationPicker', () => {
     expect(screen.getByRole('status')).toHaveTextContent('120');
   });
 
+  it('disabled wheels stay in place but do not change', async () => {
+    render(<DurationPicker label="How much later?" value={20} onChange={() => {}} disabled />);
+    const minutes = screen.getByRole('spinbutton', { name: 'Minutes' });
+    expect(minutes).toHaveAttribute('aria-disabled', 'true');
+    expect(minutes).toHaveAttribute('tabindex', '-1');
+    expect(minutes).toHaveAttribute('aria-valuenow', '20');
+  });
+
   it('tapping a row selects it', async () => {
     render(<Harness />);
     const minutes = screen.getByRole('spinbutton', { name: 'Minutes' });

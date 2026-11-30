@@ -66,3 +66,47 @@
   font-size: var(--kd-text-title-size);
   line-height: var(--kd-text-title-lh);
 }
+
+/* Swipe a row left for its actions: a sideways scroller that snaps to the row or to the actions. */
+.swipe {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.swipe::-webkit-scrollbar {
+  display: none;
+}
+
+.swipeMain {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.grip {
+  flex: none;
+  color: var(--kd-muted);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: var(--kd-space-8);
+  padding: var(--kd-space-8) 0 var(--kd-space-8) var(--kd-space-12);
+  scroll-snap-align: end;
+}
+
+.actions > * {
+  display: grid;
+  place-items: center;
+  min-width: var(--kd-space-64);
+  padding: 0 var(--kd-space-12);
+  border-radius: var(--kd-radius-16);
+  background: var(--kd-mist);
+  color: var(--kd-text);
+  font-weight: var(--kd-weight-bold);
+  text-decoration: none;
+}

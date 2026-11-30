@@ -35,6 +35,16 @@
   pointer-events: none;
 }
 
+/* Dimmed and fixed in place: the wheels keep their space so the page doesn't jump. */
+.picker[data-disabled] {
+  opacity: var(--kd-stale-opacity);
+}
+
+.picker[data-disabled] .wheel {
+  overflow: hidden;
+  cursor: default;
+}
+
 .column {
   position: relative;
   display: grid;

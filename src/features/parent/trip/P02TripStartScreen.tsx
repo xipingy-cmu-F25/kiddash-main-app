@@ -146,7 +146,7 @@ function ChooseUpdates({ today, me }: { today: ParentToday; me: GuardianView }) 
           onClick={() => void start('manual')}
         />
         <p className={styles.caption}>
-          No location shared. Messages and your pickup pass still work.
+          No location shared. Messages and your pickup code still work.
         </p>
       </div>
       <TextLink to="/parent" className={styles.back}>

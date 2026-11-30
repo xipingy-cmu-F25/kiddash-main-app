@@ -4,15 +4,23 @@ import { api, isApiError } from '../../../api/client';
 import type { ParentToday, PassView } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
 import { PinnedAction } from '../../../app/AppShell';
-import { Chip, Icon, Notice, OpenRow, PickupPass, TextLink } from '../../../components';
+import {
+  Chip,
+  Icon,
+  Notice,
+  OpenRow,
+  PickupPass,
+  SlideToConfirm,
+  TextLink,
+} from '../../../components';
 import { LoadingState } from '../../shared/ScreenStates';
 import styles from '../../shared/screen.module.css';
 import { journeyCopy } from '../journey/journeyCopy';
 import parent from '../shared/parent.module.css';
 
 /**
- * `/parent/pass` (opened after “I’m at school”; no tab of its own): P08 · Pickup pass — F(94-1797), P27 / E07 · Refresh pickup pass —
- * F(168-3657), P25 · Pickup pass unavailable — F(108-3153). The QR encodes the API `qrPayload`,
+ * `/parent/pass` (opened after “I’m at school”; no tab of its own): P08 · Pickup code — F(94-1797), P27 / E07 · Refresh pickup code —
+ * F(168-3657), P25 · Pickup code unavailable — F(108-3153). The QR encodes the API `qrPayload`,
  * which the teacher's scanner (T05) reads. Showing the pass never records a pickup. Before the
  * family taps “I’m at school” there is no code (NOT_CHECKED_IN): the screen offers the check-in.
  */
@@ -36,7 +44,7 @@ export function P08PassScreen() {
   }
   if (state.error)
     return <Unavailable offline={state.error.code === 'OFFLINE'} onRetry={state.reload} />;
-  return <LoadingState shapes={['title', 'row', 'card']} label="Loading your pass" />;
+  return <LoadingState shapes={['title', 'row', 'card']} label="Loading your code" />;
 }
 
 function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
@@ -86,8 +94,8 @@ function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
         </div>
         <PinnedAction>
           <OpenRow
-            title="Refresh pickup pass"
-            subtitle="Show the refreshed pass"
+            title="Refresh pickup code"
+            subtitle="Show the refreshed code"
             icon="qr"
             loading={refreshing}
             onClick={() => void refresh()}
@@ -101,7 +109,7 @@ function Pass({ pass, today }: { pass: PassView; today: ParentToday }) {
   return (
     <div className={styles.stack} data-screen="P08">
       <div className={styles.intro}>
-        <h1 className={styles.heading}>Your pickup pass.</h1>
+        <h1 className={styles.heading}>Your pickup code.</h1>
         <p className={styles.lead}>
           {student.displayName} · Today · {pass.gate}
         </p>
@@ -137,9 +145,9 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
         </div>
         <div className={parent.unavailable}>
           <Icon name="qr" />
-          <p className={styles.subhead}>Pickup pass unavailable</p>
+          <p className={styles.subhead}>Pickup code unavailable</p>
         </div>
-        <Notice tone="warning" role="alert" title="Your pass couldn’t load.">
+        <Notice tone="warning" role="alert" title="Your code couldn’t load.">
           <p>
             Check your connection and try again. If it still won’t load, ask the school office at
             the gate.
@@ -148,7 +156,7 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
       </div>
       <PinnedAction>
         <div className={styles.tight}>
-          <OpenRow title="Try again" subtitle="Load your pickup pass" onClick={onRetry} />
+          <OpenRow title="Try again" subtitle="Load your pickup code" onClick={onRetry} />
           <div className={parent.links}>
             <TextLink to="/parent/chat">Message teacher</TextLink>
             <TextLink to="/parent">Back to pickup</TextLink>
@@ -194,11 +202,11 @@ function CheckInFirst({ onDone }: { onDone: () => void }) {
       </div>
       <PinnedAction>
         <div className={styles.tight}>
-          <OpenRow
+          <SlideToConfirm
             title="I’m at school"
-            subtitle="Get your pickup code"
+            subtitle="Slide to get your pickup code"
             loading={busy}
-            onClick={() => void checkIn()}
+            onConfirm={() => void checkIn()}
           />
           <div className={parent.links}>
             <TextLink to="/parent/chat">Message teacher</TextLink>

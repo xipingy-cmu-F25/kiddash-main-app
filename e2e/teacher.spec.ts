@@ -29,8 +29,8 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
   await expect(tile(page, 'Arrived')).toContainText('3');
   await page.getByRole('button', { name: 'Scan pickup code' }).click();
   await expect(page).toHaveURL(/\/teacher\/scan$/);
-  await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
-  await expect(page.getByText('✓ Pickup pass verified')).toBeVisible();
+  await page.getByRole('button', { name: 'Use demo code for Justin' }).click();
+  await expect(page.getByText('✓ Pickup code verified')).toBeVisible();
   await page.getByRole('button', { name: 'Matches →' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Hand Justin to David, then confirm below.',
@@ -44,7 +44,7 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
 
   // A second scan of the same child never creates a duplicate (E06).
   await page.getByRole('button', { name: 'Scan pickup code' }).click();
-  await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await page.getByRole('button', { name: 'Use demo code for Justin' }).click();
   await expect(page.getByRole('heading', { name: 'Justin is already picked up.' })).toBeVisible();
   await page.goto('/teacher/history');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('13 picked up');
@@ -52,7 +52,7 @@ test('Task 2 / 5 · verify Justin’s dad and record exactly one pickup (T05 →
 
 test('Task 2 swipe · swiping the pair right confirms the identity (T05b)', async ({ page }) => {
   await page.goto('/teacher/scan');
-  await page.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await page.getByRole('button', { name: 'Use demo code for Justin' }).click();
   const surface = page.getByTestId('guardian-match-surface');
   const box = await surface.boundingBox();
   if (!box) throw new Error('no pair surface');
@@ -159,7 +159,7 @@ test('two tabs stay in sync: a handoff in one tab updates the other', async ({ c
   await expect(tile(board, 'Picked up')).toContainText('12');
   const scanner = await context.newPage();
   await scanner.goto('/teacher/scan');
-  await scanner.getByRole('button', { name: 'Use demo pass for Justin' }).click();
+  await scanner.getByRole('button', { name: 'Use demo code for Justin' }).click();
   await scanner.getByRole('button', { name: 'Matches →' }).click();
   await scanner.getByRole('button', { name: 'Confirm handoff' }).click();
   await expect(tile(board, 'Picked up')).toContainText('13');
