@@ -1,4 +1,5 @@
-"""Adds the live demo layer to the Kiddash story deck and brings its speaker notes in line with the app. Usage: python3 -I inject.py <source.html> <out.html>"""
+"""Adds the live demo layer to the Kiddash story deck, brings its speaker notes in line with the app, and replaces the slide 7 placeholder with the landing page analytics (two slides). Usage: python3 -I inject.py <source.html> <out.html>"""
+import re
 import sys
 
 src, out = sys.argv[1], sys.argv[2]
@@ -288,6 +289,152 @@ for index, change in NOTES.items():
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 for old, new in SLIDE_TEXT:
     assert old in s, 'slide text not found: ' + old
+    s = s.replace(old, new)
+
+# ---- Landing page analytics. The generated slide 7 is a placeholder (“Not yet supplied”). It is
+# replaced by two slides with the Google Analytics results, a summary and the detail, which share
+# its minute (30 seconds each). This runs after NOTES and SLIDE_TEXT, which count the generated
+# deck's nine slides; from here on the deck has ten. Numbers: KidDash property, Nov 1 – 28, 2026.
+INK, SAGE, MUTED = '#3E322A', '#5F7F68', '#6B5A4C'
+
+
+def text(x, y, w, h, size, weight, color, content, extra=''):
+    return (f'<div class="el copy" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+            f'font-size:{size}px;font-weight:{weight};color:{color};{extra}--delay:0ms">{content}</div>')
+
+
+def bar(x, y, w, h, delay):
+    # Square at the baseline, rounded at the data end.
+    return (f'<div class="el" aria-hidden="true" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+            f'background:{SAGE};border-radius:0 5px 5px 0;--delay:{delay}ms"></div>')
+
+
+def footer(content):
+    return text(64, 666, 1110, 28, 16, 400, MUTED, content)
+
+
+def section(background, elements):
+    # Number and page are placeholders: every slide is renumbered below.
+    return (f'<section class="slide" aria-label="Slide 0" aria-hidden="true" style="background:{background}">'
+            + ''.join(elements) + '<span class="page">00 / 00</span></section>')
+
+
+summary = [text(64, 60, 1150, 142, 52, 700, INK, '8 of 22 visitors opened the demo,<br>and 8 finished it.')]
+for i, (label, value, note) in enumerate([
+    ('Visitors', '22', 'All first-time'),
+    ('Time engaged', '1m 12s', 'Average per visitor'),
+    ('Opened the demo', '8 / 22', '36% of visitors'),
+    ('Finished the demo', '8', '21 completed runs'),
+]):
+    x = 70 + i * 295
+    summary += [
+        text(x, 262, 270, 34, 26, 700, INK, label),
+        text(x, 304, 270, 80, 72, 700, INK, value),
+        text(x, 394, 270, 30, 22, 400, MUTED, note),
+    ]
+summary += [
+    text(70, 484, 1110, 40, 22, 700, SAGE, 'Where and when'),
+    text(70, 524, 1120, 90, 34, 700, INK,
+         'Top cities: Mountain View, Menlo Park, Santa Clara.<br>Almost all visits came on Nov 1 – 3.'),
+    footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · Sign-ups and visitor roles were not tracked.'),
+]
+
+detail = [text(64, 60, 1150, 142, 52, 700, INK, 'Visitors engaged with the demo<br>far more than with the video.')]
+for i, (label, value) in enumerate([('Views', '62'), ('Bounce rate', '48.8%'), ('Events', '330')]):
+    x = 70 + i * 180
+    detail += [
+        text(x, 236, 170, 24, 18, 700, MUTED, label),
+        text(x, 262, 170, 48, 40, 700, INK, value),
+    ]
+detail.append(text(70, 340, 500, 26, 20, 700, INK, 'Active users by city'))
+for i, (city, n) in enumerate([('Mountain View', 7), ('Menlo Park', 6), ('Santa Clara', 3), ('Des Moines', 2),
+                               ('Atherton', 1), ('Las Vegas Valley', 1), ('San Carlos', 1)]):
+    y, w = 378 + i * 36, round(n / 7 * 230)
+    detail += [
+        text(70, y, 200, 26, 20, 400, INK, city),
+        bar(280, y + 3, w, 20, 150 + i * 50),
+        text(280 + w + 10, y, 50, 26, 20, 700, INK, str(n)),
+    ]
+detail += [
+    text(660, 236, 500, 26, 20, 700, INK, 'Every tracked event'),
+    text(660, 272, 230, 20, 15, 700, MUTED, 'Event'),
+    text(900, 272, 200, 20, 15, 700, MUTED, 'Count'),
+    text(1130, 272, 84, 20, 15, 700, MUTED, 'People', 'text-align:right;'),
+]
+for i, (name, count, people) in enumerate([
+    ('Saw the video section', 73, 5), ('Page view', 62, 22), ('Session started', 41, 22),
+    ('Scrolled the page', 34, 11), ('Engaged with the page', 34, 10), ('Opened the demo', 22, 8),
+    ('First visit', 22, 22), ('Finished the demo', 21, 8), ('Watched more of the video', 5, 2),
+    ('Pressed play', 4, 2),
+]):
+    y, w = 300 + i * 32, max(4, round(count / 73 * 190))
+    detail += [
+        text(660, y, 235, 24, 19, 400, INK, name),
+        bar(900, y + 3, w, 18, 150 + i * 40),
+        text(900 + w + 10, y, 50, 24, 19, 700, INK, str(count)),
+        text(1130, y, 84, 24, 19, 400, INK, str(people), 'text-align:right;'),
+    ]
+detail.append(footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · People are counted separately for each event.'))
+
+old7 = re.search(r'<section class="slide" aria-label="Slide 7".*?</section>', s, re.S)
+assert old7 and 'We need landing-page evidence' in old7.group(0), 'slide 7 is no longer the analytics placeholder'
+s = s[:old7.start()] + section('#FFFBF4', summary) + section('#FFFFFF', detail) + s[old7.end():]
+
+# Renumber every slide: its aria-label and the page number in the corner.
+total = len(re.findall(r'<section class="slide', s))
+assert total == 10, total
+numbers = iter(range(1, total + 1))
+s = re.sub(r'(<section class="slide[^"]*" aria-label="Slide )\d+(".*?<span class="page">)\d+ / \d+(</span>)',
+           lambda m: (lambda n: f'{m.group(1)}{n}{m.group(2)}{n:02d} / {total:02d}{m.group(3)}')(next(numbers)),
+           s, flags=re.S)
+
+start = s.index('const notes=') + len('const notes=')
+notes, length = json.JSONDecoder().raw_decode(s[start:])
+assert notes[6]['title'].startswith('Prospective customers'), 'notes[6] is not the analytics slide'
+GA = ('Google Analytics 4, KidDash property (the landing page), last 28 days: Nov 1 – 28, 2026. '
+      'Reports: Reports snapshot, Traffic overview, Events: Event name; exported Nov 29, 2026.')
+notes[6:7] = [
+    {
+        'title': 'Landing page analytics: what we measured',
+        'time': '9:00–9:30',
+        'script': (
+            "We put the landing page up and measured it with Google Analytics. Over the 28 days from November 1, "
+            "22 people visited, all for the first time, and they stayed about a minute and twelve seconds on average. "
+            "8 of those 22 opened the interactive demo, and 8 finished it. The numbers are small, and almost all visits "
+            "came on November 1 to 3, so this is early interest, not traction. We did not track sign-ups or visitor "
+            "roles, so our first customer segment is still a hypothesis: early-grade schools adopting with teachers "
+            "and parents. Next we add a sign-up with a role question, so we can compare sign-ups to visitors and see "
+            "which group responds."),
+        'cues': ('小样本，直接说分子分母：8/22 打开了 Demo，8 人完成。没有注册和身份数据：不要说已经验证了哪类用户，'
+                 '目标人群仍是假设。'),
+        'sources': (GA + ' Active users 22, new users 22, average engagement time per active user 1m 12s. '
+                    'demo_tap_in: 22 events, 8 users; demo_complete: 21 events, 8 users. Users are counted per event, '
+                    'so the two groups of 8 are not proven to be the same people.' + GCC),
+    },
+    {
+        'title': 'Landing page analytics: the detail',
+        'time': '9:30–10:00',
+        'script': (
+            "The detail behind those numbers. 62 page views and a bounce rate of 48.8 percent. Most visitors were in "
+            "Mountain View, Menlo Park and Santa Clara. On the right is every event we tracked: the video section was "
+            "seen 73 times, but by only 5 people, and only 2 pressed play. The demo is what people engaged with, so "
+            "the demo, not the video, should lead the landing page."),
+        'cues': '只讲一个点：视频区 73 次浏览但只有 2 人点了播放，Demo 才是大家参与的部分。时间紧可以很快带过此页。',
+        'sources': (GA + ' Views 62, bounce rate 48.8%, event count 330. Active users by city as listed on the slide; '
+                    'the country report shows United States 16, so city rows (21) and country rows do not add up '
+                    'exactly in Analytics. Event names: video_section_view, page_view, session_start, scroll, '
+                    'user_engagement, demo_tap_in, first_visit, demo_complete, video_progress, video_start.' + GCC),
+    },
+]
+s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
+
+# Timings and counts in the deck's own script that assumed nine slides.
+for old, new in [
+    ('DURATIONS=[60,60,60,120,120,120,60,60,60]', 'DURATIONS=[60,60,60,120,120,120,30,30,60,60]'),
+    ('Expected nine notes', 'Expected ten notes'),
+    ('width:11.11%', 'width:10%'),
+]:
+    assert s.count(old) == 1, 'expected once in the deck: ' + old
     s = s.replace(old, new)
 
 # The deck's own script holds a second page (the presenter window) as a string, so the real
