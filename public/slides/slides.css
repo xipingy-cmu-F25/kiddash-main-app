@@ -1,0 +1,368 @@
+/* Kiddash slides. Colours are copied from design/tokens.css (the deck is a plain static page
+   and can't import the app's stylesheet). */
+:root {
+  --ink: #3e322a;
+  --muted: #6b5f55;
+  --paper: #fbf7ef;
+  --white: #ffffff;
+  --mist: #e2eade;
+  --honey: #f6c35a;
+  --clay: #de7462;
+  --line: #d8cfc0;
+  --sage: #5f7f68;
+
+  /* The app's design size. --fit is set by slides.js so a phone always fits the window. */
+  --phone-w: 402px;
+  --phone-h: 874px;
+  --fit: 0.7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    'Nunito Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* One slide fills the window; only the current one is shown. */
+.slide {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100vh;
+  padding: 32px 48px 72px;
+  text-align: center;
+}
+
+.slide.current {
+  display: flex;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 96px;
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+.eyebrow {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lead {
+  color: var(--muted);
+}
+
+/* ---------- live demo ---------- */
+
+.demo {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.demo-head h2 {
+  font-size: 28px;
+}
+
+.demo-head .lead {
+  font-size: 16px;
+}
+
+.phones {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.phone figcaption {
+  font-weight: 700;
+}
+
+.phone a {
+  color: var(--ink);
+}
+
+/* The frame keeps the app's real size and is scaled down as a whole, so the app lays out
+   exactly as it does on a phone. The box around it takes the scaled size. */
+.screen {
+  width: calc(var(--phone-w) * var(--fit));
+  height: calc(var(--phone-h) * var(--fit));
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: calc(36px * var(--fit));
+  background: var(--white);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.screen iframe {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border: 0;
+  transform: scale(var(--fit));
+  transform-origin: 0 0;
+}
+
+.demo-foot {
+  display: flex;
+  gap: 12px;
+}
+
+.button {
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--mist);
+}
+
+/* ---------- analytics results ---------- */
+
+.results h2 {
+  max-width: 1000px;
+  text-wrap: balance;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: min(1000px, 100%);
+  margin: 16px 0;
+}
+
+@media (max-width: 800px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tile {
+  padding: 16px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.tile dt {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tile-value {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.tile-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Detail slide: small facts and a city chart on the left, events on the right. */
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+  width: min(1120px, 100%);
+  margin-top: 8px;
+  text-align: left;
+}
+
+.results-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+
+.fact {
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart figcaption {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* A bar chart that is also its own table: name, then a bar with its value at the tip. */
+.bars {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 17px;
+}
+
+.bars .col-name {
+  width: 44%;
+}
+
+.bars .col-num {
+  width: 72px;
+}
+
+.bars th,
+.bars td {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.bars thead th {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bars th[scope='row'] {
+  padding-right: 12px;
+}
+
+.bars .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Length is the row's --n over the table's --max; 80% leaves room for the value. */
+.bar {
+  flex: none;
+  width: calc(var(--n) / var(--max) * 80%);
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+  background: var(--sage);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- pager ---------- */
+
+.pager {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.pager button {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pager button:hover {
+  background: var(--honey);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
