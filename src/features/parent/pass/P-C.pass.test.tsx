@@ -54,9 +54,9 @@ describe('P-C · Pickup code', () => {
     api.dev.expirePass('stu_justin');
     renderApp('/parent/pass');
     expect(
-      await screen.findByRole('heading', { name: 'Let’s get a new pass.' }),
+      await screen.findByRole('heading', { name: 'Let’s get a new code.' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Pass expired')).toBeInTheDocument();
+    expect(screen.getByText('Code expired')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Refresh pickup code/ }));
     expect(await screen.findByRole('heading', { name: 'Your pickup code.' })).toBeInTheDocument();
   });
@@ -65,7 +65,7 @@ describe('P-C · Pickup code', () => {
     api.dev.setOffline(true);
     renderApp('/parent/pass');
     expect(
-      await screen.findByRole('heading', { name: 'Let’s get your pass.' }),
+      await screen.findByRole('heading', { name: 'Let’s get your code.' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Your code couldn’t load.')).toBeInTheDocument();
     api.dev.setOffline(false);

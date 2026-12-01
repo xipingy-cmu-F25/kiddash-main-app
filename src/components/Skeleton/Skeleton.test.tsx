@@ -13,17 +13,17 @@ describe('Skeleton, Chip, Notice', () => {
   });
 
   it('chip is plain text, not a control', () => {
-    render(<Chip tone="warning">Pass expired</Chip>);
-    expect(screen.getByText('Pass expired').tagName).toBe('SPAN');
+    render(<Chip tone="warning">Code expired</Chip>);
+    expect(screen.getByText('Code expired').tagName).toBe('SPAN');
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('notice can be an alert with a title and body', () => {
     render(
-      <Notice tone="warning" role="alert" title="Pass expired">
+      <Notice tone="warning" role="alert" title="Code expired">
         <p>Ask the parent to refresh their pickup code.</p>
       </Notice>,
     );
-    expect(screen.getByRole('alert')).toHaveTextContent('Pass expired');
+    expect(screen.getByRole('alert')).toHaveTextContent('Code expired');
   });
 });

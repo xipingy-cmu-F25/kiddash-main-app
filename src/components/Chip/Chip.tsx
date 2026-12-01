@@ -4,7 +4,7 @@ import styles from './Chip.module.css';
 
 export type ChipTone = 'subtle' | 'successSoft' | 'attention' | 'warning' | 'info';
 
-/** Status label, not a button. Always a written status (“Pass expired”, “Already recorded”). */
+/** Status label, not a button. Always a written status (“Code expired”, “Already recorded”). */
 export function Chip({
   tone = 'subtle',
   children,

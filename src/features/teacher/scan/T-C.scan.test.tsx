@@ -98,7 +98,7 @@ describe('T-C · Scan and handoff', () => {
     api.dev.expirePass('stu_justin');
     renderApp('/teacher/scan');
     await demoPass();
-    expect(await screen.findByText('Pass expired')).toBeInTheDocument();
+    expect(await screen.findByText('Code expired')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ask for a new pickup code.' })).toBeInTheDocument();
   });
 
