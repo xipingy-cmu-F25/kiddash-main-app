@@ -1,5 +1,6 @@
 """Adds the live demo layer to the Kiddash story deck, brings its speaker notes in line with the app, and replaces the slide 7 placeholder with the landing page analytics (two slides). Usage: python3 -I inject.py <source.html> <out.html>"""
 import re
+import base64
 import sys
 
 src, out = sys.argv[1], sys.argv[2]
@@ -39,6 +40,11 @@ body.live #live{display:block}
 #liveOffline{position:absolute;inset:80px 120px;display:grid;place-items:center;text-align:center;font-size:24px;line-height:1.5}
 #liveOffline code{background:#E2EADE;border-radius:6px;padding:2px 8px;font-size:20px}
 body.blank #live{visibility:hidden}
+/* Title slide: the “on air” dot after the vision's last word. */
+.live-dot{display:inline-block;width:.2em;height:.2em;margin-left:.16em;border-radius:50%;background:#DE7462;vertical-align:.1em;animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 #DE746288}70%{box-shadow:0 0 0 .22em #DE746200}100%{box-shadow:0 0 0 0 #DE746200}}
+body.still .live-dot{animation:none}
+@media(prefers-reduced-motion:reduce){.live-dot{animation:none}}
 @media print{#live,#liveOpen{display:none!important}}
 </style>'''
 
@@ -192,7 +198,7 @@ NOTES = {
             "[Parent phone, Running late: the wheels already show 20 min. Scroll them once, tap 20 min. Pause on the new time, 3:15 to 3:35 PM, and the message preview.]\n"
             "DAVID: I can see exactly what I am sending, which child it concerns, and that only Ms. Chen gets it.\n"
             "[Tap Send update. The screen says “Update delivered.”]\n"
-            "NARRATOR: The update is delivered. The screen does not claim the teacher has read it, and it says plainly that sending this message does not turn on location sharing.\n"
+            "NARRATOR: Delivered. And notice what did not happen: sending a delay did not switch on location sharing. David shares nothing he did not choose to.\n"
             "MS. CHEN: A card for Justin has appeared under Needs attention, with his new time. I will answer with one tap.\n"
             "[Teacher phone: open Justin's late card, tap “Got it, see you at 3:35 PM.”]\n"
             "NARRATOR: The reply is attached to Justin's pickup, so Ms. Chen never has to match a loose message to a family.\n"
@@ -236,7 +242,7 @@ NOTES = {
             "MS. CHEN: Justin is now with David. I will confirm the handoff.\n"
             "[Tap Confirm handoff. Teacher: “Justin is picked up.” and Picked up is now 1. Parent, Pickup tab: “Together again.”]\n"
             "DAVID: We are together again.\n"
-            "NARRATOR: That is the experience we want to test: a change of plan handled in context, with a deliberate final confirmation."),
+            "NARRATOR: That is Kiddash. A change of plan that never got lost, and a child who left only when the teacher said so."),
         'cues': ("点顶部的 → 进入这一幕：老师手机直接打开扫码页，家长手机显示取件码。\n"
                  "扫码展示 30 秒，身份核对 35 秒，异常分支说明 15 秒，确认交接和结果 40 秒。\n"
                  "同一块屏幕上相机扫不了另一台“手机”，所以用 Use demo code for Justin；它只对 Justin 有效，家长保持 David Han。"
@@ -247,14 +253,18 @@ NOTES = {
 }
 
 NOTES[7] = {
+    'title': 'Differentiation from the top competitor',
     'script': (
-        "Our top competitor is Pikmykid. It already runs school dismissal: pickup changes, notifications and records, "
-        "for the whole school at once. We are not presenting those as inventions. Kiddash is different in one way: it is "
-        "built around a single teacher's next decision about a single child. You just saw it. The late update arrived "
-        "attached to Justin, the reminder rang when his dad was due, and the handoff needed a deliberate check and "
-        "confirmation. Our hypothesis is that this sequence is easier to follow during a busy pickup. We have not yet run "
-        "a head-to-head usability study. The pilot should test task completion, missed steps and perceived teacher "
-        "effort, while respecting the incumbent's existing strengths."),
+        "Our top competitor is Pikmykid, and it is good at what it does: it runs dismissal for a whole school, with "
+        "changes, notifications and records. So why Kiddash? Because Pikmykid manages the school. Kiddash helps one "
+        "teacher make the next decision about one child.\n"
+        "You just watched it happen. David's late update arrived attached to Justin. The reminder rang the minute "
+        "his dad was due. And nothing counted as picked up until Ms. Chen checked the adult and confirmed.\n"
+        "We believe that is easier to follow on a busy afternoon. We have not tested it head to head yet, and we "
+        "will not pretend we have. That is exactly what the pilot measures."),
+    'cues': ('先肯定对手（它做的是整所学校的放学管理），再用一句对比立住差异：Pikmykid manages the school; Kiddash helps one teacher with one child。\n'
+             '证据就是刚才的 demo，三句话各指一幕。最后坦白说还没做过对比测试，这句不要省：它让前面的话更可信，也正好接到下一页的请求。\n'
+             '不说 Pikmykid 没有身份核验、隐私控制或异常处理。“top competitor” 是我们选的主要对比对象，没有市场份额数据支持“第一”，被问到要如实说。'),
 }
 
 # Slide text that described the old prototype. Each pair is (text in the generated deck, new text).
@@ -292,21 +302,15 @@ for old, new in SLIDE_TEXT:
     s = s.replace(old, new)
 
 # ---- Landing page analytics. The generated slide 7 is a placeholder (“Not yet supplied”). It is
-# replaced by two slides with the Google Analytics results, a summary and the detail, which share
-# its minute (30 seconds each). This runs after NOTES and SLIDE_TEXT, which count the generated
-# deck's nine slides; from here on the deck has ten. Numbers: KidDash property, Nov 1 – 28, 2026.
+# replaced by ONE slide that makes the case to a donor in a minute: what visitors did, who we go
+# after next, and what the pilot would settle. The deck stays at nine slides and 12 minutes.
+# Numbers: KidDash property (Google Analytics 4), Nov 1 – 28, 2026.
 INK, SAGE, MUTED = '#3E322A', '#5F7F68', '#6B5A4C'
 
 
 def text(x, y, w, h, size, weight, color, content, extra=''):
     return (f'<div class="el copy" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
             f'font-size:{size}px;font-weight:{weight};color:{color};{extra}--delay:0ms">{content}</div>')
-
-
-def bar(x, y, w, h, delay):
-    # Square at the baseline, rounded at the data end.
-    return (f'<div class="el" aria-hidden="true" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
-            f'background:{SAGE};border-radius:0 5px 5px 0;--delay:{delay}ms"></div>')
 
 
 def footer(content):
@@ -319,123 +323,488 @@ def section(background, elements):
             + ''.join(elements) + '<span class="page">00 / 00</span></section>')
 
 
-summary = [text(64, 60, 1150, 142, 52, 700, INK, '8 of 22 visitors opened the demo,<br>and 8 finished it.')]
-for i, (label, value, note) in enumerate([
-    ('Visitors', '22', 'All first-time'),
-    ('Time engaged', '1m 12s', 'Average per visitor'),
-    ('Opened the demo', '8 / 22', '36% of visitors'),
-    ('Finished the demo', '8', '21 completed runs'),
-]):
-    x = 70 + i * 295
-    summary += [
-        text(x, 262, 270, 34, 26, 700, INK, label),
-        text(x, 304, 270, 80, 72, 700, INK, value),
-        text(x, 394, 270, 30, 22, 400, MUTED, note),
+# ---- Title slide: the vision as a very large headline, the hook under it, how big “every” is in
+# three numbers, and the reunion picture. The five-step track built here is used on slide 3
+# (the solution), where it shows what a live status is. The comparison is to delivery apps in general: no other
+# company's name, logo or colours are used.
+HONEY = '#F6C35A'
+
+
+def piece(x, y, w, h, delay, style, content=''):
+    return (f'<div class="el copy" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;{style}'
+            f'--delay:{delay}ms">{content}</div>')
+
+
+def person(alt):
+    # The generated deck's SVG characters, reused wherever a slide needs a picture.
+    found = re.search(r'<img class="paper-person[^"]*" alt="' + alt + r'" src="([^"]+)"', s)
+    assert found, 'character not found in the deck: ' + alt
+    return found.group(1)
+
+
+def figure(alt, x, y, h, delay, ratio=0.5):
+    return (f'<img class="el art" alt="" src="{PEOPLE[alt]}" style="left:{x}px;top:{y}px;'
+            f'width:{round(h * ratio)}px;height:{h}px;--delay:{delay}ms">')
+
+
+PEOPLE = {alt: person(alt) for alt in ('parent', 'teacher', 'child', 'child-reaching', 'parent-handoff')}
+# The two ready-made scenes are kept for slides 2 and 9 before the title slide gives its one up.
+hero = re.search(r'<div class="el art paper-scene compact scene-hero".*?</div>', s, re.S)
+assert hero and hero.group(0).count('<img') == 3, 'title slide picture not found'
+HERO_SCENE = hero.group(0)
+busy = re.search(r'<div class="el art paper-scene scene-busy".*?</div></div>', s, re.S)
+assert busy and busy.group(0).count('<img') == 3, 'problem slide picture not found'
+BUSY_SCENE = busy.group(0)
+s = s[:hero.start()] + s[hero.end():]
+
+# Step 4 has no character of its own, so it gets a small drawing in the same hand as the
+# others (ink outline, flat cream, honey and sage): a phone showing a pickup code, with the
+# scanner's honey corner marks around it and a sage tick.
+SCAN_PHONE = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 140">'
+    '<rect x="16" y="6" width="64" height="128" rx="13" fill="#3E322A" opacity=".12" transform="translate(3 4)"/>'
+    '<rect x="16" y="6" width="64" height="128" rx="13" fill="#FFFBF4" stroke="#3E322A" stroke-width="4"/>'
+    '<rect x="38" y="15" width="20" height="4" rx="2" fill="#3E322A"/>'
+    '<rect x="28" y="38" width="40" height="40" rx="4" fill="#FFFFFF" stroke="#3E322A" stroke-width="2.5"/>'
+    '<g fill="#3E322A">'
+    '<rect x="32" y="42" width="11" height="11" rx="1.5"/><rect x="53" y="42" width="11" height="11" rx="1.5"/>'
+    '<rect x="32" y="63" width="11" height="11" rx="1.5"/>'
+    '<rect x="46" y="44" width="4" height="4"/><rect x="46" y="52" width="4" height="4"/>'
+    '<rect x="46" y="60" width="4" height="4"/><rect x="53" y="57" width="4" height="4"/>'
+    '<rect x="60" y="57" width="4" height="4"/><rect x="53" y="64" width="4" height="4"/>'
+    '<rect x="60" y="70" width="4" height="4"/><rect x="46" y="69" width="4" height="4"/>'
+    '</g>'
+    '<g fill="#FFFFFF"><rect x="35" y="45" width="5" height="5"/><rect x="56" y="45" width="5" height="5"/>'
+    '<rect x="35" y="66" width="5" height="5"/></g>'
+    '<g fill="none" stroke="#F6C35A" stroke-width="4" stroke-linecap="round">'
+    '<path d="M22 44V32h12"/><path d="M74 44V32H62"/><path d="M22 72v12h12"/><path d="M74 72v12H62"/></g>'
+    '<circle cx="48" cy="108" r="13" fill="#5F7F68" stroke="#3E322A" stroke-width="2.5"/>'
+    '<path d="M42 108l4.5 4.5L55 104" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>')
+SCAN_PHONE_SRC = 'data:image/svg+xml;base64,' + base64.b64encode(SCAN_PHONE.encode('utf-8')).decode('ascii')
+
+# Step 2 is “the teacher got the message”: a message bubble with a sage tick, drawn the same way,
+# sits by the teacher's head.
+GOT_IT = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 70">'
+    '<path d="M16 6h52a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H34L18 64l3-14h-5A12 12 0 0 1 4 38V18A12 12 0 0 1 16 6z" '
+    'fill="#3E322A" opacity=".12" transform="translate(3 3)"/>'
+    '<path d="M16 6h52a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H34L18 64l3-14h-5A12 12 0 0 1 4 38V18A12 12 0 0 1 16 6z" '
+    'fill="#FFFBF4" stroke="#3E322A" stroke-width="3.5" stroke-linejoin="round"/>'
+    '<g stroke="#3E322A" stroke-width="4" stroke-linecap="round"><path d="M18 22h28"/><path d="M18 34h18"/></g>'
+    '<circle cx="62" cy="34" r="12" fill="#5F7F68" stroke="#3E322A" stroke-width="2.5"/>'
+    '<path d="M56 34l4 4 8-8.5" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>')
+GOT_IT_SRC = 'data:image/svg+xml;base64,' + base64.b64encode(GOT_IT.encode('utf-8')).decode('ascii')
+
+STEPS = ['Running late', 'Got it', 'At the gate', 'Code scanned', 'Handed over']
+tracker = [
+    (f'<img class="el art" alt="" src="{SCAN_PHONE_SRC}" style="left:842px;top:372px;width:86px;height:126px;'
+     '--delay:2460ms">'),
+    # One picture per step, appearing as its step lights up:
+    # 1 the parent sets off · 2 the teacher gets the message · 3 the teacher waits at the gate
+    # with the child · 4 the code is scanned · 5 the child is back with the parent.
+    figure('parent', 104, 312, 186, 500),
+    figure('teacher', 340, 312, 186, 1420),
+    (f'<img class="el art" alt="" src="{GOT_IT_SRC}" style="left:420px;top:296px;width:78px;height:65px;'
+     '--delay:1620ms">'),
+    figure('teacher', 560, 312, 186, 1940),
+    figure('child', 652, 372, 126, 1940, 0.6),
+    figure('child-reaching', 1000, 354, 144, 2980, 0.64),
+    figure('parent-handoff', 1086, 312, 186, 2980),
+]
+for i, label in enumerate(STEPS):
+    cx, at_ms, last = 150 + i * 245, 900 + i * 520, i == len(STEPS) - 1
+    if i:
+        # The line reaches a step just before it lights up.
+        tracker.append(piece(cx - 215, 530, 185, 5, at_ms - 260,
+                             f'background:{SAGE};border-radius:3px;font-size:1px;'))
+    tracker += [
+        piece(cx - 26, 506, 52, 52, at_ms,
+              'border-radius:50%;text-align:center;line-height:48px;font-size:24px;font-weight:700;'
+              + (f'background:{HONEY};color:{INK};border:2px solid {INK};box-shadow:3px 3px 0 {INK};' if last
+                 else f'background:{SAGE};color:#FFFFFF;border:2px solid {SAGE};'),
+              '✓' if last else str(i + 1)),
+        piece(cx - 115, 572, 230, 30, at_ms + 80,
+              f'text-align:center;font-size:24px;font-weight:700;color:{INK};', label),
     ]
+
+for old, new in [
+    # The headline box moves up and gets room for one very large line.
+    ('left:64px;top:160px;width:1150px;height:150px;font-size:52px', 'left:64px;top:146px;width:1190px;height:104px;font-size:52px'),
+    # The vision IS the headline: four words, the largest type in the deck, with “live” marked in
+    # honey and a pulsing dot after it (the “on air” light of a live status). The takeout line,
+    # the hook, sits under it and is the first thing said aloud.
+    ('font-size:52px;font-weight:700;color:#3E322A;--delay:0ms">Kiddash connects families and teachers<br>through every pickup.</div>',
+     "font-size:86px;font-family:Georgia,'Times New Roman',serif;line-height:1.1;letter-spacing:-.035em;white-space:nowrap;"
+     'font-weight:700;color:#3E322A;--delay:0ms">Every school pickup, '
+     f'<span style="background:linear-gradient(transparent 58%,{HONEY} 58%,{HONEY} 92%,transparent 92%);padding:0 6px">live</span>.'
+     '<span class="live-dot" aria-hidden="true"></span></div>'
+     + piece(68, 118, 400, 26, 0, f'font-size:18px;font-weight:700;color:{SAGE};letter-spacing:.14em;', 'OUR VISION')
+     # The vision statement: one full sentence under the four-word headline. It carries the
+     # delivery comparison, so the “takeout” hook is spoken, not written.
+     + piece(68, 258, 1150, 84, 450, f'font-size:29px;font-weight:700;color:{SAGE};line-height:1.3;letter-spacing:-.01em;',
+             # The name, used: a dash joins two things. Kiddash is the dash in “school — home”.
+             f'We are the dash between school <span style="color:{INK}">—</span> and home: every family and every teacher<br>'
+             'can see each pickup, from “running late” to “handed over.”')
+     # How big “every” is: the national figures, large enough to read from the back of the room.
+     + ''.join(
+         piece(68, 372 + i * 86, 560, 54, 700 + i * 300, f'font-size:46px;font-weight:700;color:{INK};', big)
+         + piece(68, 372 + i * 86 + 50, 560, 28, 700 + i * 300,
+                 f'font-size:21px;font-weight:400;color:{MUTED};letter-spacing:0;', small)
+         for i, (big, small) in enumerate([
+             ('49 million', 'students go home from school'),
+             ('99,000', 'public schools'),
+             ('Every afternoon', 'and none of it has a live status.'),
+         ]))
+     # Where every pickup should end: the teacher hands the child back to the parent.
+     + HERO_SCENE.replace('left:700px;top:315px', 'left:690px;top:318px').replace('--delay:180ms', '--delay:900ms')),
+    # The ask is spoken and has its own slide; here it is one short line in the footer.
+    ('<div class="el copy" style="left:68px;top:488px;width:650px;height:50px;font-size:31px;font-weight:700;color:#5F7F68;--delay:0ms">A $30,000 pilot proposal</div>',
+     ''),
+    ('Design prototype · Intended impact: a calmer end to the school day',
+     'A $30,000 pilot proposal · Working prototype · U.S. figures: NCES, public schools'),
+]:
+    assert s.count(old) == 1, 'title slide text not found: ' + old[:60]
+    s = s.replace(old, new)
+
+start = s.index('const notes=') + len('const notes=')
+notes, length = json.JSONDecoder().raw_decode(s[start:])
+notes[0].update({
+    'script': (
+        "Last night I ordered dinner. I knew when it was being made, when it left the restaurant, and the minute it "
+        "reached my door. This afternoon, somewhere, a parent is running twenty minutes late to pick up a "
+        "seven-year-old, and nobody at the school knows. We follow a burrito more closely than a school pickup.\n"
+        "Our vision fits in four words: every school pickup, live. We want to be the dash between school and "
+        "home, so that every family and every teacher can see each pickup, from running late to handed over. That is "
+        "forty-nine million students in ninety-nine thousand public schools, every afternoon, and today none of "
+        "it has a live status.\n"
+        "We start small: today, a live prototype, and a thirty-thousand-dollar ask to pilot it in two schools. "
+        "First, meet the family at the center of our story."),
+    'cues': ('页面上字很少，内容靠你讲：钩子、愿景、数字和请求都在讲稿里。\n'
+             '愿景要说得大：不是“给两所学校做个 app”，而是“全美每一次放学接送都有实时状态”，然后马上落回“我们从小处开始”。'
+             '4900 万学生、9.9 万所公立学校是 NCES 的全国数字，说明愿景的规模，不是我们的用户数。它们在页面左侧依次出现，讲到 “forty-nine million students” 时正好对着念。'
+             '注意是 4900 万“学生”，不是“家庭”：没有“1 亿家庭”这样的数据，不要这样说。\n'
+             '页面最大的一行就是愿景：Every school pickup, live.（四个词）。讲到 “Our vision fits in four words” 时指着它，说完停一秒。\n'
+             '开场是钩子，不要先介绍产品：先讲“昨晚点外卖”的对比，说完 “a burrito more closely than a school pickup” 停一秒。\n'
+             '标题下面那句完整的话是愿景陈述（vision statement），要完整念出来，不要改词。它用了我们名字里的 dash：破折号把两样东西连起来，Kiddash 就是“学校 — 家”中间那一横。念到 “the dash between school and home” 时可以用手比一下“连接”。五步状态轨道在第 3 页，这一页不讲步骤。\n'
+             '只说“外卖 / delivery apps”，不要点名某一家公司，页面上也没有用别家的名字和标志。\n'
+             '“没人知道家长迟到”是一个设想的情景，不是统计数据，不要说成“调查显示”。\n'
+             '明确目前是可运行的原型，捐款用于开发与验证试点。不要说已经部署或已证明安全性。'),
+    'sources': (notes[0]['sources'] + ' National scale: about 49.4 million public elementary and secondary students '
+                '(fall 2024) and about 99,000 public schools, NCES, https://nces.ed.gov/fastfacts/display.asp?id=372. '
+                'These size the vision; they are not Kiddash users.'),
+})
+s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
+
+# ---- The solution (slide 3): what a “live status” is. The value proposition in two lines, then
+# the five-step track with the characters on it (built above), lighting up from the parent on the
+# left to the reunion on the right. These are the steps the live demo walks through next.
+solution = [
+    text(64, 60, 1150, 142, 52, 700, INK, 'Kiddash gives every pickup<br>a live status, in five steps.'),
+    text(70, 216, 1140, 76, 28, 700, SAGE,
+         'Parents know their update was received.<br>Teachers know which child needs them next.', 'line-height:1.3;'),
+] + tracker + [
+    footer('Working prototype · The following live demo shows each step.'),
+]
+old3 = re.search(r'<section class="slide" aria-label="Slide 3".*?</section>', s, re.S)
+assert old3 and 'Kiddash links each pickup update' in old3.group(0), 'slide 3 is no longer the solution slide'
+s = s[:old3.start()] + section('#FFFFFF', solution) + s[old3.end():]
+s = s.replace('aria-label="Slide 0"', 'aria-label="Slide 3"').replace('<span class="page">00 / 00</span>',
+                                                                      '<span class="page">03 / 09</span>')
+
+start = s.index('const notes=') + len('const notes=')
+notes, length = json.JSONDecoder().raw_decode(s[start:])
+assert notes[2]['title'].startswith('Solution')
+notes[2].update({
+    'script': (
+        "Our value proposition is simple: parents know their update was received, and teachers know which child "
+        "needs them next. Kiddash does that by giving every pickup a live status, in five steps.\n"
+        "One, running late: the parent tells the school, and it lands on the right child. Two, got it: the teacher "
+        "replies with one tap. Three, at the gate: the parent checks in, with no location sharing. Four, code "
+        "scanned: the teacher checks the adult against the pickup record. Five, handed over: the teacher confirms, "
+        "and only then is the child picked up.\n"
+        "Arrival, checking the adult and the final confirmation stay three separate steps, on purpose. Now watch "
+        "David and Ms. Chen go through all five, on the working prototype."),
+    'cues': ('这一页就是那条五步状态轨道：人物从左到右依次出现（约 3 秒），照着一、二、三、四、五讲，每步一句，不要展开，细节在后面的 demo 里。\n'
+             '讲到第五步强调：只有老师确认之后才算接走。到达、核对、确认是三个分开的步骤，这是设计上故意的。\n'
+             '下一页开始是内嵌的真实 app，不再切换到 Figma。在第 4、5、6 页按 D（或点右下角 Live demo）打开两台手机：'
+             '左边老师、右边家长。三名角色：Narrator、David（家长）、Ms. Chen（老师）。只有两人时 Narrator 兼任老师。'
+             '开讲前：在演示层点 Reset demo。'),
+})
+s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
+
+# Built around the three things a donor wants from this slide:
+#   1. Do people want it?        -> the chart: what visitors chose to do (try it, not watch it).
+#   2. Who do you sell to first? -> one sentence, on the right.
+#   3. What don't you know yet?  -> said plainly, and tied to the ask on slide 9.
+# Analytics counts people per event, so the slide says "8 opened, 8 finished" and never "all 8".
+PALE, CORAL = '#B7C8AE', '#F79A8B'
+
+
+def bar(x, y, w, h, color, delay):
+    # Square at the baseline, rounded at the data end.
+    return (f'<div class="el" aria-hidden="true" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+            f'background:{color};border-radius:0 6px 6px 0;--delay:{delay}ms"></div>')
+
+
+summary = [
+    text(64, 60, 1150, 142, 52, 700, INK, 'Visitors chose to try Kiddash,<br>not to watch it.'),
+    text(70, 236, 560, 30, 22, 700, SAGE, 'Do people want it?'),
+]
+FULL = 330  # bar length for all 22 visitors
+for i, (label, people, color, note) in enumerate([
+    ('Visited the page', 22, PALE, ''),
+    ('Opened the demo', 8, SAGE, '36%'),
+    ('Finished the demo', 8, SAGE, '21 runs'),
+    ('Played the video', 2, CORAL, ''),
+]):
+    y, w = 284 + i * 70, round(people / 22 * FULL)
+    summary += [
+        text(70, y + 9, 215, 30, 23, 400, INK, label),
+        bar(290, y, w, 48, color, 150 + i * 120),
+        text(290 + w + 14, y + 3, 80, 42, 36, 700, INK, str(people)),
+    ]
+    if note:
+        summary.append(text(290 + w + 62, y + 13, 120, 26, 20, 400, MUTED, note))
 summary += [
-    text(70, 484, 1110, 40, 22, 700, SAGE, 'Where and when'),
-    text(70, 524, 1120, 90, 34, 700, INK,
-         'Top cities: Mountain View, Menlo Park, Santa Clara.<br>Almost all visits came on Nov 1 – 3.'),
-    footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · Sign-ups and visitor roles were not tracked.'),
+    text(730, 236, 480, 30, 22, 700, SAGE, 'Who do we sell to first?'),
+    text(730, 274, 500, 84, 34, 700, INK, 'Early-grade teachers and<br>school staff, close to home.'),
+    # Where the visitors were: the one thing Analytics does say about them. City rows add up to 21
+    # of the 22 visitors; 18 are Bay Area (Mountain View 7, Menlo Park 6, Santa Clara 3, Atherton 1,
+    # San Carlos 1), 3 are elsewhere (Des Moines 2, Las Vegas 1).
+    bar(730, 376, round(18 / 21 * 300), 30, SAGE, 520),
+    bar(730 + round(18 / 21 * 300) + 4, 376, round(3 / 21 * 300), 30, PALE, 600),
+    text(730, 414, 500, 26, 20, 400, MUTED, '18 of 21 located visitors were in the Bay Area.'),
+    text(730, 476, 480, 30, 22, 700, SAGE, 'What don’t we know yet?'),
+    text(730, 514, 500, 100, 28, 700, INK, 'Who responds most: teachers,<br>parents or school leaders.<br>Your funding answers that.'),
+    footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · 22 visitors is a small sample; '
+           'sign-ups and visitor roles were not tracked.'),
 ]
 
-detail = [text(64, 60, 1150, 142, 52, 700, INK, 'Visitors engaged with the demo<br>far more than with the video.')]
-for i, (label, value) in enumerate([('Views', '62'), ('Bounce rate', '48.8%'), ('Events', '330')]):
-    x = 70 + i * 180
-    detail += [
-        text(x, 236, 170, 24, 18, 700, MUTED, label),
-        text(x, 262, 170, 48, 40, 700, INK, value),
-    ]
-detail.append(text(70, 340, 500, 26, 20, 700, INK, 'Active users by city'))
-for i, (city, n) in enumerate([('Mountain View', 7), ('Menlo Park', 6), ('Santa Clara', 3), ('Des Moines', 2),
-                               ('Atherton', 1), ('Las Vegas Valley', 1), ('San Carlos', 1)]):
-    y, w = 378 + i * 36, round(n / 7 * 230)
-    detail += [
-        text(70, y, 200, 26, 20, 400, INK, city),
-        bar(280, y + 3, w, 20, 150 + i * 50),
-        text(280 + w + 10, y, 50, 26, 20, 700, INK, str(n)),
-    ]
-detail += [
-    text(660, 236, 500, 26, 20, 700, INK, 'Every tracked event'),
-    text(660, 272, 230, 20, 15, 700, MUTED, 'Event'),
-    text(900, 272, 200, 20, 15, 700, MUTED, 'Count'),
-    text(1130, 272, 84, 20, 15, 700, MUTED, 'People', 'text-align:right;'),
+# ---- The problem (slide 2): a picture, two national numbers, and what the team heard in its own
+# interviews. Few words on the slide; the rest is spoken.
+#   - The national figures are published statistics (references in the notes). They show how many
+#     families the pickup moment touches, not what Kiddash fixes.
+#   - The three findings come from the team's interview debrief notes (Miro board “Early Education
+#     Logistic”, affinity themes 01–04; 5 interviewees). They are the team's PARAPHRASED notes, so
+#     they are shown as findings without quotation marks, and without interviewees' names.
+problem = [
+    text(64, 60, 1150, 142, 52, 700, INK, 'Millions of families do pickup.<br>It still runs on guesswork.'),
+    BUSY_SCENE.replace('left:45px;top:240px', 'left:50px;top:232px'),
 ]
-for i, (name, count, people) in enumerate([
-    ('Saw the video section', 73, 5), ('Page view', 62, 22), ('Session started', 41, 22),
-    ('Scrolled the page', 34, 11), ('Engaged with the page', 34, 10), ('Opened the demo', 22, 8),
-    ('First visit', 22, 22), ('Finished the demo', 21, 8), ('Watched more of the video', 5, 2),
-    ('Pressed play', 4, 2),
+for i, (big, small) in enumerate([
+    ('54%', 'of U.S. schoolchildren<br>are driven to school.'),
+    ('1 in 3', 'parents have missed work<br>for the school run.'),
 ]):
-    y, w = 300 + i * 32, max(4, round(count / 73 * 190))
-    detail += [
-        text(660, y, 235, 24, 19, 400, INK, name),
-        bar(900, y + 3, w, 18, 150 + i * 40),
-        text(900 + w + 10, y, 50, 24, 19, 700, INK, str(count)),
-        text(1130, y, 84, 24, 19, 400, INK, str(people), 'text-align:right;'),
+    x = 640 + i * 290
+    problem += [
+        # 50px, not 52: the deck sets 52px text in its serif headline face.
+        text(x, 232, 270, 62, 50, 700, INK, big),
+        text(x, 296, 280, 52, 20, 400, MUTED, small, 'line-height:1.3;letter-spacing:0;'),
     ]
-detail.append(footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · People are counted separately for each event.'))
+problem.append(text(640, 382, 570, 30, 22, 700, SAGE, 'What we heard in 5 interviews'))
+for i, (who, finding) in enumerate([
+    ('School staff', 'Late parent? Someone waits with the child.'),
+    ('School staff', 'Several lists, not always in sync.'),
+    ('Parents', 'A changed plan means an email or a call.'),
+]):
+    y = 420 + i * 70
+    problem += [
+        piece(640, y, 150, 28, 300 + i * 200, f'font-size:17px;font-weight:700;color:{SAGE};letter-spacing:.04em;', who.upper()),
+        piece(640, y + 24, 590, 34, 300 + i * 200,
+              f'font-size:24px;font-weight:700;color:{INK};letter-spacing:-.01em;white-space:nowrap;', finding),
+    ]
+problem.append(footer('U.S. figures: FHWA NHTS 2017; AP-NORC / HopSkipDrive 2025 · Interview findings: our notes from 5 interviews, paraphrased.'))
+old2 = re.search(r'<section class="slide" aria-label="Slide 2".*?</section>', s, re.S)
+assert old2 and 'A changed pickup plan leaves adults' in old2.group(0), 'slide 2 is no longer the problem slide'
+s = s[:old2.start()] + section('#FFFBF4', problem) + s[old2.end():]
+s = s.replace('aria-label="Slide 0"', 'aria-label="Slide 2"').replace('<span class="page">00 / 00</span>',
+                                                                      '<span class="page">02 / 09</span>')
+
+start = s.index('const notes=') + len('const notes=')
+notes, length = json.JSONDecoder().raw_decode(s[start:])
+assert notes[1]['title'] == 'Problem'
+notes[1].update({
+    'script': (
+        "Here is the problem, and it is not a small one. More than half of American schoolchildren are driven to "
+        "school, and one parent in three has missed work for the school run. Tens of millions of families do this "
+        "every day.\n"
+        "And at the moment it matters most, it runs on guesswork. We interviewed school staff and "
+        "parents. Staff told us that when a parent is late, someone simply stays behind with the child. They keep "
+        "several lists that are not always in sync, so they double-check. Parents told us a changed plan means an "
+        "email to the teacher, or a call to the office.\n"
+        "So picture David, twenty minutes late for Justin, wondering if his message was seen, and Ms. Chen at the "
+        "gate with twenty children, asking who still needs her. That gap is what Kiddash closes."),
+    'cues': ('页面上只有一张图、两个数字、三条访谈发现，其余靠讲。顺序：规模（两个全国数字）→ 我们自己听到的（三条访谈）→ David 和 Ms. Chen 的场景，为后面的 demo 立人物。\n'
+             '访谈发现来自我们自己的访谈整理（Miro 板 Early Education Logistic 的亲和图，主题 01–04；共 5 位受访者）。'
+             '页面上的三句是我们记录的转述，不是受访者的原话，所以没有加引号，也没有写受访者的名字。讲的时候说 “staff told us…”，不要说成逐字引用。\n'
+             '如果被问到细节，还可以补充访谈里的两条：孩子有时会直接跑向家长、跳过签退；学校日常用邮件，紧急情况打电话。\n'
+             '两个全国数字说明“接送影响了多少家庭、有多重”，不是 Kiddash 能解决的东西：我们不缩短车程，也不减少排队。'
+             '我们解决的是访谈里说的那个缺口：谁迟到了、消息有没有送到、孩子交给了谁。\n'
+             '出处：54% 来自美国联邦公路管理局 2017 年全国家庭出行调查（5–17 岁、通常由私家车接送）；'
+             '“三分之一请过假”来自 AP-NORC 与 HopSkipDrive 2025 年对 838 位家长的调查，委托方 HopSkipDrive 是一家学生接送公司。'
+             '“tens of millions of families” 是推算的量级，不是公开统计。5 个访谈是小样本，说明的是现象，不代表所有学校。'),
+    'sources': ('National figures. 54.2% of children aged 5–17 usually travel to school by private vehicle (33.2% school bus, '
+                '10.4% walk): FHWA, 2017 National Household Travel Survey brief “Children’s Travel to School”, '
+                'https://nhts.ornl.gov/assets/FHWA_NHTS_%20Brief_Traveltoschool_032519.pdf. About one-third of parents say '
+                'taking their kids to school has caused them to miss work (and 70% say traffic congestion during pick-up and '
+                'drop-off is a problem): AP-NORC / HopSkipDrive, 2025 State of School Transportation (838 U.S. parents of '
+                'school-age children, June 30 – July 11, 2025), https://apnorc.org/projects/2025-state-of-school-transportation/. '
+                '“Tens of millions of families” is an order of magnitude from about 49.4 million public school students '
+                '(NCES) and that 54%, not a published statistic. These describe school transportation in general, not '
+                'outcomes of Kiddash.\nInterview findings. The team’s interview debrief notes and affinity diagram (Miro board '
+                '“Early Education Logistic”), 5 interviewees. Draft needs: 01 staff need a shared understanding of each '
+                'child’s location, pickup status and who must act next; 02 caregivers and staff need a clear, safe handoff and '
+                'an agreed response when arrival or collection differs from the plan; 03 families need enough notice and a '
+                'clear way to coordinate changing times, locations and pickup helpers; 04 families and educators need '
+                'dependable channels that match urgency. Notes used on the slide: E002 (a staff member stays with a child when '
+                'their parent is late), E007 (multiple lists are confusing and sometimes not synced; staff double-check), E025 '
+                'and E017 (when pickup plans change, parents email the teacher ahead of time, or call the main office about '
+                'last-minute changes). Also: E001 (children sometimes rush to parents and skip sign-out), E016 (email for '
+                'routine communication, phone calls for urgent matters). The notes are the team’s paraphrases, not verbatim '
+                'quotes; five interviews are a small sample.' + GCC),
+})
+s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
 old7 = re.search(r'<section class="slide" aria-label="Slide 7".*?</section>', s, re.S)
 assert old7 and 'We need landing-page evidence' in old7.group(0), 'slide 7 is no longer the analytics placeholder'
-s = s[:old7.start()] + section('#FFFBF4', summary) + section('#FFFFFF', detail) + s[old7.end():]
+s = s[:old7.start()] + section('#FFFBF4', summary) + s[old7.end():]
+# The slide was built with placeholder numbers: give it its own.
+s = s.replace('aria-label="Slide 0"', 'aria-label="Slide 7"').replace('<span class="page">00 / 00</span>',
+                                                                      '<span class="page">07 / 09</span>')
+assert len(re.findall(r'<section class="slide', s)) == 9
 
-# Renumber every slide: its aria-label and the page number in the corner.
-total = len(re.findall(r'<section class="slide', s))
-assert total == 10, total
-numbers = iter(range(1, total + 1))
-s = re.sub(r'(<section class="slide[^"]*" aria-label="Slide )\d+(".*?<span class="page">)\d+ / \d+(</span>)',
-           lambda m: (lambda n: f'{m.group(1)}{n}{m.group(2)}{n:02d} / {total:02d}{m.group(3)}')(next(numbers)),
-           s, flags=re.S)
+# ---- The ask (slide 9). The course asks for a call for a DONATION, and a donor gives for impact,
+# not for a return. So the slide answers, in order: how many families live with this (national
+# figures, each with a source in the notes), what the donation changes first, how the donor will
+# know it worked, and where the money goes. The number still comes first.
+#
+# Two kinds of numbers, kept apart on purpose:
+#   - National figures are published statistics about getting children to and from school. They
+#     show how many families the pickup moment touches. They are NOT claims about what Kiddash
+#     fixes: Kiddash does not shorten the drive or the car line.
+#   - 100 families, 2 schools, 12 weeks and $30,000 are the deck's own proposed targets. The
+#     impact is what the pilot is meant to do, so it is worded "would". No "safer" claim.
+# What the donor gets is a feeling, not a return: being the reason a specific moment goes well.
+# So the headline points at the picture (the reunion), the three lines are three people at
+# 3:15 PM, and the pilot's size is one small line. 6,000 = 100 families × 60 school days
+# (12 weeks × 5), one pickup per family per day: our own target, said so in the footer.
+ask = [
+    text(64, 60, 1150, 142, 52, 700, INK, 'Be the reason 6,000 school pickups<br>end like this.'),
+    HERO_SCENE.replace('left:700px;top:315px', 'left:50px;top:196px').replace('--delay:180ms', '--delay:150ms'),
+    text(640, 226, 580, 30, 22, 700, SAGE, 'What your gift makes possible'),
+]
+for i, (who, line) in enumerate([
+    ('A parent', 'who knows the message arrived.'),
+    ('A teacher', 'who knows who is at the gate.'),
+    ('A child', 'handed back only after the adult is checked.'),
+]):
+    ask.append(piece(640, 262 + i * 46, 590, 34, 300 + i * 220,
+                     f'font-size:23px;font-weight:400;color:{INK};letter-spacing:0;white-space:nowrap;',
+                     f'<b>{who}</b> {line}'))
+ask += [
+    text(640, 424, 590, 30, 22, 700, INK, '$30,000 · 2 schools · 100 families · 12 weeks'),
+    text(640, 456, 590, 60, 20, 400, MUTED,
+         'You’ll be the first to make it real, and we’ll tell you<br>how it went, including what failed.',
+         'line-height:1.3;letter-spacing:0;'),
+]
+x = 70
+for i, (name, thousands, color) in enumerate([
+    ('Build + reliability', 12, SAGE), ('School support', 8, HONEY),
+    ('Usability testing', 6, CORAL), ('Evaluation', 4, PALE),
+]):
+    w = round(thousands / 30 * 1140)
+    ask += [
+        # One bar for the whole $30,000, cut into its four parts.
+        (f'<div class="el" aria-hidden="true" style="left:{x}px;top:574px;width:{w - 4}px;height:18px;'
+         f'background:{color};border-radius:5px;--delay:{300 + i * 160}ms"></div>'),
+        text(x, 598, w, 26, 18, 400, MUTED, f'<b style="color:{INK}">${thousands}K</b> {name}',
+             'letter-spacing:0;white-space:nowrap;'),
+    ]
+    x += w
+ask.append(footer('A donation, not equity · 6,000 = 100 families × 60 school days · Proposed targets, not measured results · '
+                  'Schools not yet confirmed.'))
+old9 = re.search(r'<section class="slide" aria-label="Slide 9".*?</section>', s, re.S)
+assert old9 and 'Your $30,000 would fund' in old9.group(0), 'slide 9 is no longer the call for donation'
+s = s[:old9.start()] + section('#FFFFFF', ask) + s[old9.end():]
+s = s.replace('aria-label="Slide 0"', 'aria-label="Slide 9"').replace('<span class="page">00 / 00</span>',
+                                                                      '<span class="page">09 / 09</span>')
+assert len(re.findall(r'<section class="slide', s)) == 9
+
+start = s.index('const notes=') + len('const notes=')
+notes, length = json.JSONDecoder().raw_decode(s[start:])
+assert notes[8]['title'].startswith('Call for donation'), 'notes[8] is not the ask'
+notes[8].update({
+    'script': (
+        "So here is our ask, and I will say the number first: thirty thousand dollars. This is a donation, so I will "
+        "not tell you what it returns. I will tell you what it makes you part of.\n"
+        "Picture three fifteen on a school afternoon. A dad is running late, and for once he knows the teacher got "
+        "his message. A teacher looks at her phone and knows, without guessing, who is at the gate. A "
+        "seven-year-old walks out to the right adult, checked and confirmed. Your gift would make that happen six "
+        "thousand times: a hundred families, two schools, twelve weeks. And we will come back and tell you how it "
+        "went, including what failed.\n"
+        "Our vision is every school pickup, live. You would be the first to make it real. Will you be the reason?"),
+    'cues': ('这一页要让捐赠人“感受到”他得到什么：不是回报，而是成为某个时刻顺利发生的原因。讲 “Picture three fifteen…” 时放慢，'
+             '三个人（爸爸、老师、孩子）一人一句，对着页面上的三行；说 “end like this” 时指向左边团聚的图。\n'
+             '6,000 是算出来的目标：100 个家庭 × 60 个上学日（12 周 × 5 天），每家每天一次接送。它不是测量结果，页脚写明了。\n'
+             '最后一句 “Will you be the reason?” 说完停住，看着对方，不要再补充。\n'
+             '这是捐款，所以重点是 impact：先报数字（$30,000），马上说“这是捐款，我讲它改变什么，而不是回报什么”。\n'
+             '不要让“100 个家庭”成为这一页的重点：它是试点的规模，不是影响的上限。讲法是“愿景是 4900 万学生，这 3 万美元是第一步，'
+             '它换来的是其他学校都会要的证据”。100 个家庭、2 所学校、12 周是我们自己提出的试点范围，被问到为什么这么小，'
+             '回答：先在能到场支持的范围里做扎实，拿到结果再扩大。\n'
+             '页面上字很少：一张团聚的图、一行数字、三个对勾。三句 impact 对着三个对勾讲，全部用 would，因为这是试点要做到的事，还没有测量结果。\n'
+             '四项指标（接送用时、漏掉的交接步骤、老师的负担、家庭的信心）页面上没有写，要口头说出来。结尾那句外卖的话也只在讲稿里。\n'
+             '不要说 safer / 更安全：我们没有证据。可以说“每次交接都要核对并确认”，这是设计本身，不是效果声明。\n'
+             '“How you’ll know it worked” 是给捐赠人的交代：四项指标，12 周后报告，包括失败的部分。这句最能建立信任，不要跳过。\n'
+             '预算不念，页面上有。预算是建议数；两所学校、100 个家庭是目标，学校尚未确认，被问到要如实说。\n'
+             '如果有人问股权：这一轮是捐款，我们用试点结果去换下一轮。\n'
+             '最后一句回扣开场的外卖比喻并直接提问，说完停住，不要再加 Thank you。'),
+    'sources': ('All costs, participant counts and milestones are proposed planning assumptions for this pitch. Budget '
+                'arithmetic: 12,000 + 8,000 + 6,000 + 4,000 = 30,000 USD. No partners, donations or outcomes are '
+                'confirmed. The national figures behind “millions of families” are referenced on slide 2.' + GCC),
+})
+s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
 start = s.index('const notes=') + len('const notes=')
 notes, length = json.JSONDecoder().raw_decode(s[start:])
 assert notes[6]['title'].startswith('Prospective customers'), 'notes[6] is not the analytics slide'
 GA = ('Google Analytics 4, KidDash property (the landing page), last 28 days: Nov 1 – 28, 2026. '
       'Reports: Reports snapshot, Traffic overview, Events: Event name; exported Nov 29, 2026.')
-notes[6:7] = [
-    {
-        'title': 'Landing page analytics: what we measured',
-        'time': '9:00–9:30',
-        'script': (
-            "We put the landing page up and measured it with Google Analytics. Over the 28 days from November 1, "
-            "22 people visited, all for the first time, and they stayed about a minute and twelve seconds on average. "
-            "8 of those 22 opened the interactive demo, and 8 finished it. The numbers are small, and almost all visits "
-            "came on November 1 to 3, so this is early interest, not traction. We did not track sign-ups or visitor "
-            "roles, so our first customer segment is still a hypothesis: early-grade schools adopting with teachers "
-            "and parents. Next we add a sign-up with a role question, so we can compare sign-ups to visitors and see "
-            "which group responds."),
-        'cues': ('小样本，直接说分子分母：8/22 打开了 Demo，8 人完成。没有注册和身份数据：不要说已经验证了哪类用户，'
-                 '目标人群仍是假设。'),
-        'sources': (GA + ' Active users 22, new users 22, average engagement time per active user 1m 12s. '
-                    'demo_tap_in: 22 events, 8 users; demo_complete: 21 events, 8 users. Users are counted per event, '
-                    'so the two groups of 8 are not proven to be the same people.' + GCC),
-    },
-    {
-        'title': 'Landing page analytics: the detail',
-        'time': '9:30–10:00',
-        'script': (
-            "The detail behind those numbers. 62 page views and a bounce rate of 48.8 percent. Most visitors were in "
-            "Mountain View, Menlo Park and Santa Clara. On the right is every event we tracked: the video section was "
-            "seen 73 times, but by only 5 people, and only 2 pressed play. The demo is what people engaged with, so "
-            "the demo, not the video, should lead the landing page."),
-        'cues': '只讲一个点：视频区 73 次浏览但只有 2 人点了播放，Demo 才是大家参与的部分。时间紧可以很快带过此页。',
-        'sources': (GA + ' Views 62, bounce rate 48.8%, event count 330. Active users by city as listed on the slide; '
-                    'the country report shows United States 16, so city rows (21) and country rows do not add up '
-                    'exactly in Analytics. Event names: video_section_view, page_view, session_start, scroll, '
-                    'user_engagement, demo_tap_in, first_visit, demo_complete, video_progress, video_start.' + GCC),
-    },
-]
+notes[6] = {
+    'title': 'Landing page analytics: who to target next',
+    'time': '9:00–10:00',
+    'script': (
+        "Three questions I would ask if I were you. First, do people want it? We measured our landing page. It is a "
+        "small sample, 22 visitors, so look at what they did. 8 people opened the interactive demo and 8 finished "
+        "it. Only 2 pressed play on the video. Given the choice, people tried Kiddash instead of watching it.\n"
+        "Second, who do we sell to first? Teachers and school staff in early grades, starting close to home. 18 of "
+        "the 21 visitors we could locate were here in the Bay Area, where we can support a pilot in person.\n"
+        "Third, what do we not know yet? Whether teachers, parents or school leaders respond most. We did not track "
+        "roles. That is exactly what your funding would let us find out."),
+    'cues': ('这一页按投资人的三个问题来讲，页面上也是这三块：\n'
+             '1. 有人要吗？指左边的图：22 人访问，8 人打开 demo，8 人完成（共 21 次），只有 2 人点视频。结论是“愿意上手试”。\n'
+             '2. 先卖给谁？低年级的老师和学校工作人员，从我们身边的湾区学校开始。城市数据只能说明“访客在哪”，'
+             '说明不了“访客是谁”：老师还是家长并没有测到，这仍是假设。\n'
+             '   城市那条只用来支持“先从近处做试点、可以到场支持”，不要说成“湾区家长对我们感兴趣”。'
+             'Mountain View、Menlo Park 这些访客很可能包含我们自己和同学，被问到就如实说。\n'
+             '3. 还不知道什么？哪类人反应最强。最后一句必须接到捐款上。\n'
+             '样本小要自己先说（22 人，且几乎都在 11 月 1–3 日）。不说 traction。\n'
+             '说“8 人打开、8 人完成”，不要说“这 8 个人全部完成”：Analytics 按事件分别统计人数，不能证明是同一批人。\n'
+             '被问到细节时可以口头补充：62 次浏览，跳出率 48.8%，平均停留 1 分 12 秒；视频区被 5 个人看到，只有 2 人点了播放。'),
+    'sources': (GA + ' Active users 22, new users 22. demo_tap_in: 22 events, 8 users; demo_complete: 21 events, '
+                '8 users; video_start: 4 events, 2 users; video_section_view: 73 events, 5 users. Views 62, bounce rate '
+                '48.8%, average engagement time per active user 1m 12s. Active users by city: Mountain View 7, Menlo Park 6, '
+                'Santa Clara 3, Des Moines 2, Atherton 1, Las Vegas Valley 1, San Carlos 1 (21 located; Bay Area 18). Users are counted per event, so the two groups of 8 are '
+                'not proven to be the same people. The target segment is a hypothesis, not a measured result.' + GCC),
+}
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
-# Timings and counts in the deck's own script that assumed nine slides.
-for old, new in [
-    ('DURATIONS=[60,60,60,120,120,120,60,60,60]', 'DURATIONS=[60,60,60,120,120,120,30,30,60,60]'),
-    ('Expected nine notes', 'Expected ten notes'),
-    ('width:11.11%', 'width:10%'),
-]:
-    assert s.count(old) == 1, 'expected once in the deck: ' + old
-    s = s.replace(old, new)
+# Notes saved in a browser are matched to slides by position, and earlier versions of this deck
+# had ten slides in another order, so start from a clean name.
+old = "STORE='kiddash-presenter-notes-v1'"
+assert s.count(old) == 1, 'expected once in the deck: ' + old
+s = s.replace(old, "STORE='kiddash-presenter-notes-v3'")
 
 # The deck's own script holds a second page (the presenter window) as a string, so the real
 # </head> and </main> are the first ones and the real end of the document is the last one.
