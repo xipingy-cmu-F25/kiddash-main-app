@@ -252,7 +252,7 @@ NOTES = {
     },
 }
 
-# The competitor slide's notes are left blank: see the end of the slide changes.
+# The competitor slide's notes are written at the end of the slide changes, with the analytics slide's.
 
 # Slide text that described the old prototype. Each pair is (text in the generated deck, new text).
 SLIDE_TEXT = [
@@ -547,28 +547,30 @@ def heading(x, y, w, content):
     return text(x, y, w, 30, 22, 700, SAGE, content)
 
 
-# Slide 7: what visitors did and how long they stayed (headline), where they were (left), then who
-# we sell to first and what we don't know yet (right). 1m 12s is Analytics' average engagement time
-# per active user, so the headline gives it to all visitors, not to the 8 who finished the demo.
+# Slide 8: what visitors chose (headline) and the numbers behind it (subtitle), where they were
+# (left), then who we sell to first and what we don't know yet (right). 1m 12s is Analytics' average
+# engagement time per active user, so the subtitle gives it to all visitors, not to the 8 who
+# finished the demo.
 summary = [
-    text(64, 60, 1150, 142, 52, 700, INK,
-         '8 of 22 opened the demo, 8 finished it,<br>and visitors stayed 1m 12s on average.'),
-    heading(70, 236, 560, 'Active users by city'),
+    text(64, 60, 1150, 142, 52, 700, INK, 'Visitors chose to try Kiddash,<br>not to watch it.'),
+    text(64, 198, 1150, 34, 28, 400, INK,
+         '8 of 22 opened the demo, 8 finished it, and visitors stayed 1m 12s on average.', 'white-space:nowrap;'),
+    heading(70, 270, 560, 'Active users by city'),
 ]
 for i, (city, n) in enumerate([('Mountain View', 7), ('Menlo Park', 6), ('Santa Clara', 3), ('Des Moines', 2),
                                ('Atherton', 1), ('Las Vegas Valley', 1), ('San Carlos', 1)]):
-    y, w = 278 + i * 42, round(n / 7 * 250)
+    y, w = 312 + i * 42, round(n / 7 * 250)
     summary += [
         text(70, y, 210, 28, 22, 400, INK, city),
         bar(290, y + 1, w, 26, SAGE, 150 + i * 50),
         text(290 + w + 12, y, 50, 28, 22, 700, INK, str(n)),
     ]
 summary += [
-    heading(730, 236, 480, 'Who do we sell to first?'),
-    text(730, 274, 500, 96, 28, 700, INK,
+    heading(730, 270, 480, 'Who do we sell to first?'),
+    text(730, 308, 500, 96, 28, 700, INK,
          'Small institutions and<br>after-school programs that need<br>a simplified dismissal app.', 'white-space:nowrap;'),
-    heading(730, 440, 480, 'What don’t we know yet?'),
-    text(730, 478, 500, 70, 28, 700, INK, 'Who responds most: teachers,<br>parents or school leaders.'),
+    heading(730, 474, 480, 'What don’t we know yet?'),
+    text(730, 512, 500, 70, 28, 700, INK, 'Who responds most: teachers,<br>parents or school leaders.'),
     footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · 22 visitors is a small sample; '
            'sign-ups and visitor roles were not tracked.'),
 ]
@@ -787,13 +789,62 @@ start = s.index('const notes=') + len('const notes=')
 notes, length = json.JSONDecoder().raw_decode(s[start:])
 assert notes[6]['title'].startswith('Prospective customers'), 'notes[6] is not the analytics slide'
 assert notes[7]['title'].startswith('Differentiation'), 'notes[7] is not the competitor slide'
-# Notes follow the slides' new order: the competitor (slide 7), then the analytics (slide 8). Both
-# notes are blank on purpose. Each keeps its title and planned time: the deck shows the title in its
-# bottom bar and the time in the presenter window, and it never shows `sources`.
-blank = {'script': '', 'cues': '', 'sources': ''}
+# Notes follow the slides' new order: the competitors (slide 7), then the analytics (slide 8).
+GA = ('Google Analytics 4, KidDash property (the landing page), last 28 days: Nov 1 – 28, 2026. '
+      'Reports: Reports snapshot, Traffic overview, Events: Event name; exported Nov 29, 2026.')
 notes[6:8] = [
-    {'title': 'Differentiation from the top competitor', 'time': '9:00–10:00', **blank},
-    {'title': 'Landing page analytics: who to target next', 'time': '10:00–11:00', **blank},
+    {
+        'title': 'Differentiation from competitors',
+        'time': '9:00–10:00',
+        'script': (
+            "There are good dismissal tools already, and we respect them. Pikmykid runs dismissal for a whole "
+            "school: changes, notifications and records. KidAccount gives each classroom a screen, and it assumes "
+            "there are separate staff at the gate, with their own interface.\n"
+            "Kiddash offers a simpler solution, designed for simpler dismissal. It is one teacher's next step for "
+            "one child, and you just saw all three steps. Ms. Chen read David's update and knew Justin needed "
+            "attention. She replied in context, and Justin got ready. Then she confirmed the handoff, and Justin "
+            "left with David. One teacher, one phone, and no separate staff at the gate.\n"
+            "That simplicity is what a small program needs, and that is where we start."),
+        'cues': ('先肯定两个对手各自擅长的：Pikmykid 管整所学校的放学；KidAccount 有教室屏幕，并假设门口有专门的工作人员，给他们单独一个界面。\n'
+                 '再立住差异：Kiddash 是一位老师、一个孩子的下一步，门口不需要另配人。三步对着页面上的 01、02、03，各指刚才 demo 的一幕。\n'
+                 '不要说对手没有身份核验、隐私控制或异常处理，我们没有这样的证据。\n'
+                 '被问到是否做过对比测试：还没有，这正是试点要测的。\n'
+                 '最后一句接到下一页：先卖给小型机构和课后项目。'),
+        'sources': ('Pikmykid: official FAQ and parent page. KidAccount: the team’s description of its classroom screen '
+                    'and separate gate-staff interface; add its product page before presenting. Kiddash: the working '
+                    'prototype shown in the live demo. No head-to-head usability test has been run.' + GCC),
+    },
+    {
+        'title': 'Landing page analytics: who to target next',
+        'time': '10:00–11:00',
+        'script': (
+            "Here is what we measured. We tracked our landing page with Google Analytics from November 1 to 28. "
+            "It is a small sample, 22 visitors, so look at what they did. 8 opened the interactive demo and 8 "
+            "finished it, while only 2 pressed play on the video. People chose to try Kiddash, not to watch it. "
+            "On average, visitors stayed a minute and twelve seconds.\n"
+            "Where were they? Most of them were in the Bay Area: 18 of the 21 visitors we could locate, mostly in "
+            "affluent towns like Mountain View, Menlo Park and Atherton. These communities have lots of small "
+            "childcare centers and after-school programs, where each teacher needs to handle the whole flow of "
+            "dismissal, so that matches who we designed for and thus who we sell to first: small institutions and "
+            "after-school programs that need a simplified dismissal app.\n"
+            "What we do not know yet is who responds most: teachers, parents or school leaders. We did not track "
+            "sign-ups or roles. That is exactly what your funding would let us find out."),
+        'cues': ('按页面顺序讲：标题 → 副标题的数字 → 城市 → 先卖给谁 → 还不知道什么。\n'
+                 '样本小要自己先说（22 人，且几乎都在 11 月 1–3 日）。不说 traction。\n'
+                 '说“8 人打开、8 人完成”，不要说“这 8 个人全部完成”：Analytics 按事件分别统计人数，不能证明是同一批人。'
+                 '1 分 12 秒是全部访客的平均参与时间，不只是那 8 个人的。\n'
+                 '湾区 18/21 来自城市数据：Mountain View 7、Menlo Park 6、Santa Clara 3、Atherton 1、San Carlos 1。'
+                 '“富裕社区、小型托育机构和课后项目多”是我们对这些地区的判断，Analytics 没有测，被问到就这样说。'
+                 '城市只说明访客在哪，说明不了他们是谁；访客里可能有我们自己和同学，被问到要如实说。\n'
+                 '最后一句接到下一页的捐款请求。'),
+        'sources': (GA + ' Active users 22, new users 22, average engagement time per active user 1m 12s. '
+                    'demo_tap_in: 22 events, 8 users; demo_complete: 21 events, 8 users; video_start: 4 events, 2 users. '
+                    'Active users by city: Mountain View 7, Menlo Park 6, Santa Clara 3, Des Moines 2, Atherton 1, '
+                    'Las Vegas Valley 1, San Carlos 1 (21 located; Bay Area 18). Users are counted per event, so the two '
+                    'groups of 8 are not proven to be the same people. That these areas are affluent, with many small '
+                    'childcare centers and after-school programs, is the team’s own assessment, not an Analytics '
+                    'measure. The target segment is a hypothesis, not a measured result.' + GCC),
+    },
 ]
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
