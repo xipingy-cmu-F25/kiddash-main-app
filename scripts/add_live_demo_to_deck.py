@@ -252,20 +252,7 @@ NOTES = {
     },
 }
 
-NOTES[7] = {
-    'title': 'Differentiation from the top competitor',
-    'script': (
-        "Our top competitor is Pikmykid, and it is good at what it does: it runs dismissal for a whole school, with "
-        "changes, notifications and records. So why Kiddash? Because Pikmykid manages the school. Kiddash helps one "
-        "teacher make the next decision about one child.\n"
-        "You just watched it happen. David's late update arrived attached to Justin. The reminder rang the minute "
-        "his dad was due. And nothing counted as picked up until Ms. Chen checked the adult and confirmed.\n"
-        "We believe that is easier to follow on a busy afternoon. We have not tested it head to head yet, and we "
-        "will not pretend we have. That is exactly what the pilot measures."),
-    'cues': ('先肯定对手（它做的是整所学校的放学管理），再用一句对比立住差异：Pikmykid manages the school; Kiddash helps one teacher with one child。\n'
-             '证据就是刚才的 demo，三句话各指一幕。最后坦白说还没做过对比测试，这句不要省：它让前面的话更可信，也正好接到下一页的请求。\n'
-             '不说 Pikmykid 没有身份核验、隐私控制或异常处理。“top competitor” 是我们选的主要对比对象，没有市场份额数据支持“第一”，被问到要如实说。'),
-}
+# The competitor slide's notes are written at the end of the slide changes, with the analytics slide's.
 
 # Slide text that described the old prototype. Each pair is (text in the generated deck, new text).
 SLIDE_TEXT = [
@@ -282,9 +269,19 @@ SLIDE_TEXT = [
     ('font-size:44px;font-weight:700;color:#5F7F68;--delay:0ms">Justin’s pickup</div>',
      'font-size:31px;line-height:1.25;font-weight:700;color:#5F7F68;--delay:0ms">Parents know their update was received.<br>Teachers know which child needs them next.</div>'),
     # Slide 8: say the difference in so many words.
-    ('Pickup changes, notifications and dismissal records',
-     'Runs dismissal for the whole school: changes, notifications, records'),
-    ('Kiddash’s demonstrated workflow', 'Kiddash · one teacher’s next step for one child'),
+    # On one line: starts further left, so it fits up to the right margin at the same size.
+    ('left:420px;top:250px;width:790px;height:80px;font-size:28px;font-weight:400;color:#3E322A;--delay:0ms">'
+     'Pickup changes, notifications and dismissal records',
+     'left:380px;top:250px;width:836px;height:42px;font-size:28px;font-weight:400;color:#3E322A;white-space:nowrap;'
+     '--delay:0ms">Runs dismissal for the whole school: changes, notifications, records'),
+    # Larger (40px, the size of the step numbers under it) and moved up to keep the gap above them.
+    ('top:363px;width:1100px;height:45px;font-size:29px;font-weight:700;color:#5F7F68;--delay:0ms">Kiddash’s demonstrated workflow',
+     'top:340px;width:1100px;height:52px;font-size:40px;font-weight:700;color:#5F7F68;--delay:0ms">Kiddash · one teacher’s next step for one child'),
+    ('Kiddash focuses on the teacher’s<br>next decision about one child.',
+     'Kiddash offers simplified solutions<br>designed for simpler dismissal.'),
+    # No source line on this slide.
+    ('<div class="el copy" style="left:64px;top:666px;width:1110px;height:28px;font-size:16px;font-weight:400;'
+     'color:#6B5A4C;--delay:0ms">Pikmykid: official FAQ and parent page · UX advantage remains a hypothesis.</div>', ''),
     ('Prototype workflow · The following live demo shows each step.',
      'Working prototype · The following live demo shows each step.'),
 ]
@@ -302,8 +299,9 @@ for old, new in SLIDE_TEXT:
     s = s.replace(old, new)
 
 # ---- Landing page analytics. The generated slide 7 is a placeholder (“Not yet supplied”). It is
-# replaced by ONE slide that makes the case to a donor in a minute: what visitors did, who we go
-# after next, and what the pilot would settle. The deck stays at nine slides and 12 minutes.
+# replaced by one slide with the Google Analytics results: what visitors did, how long they stayed,
+# where they were, who we sell to first and what we don't know yet. It goes after the competitor
+# slide, as slide 8. Nine slides, 12 minutes.
 # Numbers: KidDash property (Google Analytics 4), Nov 1 – 28, 2026.
 INK, SAGE, MUTED = '#3E322A', '#5F7F68', '#6B5A4C'
 
@@ -534,10 +532,7 @@ notes[2].update({
 })
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
-# Built around the three things a donor wants from this slide:
-#   1. Do people want it?        -> the chart: what visitors chose to do (try it, not watch it).
-#   2. Who do you sell to first? -> one sentence, on the right.
-#   3. What don't you know yet?  -> said plainly, and tied to the ask on slide 9.
+# Drawn in the style of the rebuilt slides: green section headings and thick rounded bars.
 # Analytics counts people per event, so the slide says "8 opened, 8 finished" and never "all 8".
 PALE, CORAL = '#B7C8AE', '#F79A8B'
 
@@ -548,36 +543,34 @@ def bar(x, y, w, h, color, delay):
             f'background:{color};border-radius:0 6px 6px 0;--delay:{delay}ms"></div>')
 
 
+def heading(x, y, w, content):
+    return text(x, y, w, 30, 22, 700, SAGE, content)
+
+
+# Slide 8: what visitors chose (headline) and the numbers behind it (subtitle), where they were
+# (left), then who we sell to first and what we don't know yet (right). 1m 12s is Analytics' average
+# engagement time per active user, so the subtitle gives it to all visitors, not to the 8 who
+# finished the demo.
 summary = [
     text(64, 60, 1150, 142, 52, 700, INK, 'Visitors chose to try Kiddash,<br>not to watch it.'),
-    text(70, 236, 560, 30, 22, 700, SAGE, 'Do people want it?'),
+    text(64, 198, 1150, 34, 28, 400, INK,
+         '8 of 22 opened the demo, 8 finished it, and visitors stayed 1m 12s on average.', 'white-space:nowrap;'),
+    heading(70, 270, 560, 'Active users by city'),
 ]
-FULL = 330  # bar length for all 22 visitors
-for i, (label, people, color, note) in enumerate([
-    ('Visited the page', 22, PALE, ''),
-    ('Opened the demo', 8, SAGE, '36%'),
-    ('Finished the demo', 8, SAGE, '21 runs'),
-    ('Played the video', 2, CORAL, ''),
-]):
-    y, w = 284 + i * 70, round(people / 22 * FULL)
+for i, (city, n) in enumerate([('Mountain View', 7), ('Menlo Park', 6), ('Santa Clara', 3), ('Des Moines', 2),
+                               ('Atherton', 1), ('Las Vegas Valley', 1), ('San Carlos', 1)]):
+    y, w = 312 + i * 42, round(n / 7 * 250)
     summary += [
-        text(70, y + 9, 215, 30, 23, 400, INK, label),
-        bar(290, y, w, 48, color, 150 + i * 120),
-        text(290 + w + 14, y + 3, 80, 42, 36, 700, INK, str(people)),
+        text(70, y, 210, 28, 22, 400, INK, city),
+        bar(290, y + 1, w, 26, SAGE, 150 + i * 50),
+        text(290 + w + 12, y, 50, 28, 22, 700, INK, str(n)),
     ]
-    if note:
-        summary.append(text(290 + w + 62, y + 13, 120, 26, 20, 400, MUTED, note))
 summary += [
-    text(730, 236, 480, 30, 22, 700, SAGE, 'Who do we sell to first?'),
-    text(730, 274, 500, 84, 34, 700, INK, 'Early-grade teachers and<br>school staff, close to home.'),
-    # Where the visitors were: the one thing Analytics does say about them. City rows add up to 21
-    # of the 22 visitors; 18 are Bay Area (Mountain View 7, Menlo Park 6, Santa Clara 3, Atherton 1,
-    # San Carlos 1), 3 are elsewhere (Des Moines 2, Las Vegas 1).
-    bar(730, 376, round(18 / 21 * 300), 30, SAGE, 520),
-    bar(730 + round(18 / 21 * 300) + 4, 376, round(3 / 21 * 300), 30, PALE, 600),
-    text(730, 414, 500, 26, 20, 400, MUTED, '18 of 21 located visitors were in the Bay Area.'),
-    text(730, 476, 480, 30, 22, 700, SAGE, 'What don’t we know yet?'),
-    text(730, 514, 500, 100, 28, 700, INK, 'Who responds most: teachers,<br>parents or school leaders.<br>Your funding answers that.'),
+    heading(730, 270, 480, 'Who do we target first?'),
+    text(730, 308, 500, 96, 28, 700, INK,
+         'Every school where each teacher<br>needs to handle the whole<br>dismissal workflow.', 'white-space:nowrap;'),
+    heading(730, 474, 480, 'What don’t we know yet?'),
+    text(730, 512, 500, 70, 28, 700, INK, 'Who responds most: teachers,<br>parents or school leaders.'),
     footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · 22 visitors is a small sample; '
            'sign-ups and visitor roles were not tracked.'),
 ]
@@ -666,14 +659,6 @@ notes[1].update({
                 'quotes; five interviews are a small sample.' + GCC),
 })
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
-
-old7 = re.search(r'<section class="slide" aria-label="Slide 7".*?</section>', s, re.S)
-assert old7 and 'We need landing-page evidence' in old7.group(0), 'slide 7 is no longer the analytics placeholder'
-s = s[:old7.start()] + section('#FFFBF4', summary) + s[old7.end():]
-# The slide was built with placeholder numbers: give it its own.
-s = s.replace('aria-label="Slide 0"', 'aria-label="Slide 7"').replace('<span class="page">00 / 00</span>',
-                                                                      '<span class="page">07 / 09</span>')
-assert len(re.findall(r'<section class="slide', s)) == 9
 
 # ---- The ask (slide 9). The course asks for a call for a DONATION, and a donor gives for impact,
 # not for a return. So the slide answers, in order: how many families live with this (national
@@ -766,45 +751,108 @@ notes[8].update({
 })
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
+# ---- The analytics slide replaces the slide 7 placeholder and goes after the competitor slide, so
+# the competitor comes straight after the demo (slide 7) and the analytics lead into the ask
+# (slide 8, then the ask on slide 9).
+old7 = re.search(r'<section class="slide" aria-label="Slide 7".*?</section>', s, re.S)
+assert old7 and 'We need landing-page evidence' in old7.group(0), 'slide 7 is no longer the analytics placeholder'
+s = s[:old7.start()] + s[old7.end():]
+competitor = re.search(r'<section class="slide" aria-label="Slide 8".*?</section>', s, re.S)
+assert competitor and 'Pikmykid' in competitor.group(0), 'slide 8 is no longer the competitor slide'
+
+# A second competitor row, KidAccount, under Pikmykid. To make room, the two rows start a little
+# higher (where the other slides' content starts) and the Kiddash line and the three steps move down.
+rival = competitor.group(0)
+moves = {247: 236, 250: 239, 340: 400, 430: 490, 459: 519, 500: 560, 575: 635}  # top: old -> new
+for top, times in {247: 1, 250: 1, 340: 1, 430: 3, 459: 2, 500: 3, 575: 3}.items():
+    assert rival.count(f'top:{top}px') == times, f'competitor slide: expected top:{top}px {times} times'
+rival = re.sub(r'top:(\d+)px', lambda m: f'top:{moves.get(int(m.group(1)), int(m.group(1)))}px', rival)
+pikmykid = 'Runs dismissal for the whole school: changes, notifications, records</div>'
+assert rival.count(pikmykid) == 1, 'competitor slide: the Pikmykid line is missing'
+rival = rival.replace(pikmykid, pikmykid
+                      + text(70, 292, 300, 52, 34, 700, INK, 'KidAccount')
+                      + text(380, 295, 836, 64, 28, 400, INK,
+                             'Classroom screen interface that assumes separate staffs at the gate<br>'
+                             'and offers a separate interface for the staff at the gate', 'white-space:nowrap;'))
+s = s[:competitor.start()] + rival + section('#FFFBF4', summary) + s[competitor.end():]
+
+# The new slide was built with placeholder numbers: renumber every slide, its aria-label and the
+# page number in the corner.
+total = len(re.findall(r'<section class="slide', s))
+assert total == 9, total
+numbers = iter(range(1, total + 1))
+s = re.sub(r'(<section class="slide[^"]*" aria-label="Slide )\d+(".*?<span class="page">)\d+ / \d+(</span>)',
+           lambda m: (lambda n: f'{m.group(1)}{n}{m.group(2)}{n:02d} / {total:02d}{m.group(3)}')(next(numbers)),
+           s, flags=re.S)
+
 start = s.index('const notes=') + len('const notes=')
 notes, length = json.JSONDecoder().raw_decode(s[start:])
 assert notes[6]['title'].startswith('Prospective customers'), 'notes[6] is not the analytics slide'
+assert notes[7]['title'].startswith('Differentiation'), 'notes[7] is not the competitor slide'
+# Notes follow the slides' new order: the competitors (slide 7), then the analytics (slide 8).
 GA = ('Google Analytics 4, KidDash property (the landing page), last 28 days: Nov 1 – 28, 2026. '
       'Reports: Reports snapshot, Traffic overview, Events: Event name; exported Nov 29, 2026.')
-notes[6] = {
-    'title': 'Landing page analytics: who to target next',
-    'time': '9:00–10:00',
-    'script': (
-        "Three questions I would ask if I were you. First, do people want it? We measured our landing page. It is a "
-        "small sample, 22 visitors, so look at what they did. 8 people opened the interactive demo and 8 finished "
-        "it. Only 2 pressed play on the video. Given the choice, people tried Kiddash instead of watching it.\n"
-        "Second, who do we sell to first? Teachers and school staff in early grades, starting close to home. 18 of "
-        "the 21 visitors we could locate were here in the Bay Area, where we can support a pilot in person.\n"
-        "Third, what do we not know yet? Whether teachers, parents or school leaders respond most. We did not track "
-        "roles. That is exactly what your funding would let us find out."),
-    'cues': ('这一页按投资人的三个问题来讲，页面上也是这三块：\n'
-             '1. 有人要吗？指左边的图：22 人访问，8 人打开 demo，8 人完成（共 21 次），只有 2 人点视频。结论是“愿意上手试”。\n'
-             '2. 先卖给谁？低年级的老师和学校工作人员，从我们身边的湾区学校开始。城市数据只能说明“访客在哪”，'
-             '说明不了“访客是谁”：老师还是家长并没有测到，这仍是假设。\n'
-             '   城市那条只用来支持“先从近处做试点、可以到场支持”，不要说成“湾区家长对我们感兴趣”。'
-             'Mountain View、Menlo Park 这些访客很可能包含我们自己和同学，被问到就如实说。\n'
-             '3. 还不知道什么？哪类人反应最强。最后一句必须接到捐款上。\n'
-             '样本小要自己先说（22 人，且几乎都在 11 月 1–3 日）。不说 traction。\n'
-             '说“8 人打开、8 人完成”，不要说“这 8 个人全部完成”：Analytics 按事件分别统计人数，不能证明是同一批人。\n'
-             '被问到细节时可以口头补充：62 次浏览，跳出率 48.8%，平均停留 1 分 12 秒；视频区被 5 个人看到，只有 2 人点了播放。'),
-    'sources': (GA + ' Active users 22, new users 22. demo_tap_in: 22 events, 8 users; demo_complete: 21 events, '
-                '8 users; video_start: 4 events, 2 users; video_section_view: 73 events, 5 users. Views 62, bounce rate '
-                '48.8%, average engagement time per active user 1m 12s. Active users by city: Mountain View 7, Menlo Park 6, '
-                'Santa Clara 3, Des Moines 2, Atherton 1, Las Vegas Valley 1, San Carlos 1 (21 located; Bay Area 18). Users are counted per event, so the two groups of 8 are '
-                'not proven to be the same people. The target segment is a hypothesis, not a measured result.' + GCC),
-}
+notes[6:8] = [
+    {
+        'title': 'Differentiation from competitors',
+        'time': '9:00–10:00',
+        'script': (
+            "There are good dismissal tools already, and we respect them. Pikmykid runs dismissal for a whole "
+            "school: changes, notifications and records. KidAccount gives each classroom a screen, and it assumes "
+            "there are separate staff at the gate, with their own interface.\n"
+            "Kiddash offers a simpler solution, designed for simpler dismissal. It is one teacher's next step for "
+            "one child, and you just saw all three steps. Ms. Chen read David's update and knew Justin needed "
+            "attention. She replied in context, and Justin got ready. Then she confirmed the handoff, and Justin "
+            "left with David. One teacher, one phone, and no separate staff at the gate.\n"
+            "That simplicity is what a small program needs, and that is where we start."),
+        'cues': ('先肯定两个对手各自擅长的：Pikmykid 管整所学校的放学；KidAccount 有教室屏幕，并假设门口有专门的工作人员，给他们单独一个界面。\n'
+                 '再立住差异：Kiddash 是一位老师、一个孩子的下一步，门口不需要另配人。三步对着页面上的 01、02、03，各指刚才 demo 的一幕。\n'
+                 '不要说对手没有身份核验、隐私控制或异常处理，我们没有这样的证据。\n'
+                 '被问到是否做过对比测试：还没有，这正是试点要测的。\n'
+                 '最后一句接到下一页：先卖给小型机构和课后项目。'),
+        'sources': ('Pikmykid: official FAQ and parent page. KidAccount: the team’s description of its classroom screen '
+                    'and separate gate-staff interface; add its product page before presenting. Kiddash: the working '
+                    'prototype shown in the live demo. No head-to-head usability test has been run.' + GCC),
+    },
+    {
+        'title': 'Landing page analytics: who to target next',
+        'time': '10:00–11:00',
+        'script': (
+            "Here is what we measured. We tracked our landing page with Google Analytics from November 1 to 28. "
+            "It is a small sample, 22 visitors, so look at what they did. 8 opened the interactive demo and 8 "
+            "finished it, while only 2 pressed play on the video. People chose to try Kiddash, not to watch it. "
+            "On average, visitors stayed a minute and twelve seconds.\n"
+            "Where were they? Most of them were in the Bay Area: 18 of the 21 visitors we could locate, mostly in "
+            "affluent towns like Mountain View, Menlo Park and Atherton. These communities have lots of small "
+            "childcare centers, where each teacher needs to handle the whole flow of "
+            "dismissal, and our chat integration helps direct communication with teachers instead of gate staffs, "
+            "so that matches who we designed for and thus who we target first.\n"
+            "What we do not know yet is who responds most: teachers, parents or school leaders. We did not track "
+            "sign-ups or roles. That is exactly what your funding would let us find out."),
+        'cues': ('按页面顺序讲：标题 → 副标题的数字 → 城市 → 先卖给谁 → 还不知道什么。\n'
+                 '样本小要自己先说（22 人，且几乎都在 11 月 1–3 日）。不说 traction。\n'
+                 '说“8 人打开、8 人完成”，不要说“这 8 个人全部完成”：Analytics 按事件分别统计人数，不能证明是同一批人。'
+                 '1 分 12 秒是全部访客的平均参与时间，不只是那 8 个人的。\n'
+                 '湾区 18/21 来自城市数据：Mountain View 7、Menlo Park 6、Santa Clara 3、Atherton 1、San Carlos 1。'
+                 '“富裕社区、小型托育机构和课后项目多”是我们对这些地区的判断，Analytics 没有测，被问到就这样说。'
+                 '城市只说明访客在哪，说明不了他们是谁；访客里可能有我们自己和同学，被问到要如实说。\n'
+                 '最后一句接到下一页的捐款请求。'),
+        'sources': (GA + ' Active users 22, new users 22, average engagement time per active user 1m 12s. '
+                    'demo_tap_in: 22 events, 8 users; demo_complete: 21 events, 8 users; video_start: 4 events, 2 users. '
+                    'Active users by city: Mountain View 7, Menlo Park 6, Santa Clara 3, Des Moines 2, Atherton 1, '
+                    'Las Vegas Valley 1, San Carlos 1 (21 located; Bay Area 18). Users are counted per event, so the two '
+                    'groups of 8 are not proven to be the same people. That these areas are affluent, with many small '
+                    'childcare centers and after-school programs, is the team’s own assessment, not an Analytics '
+                    'measure. The target segment is a hypothesis, not a measured result.' + GCC),
+    },
+]
 s = s[:start] + json.dumps(notes, ensure_ascii=False) + s[start + length:]
 
 # Notes saved in a browser are matched to slides by position, and earlier versions of this deck
-# had ten slides in another order, so start from a clean name.
+# had other slides in other orders, so start from a clean name.
 old = "STORE='kiddash-presenter-notes-v1'"
 assert s.count(old) == 1, 'expected once in the deck: ' + old
-s = s.replace(old, "STORE='kiddash-presenter-notes-v3'")
+s = s.replace(old, "STORE='kiddash-presenter-notes-v4'")
 
 # The deck's own script holds a second page (the presenter window) as a string, so the real
 # </head> and </main> are the first ones and the real end of the document is the last one.
