@@ -18,7 +18,8 @@ describe('P-A · Pickup journey', () => {
     expect(screen.getByText('Justin H. · Today, 3:15 PM')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Running late?' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /pickup code/i })).not.toBeInTheDocument();
-    await userEvent.dblClick(screen.getByRole('button', { name: /I’m at school/ }));
+    screen.getByRole('slider', { name: /I’m at school/ }).focus();
+    await userEvent.keyboard('{End}');
     expect(await screen.findByRole('heading', { name: 'Your pickup code.' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Back to pickup' }));
     expect(await screen.findByRole('heading', { name: 'You’re checked in.' })).toBeInTheDocument();

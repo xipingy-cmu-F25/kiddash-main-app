@@ -38,7 +38,8 @@ describe('P-C · Pickup code', () => {
     renderApp('/parent/pass');
     expect(await screen.findByText('It shows when you’re at school.')).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /Pickup code QR/ })).not.toBeInTheDocument();
-    await userEvent.dblClick(screen.getByRole('button', { name: /I’m at school/ }));
+    screen.getByRole('slider', { name: /I’m at school/ }).focus();
+    await userEvent.keyboard('{End}');
     expect(await screen.findByRole('heading', { name: 'Your pickup code.' })).toBeInTheDocument();
     const board = await api.teacher.getPickupBoard();
     expect(board.queues.arrived.map((q) => q.student.id)).toContain('stu_justin');

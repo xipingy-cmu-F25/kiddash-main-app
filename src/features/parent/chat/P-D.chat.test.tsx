@@ -54,8 +54,8 @@ describe('P-D · Messages and late update', () => {
   it('P22 when a trip is active', async () => {
     await api.parent.startTrip(undefined, { mode: 'manual' });
     renderApp('/parent/late');
-    (await screen.findByRole('spinbutton', { name: 'Minutes' })).focus();
-    await userEvent.keyboard('{PageDown}{PageDown}');
+    (await screen.findByRole('spinbutton', { name: 'Minute' })).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
     expect(await screen.findByText('Your pickup trip is still active.')).toBeInTheDocument();
     expect(screen.getByText(/I’ll be 10 minutes late today/)).toBeInTheDocument();
@@ -79,12 +79,12 @@ describe('P-D · Messages and late update', () => {
 
   it('P20 a common time sets the wheels in one tap', async () => {
     renderApp('/parent/late');
-    await userEvent.click(await screen.findByRole('button', { name: '30 min' }));
-    expect(screen.getByRole('spinbutton', { name: 'Minutes' })).toHaveAttribute(
-      'aria-valuenow',
-      '30',
+    await userEvent.click(await screen.findByRole('button', { name: '3:45 PM' }));
+    expect(screen.getByRole('spinbutton', { name: 'Minute' })).toHaveAttribute(
+      'aria-valuetext',
+      '3:45 PM',
     );
-    expect(screen.getByRole('button', { name: '30 min' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '3:45 PM' })).toHaveAttribute('aria-pressed', 'true');
     expect(
       screen.getByText(/I’ll be 30 minutes late today. I expect to arrive at 3:45 PM./),
     ).toBeInTheDocument();
@@ -92,13 +92,52 @@ describe('P-D · Messages and late update', () => {
 
   it('P20 the wheels send any other time (demo step 3)', async () => {
     renderApp('/parent/late');
-    (await screen.findByRole('spinbutton', { name: 'Minutes' })).focus();
-    await userEvent.keyboard('{PageUp}{PageUp}{PageUp}{PageUp}{PageUp}');
+    (await screen.findByRole('spinbutton', { name: 'Hour' })).focus();
+    await userEvent.keyboard('{ArrowUp}');
+    screen.getByRole('spinbutton', { name: 'Minute' }).focus();
+    await userEvent.keyboard(
+      '{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}',
+    );
     expect(
       screen.getByText(/I’ll be 45 minutes late today. I expect to arrive at 4:00 PM./),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('article', { name: 'Message preview · Not sent yet' }),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Send update/ }));
     expect(await screen.findByText('Justin H. · Expected at 4:00 PM')).toBeInTheDocument();
+  });
+
+  it('P20 blocks a time before the usual pickup', async () => {
+    renderApp('/parent/late');
+    (await screen.findByRole('spinbutton', { name: 'Minute' })).focus();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Choose a time after 3:15 PM, your usual pickup.',
+    );
+    expect(screen.getByRole('button', { name: /Send update/ })).toBeDisabled();
+  });
+
+  it('P20 blocks a time that has already passed', async () => {
+    // At 3:40 PM the wheels start at 4:00 PM; 3:35 PM is in the past.
+    api.dev.setClock('15:40');
+    renderApp('/parent/late');
+    const minute = await screen.findByRole('spinbutton', { name: 'Minute' });
+    expect(minute).toHaveAttribute('aria-valuetext', '4:00 PM');
+    screen.getByRole('spinbutton', { name: 'Hour' }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    minute.focus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}');
+    expect(minute).toHaveAttribute('aria-valuetext', '3:35 PM');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '3:35 PM has already passed. Choose a later time.',
+    );
+    expect(screen.getByRole('button', { name: /Send update/ })).toBeDisabled();
+    // The mock backend refuses it too.
+    const past = new Date(Date.parse(api.now()) - 5 * 60_000).toISOString();
+    await expect(api.parent.sendLateUpdate(undefined, { expectedAt: past })).rejects.toMatchObject({
+      code: 'INVALID_STATE',
+    });
   });
 
   it('P20 “I’m not sure” asks for location for this pickup, then rings on arrival', async () => {

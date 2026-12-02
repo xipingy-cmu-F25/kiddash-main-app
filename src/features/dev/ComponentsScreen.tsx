@@ -33,6 +33,7 @@ import {
   Scanner,
   SearchField,
   DurationPicker,
+  TimePicker,
   SlideToConfirm,
   Toast,
   SegmentedControl,
@@ -128,6 +129,7 @@ export function ComponentsScreen() {
   const [query, setQuery] = useState('Jus');
   const [draft, setDraft] = useState('I’ll be 20 minutes late today.');
   const [wait, setWait] = useState(10);
+  const [arrival, setArrival] = useState('2026-12-01T15:35:00');
   const [toast, setToast] = useState<string | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
   const [sheet, setSheet] = useState(false);
@@ -359,8 +361,14 @@ export function ComponentsScreen() {
         <Skeleton shapes={['title', 'card', 'row', 'row']} label="Loading list" />
       </Specimen>
 
-      <Specimen name="DurationPicker">
+      <Specimen name="DurationPicker · TimePicker">
         <DurationPicker label="How much more time?" value={wait} onChange={setWait} />
+        <TimePicker
+          label="When will you arrive?"
+          value={arrival}
+          onChange={setArrival}
+          from="2026-12-01T15:00:00"
+        />
       </Specimen>
 
       <Specimen name="SegmentedControl · MenuButton">

@@ -18,6 +18,21 @@
   border: calc(var(--kd-hairline) * 2) solid var(--kd-clay);
 }
 
+/* Not sent yet: a see-through draft with a dashed edge, so it can't pass for a sent message. */
+.preview {
+  border: calc(var(--kd-hairline) * 2) dashed var(--kd-muted);
+  background: color-mix(in srgb, var(--kd-mist) 35%, transparent);
+}
+
+.preview .meta {
+  color: var(--kd-text);
+  font-weight: var(--kd-weight-bold);
+}
+
+.preview .text {
+  color: var(--kd-muted);
+}
+
 .meta {
   margin: 0;
   color: var(--kd-muted);

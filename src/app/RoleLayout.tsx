@@ -84,7 +84,7 @@ function ParentHeaderControls() {
 function TeacherShell() {
   const route = useCurrentRoute();
   const tab = route?.nav as TeacherTab | null | undefined;
-  const activity = useTeacherActivity(route?.path === '/teacher');
+  const activity = useTeacherActivity(route?.path === '/teacher', tab === 'Alerts');
   const { classId } = useTeacherClass();
   // A late pickup that rings shows its banner on whichever tab is open (demo-scenario step 7).
   const ringing = useApi(() => api.teacher.getRinging(classId), [classId]);
@@ -105,7 +105,7 @@ function TeacherShell() {
         tab ? (
           <>
             <ArrivalAlert arrivals={activity.newArrivals} onDismiss={activity.acknowledge} />
-            <TeacherNav current={tab} badges={activity.badges} />
+            <TeacherNav current={tab} badges={activity.badges} dots={activity.dots} />
           </>
         ) : undefined
       }

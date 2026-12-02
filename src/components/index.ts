@@ -21,7 +21,12 @@ export { IconButton, type IconButtonProps } from './IconButton/IconButton';
 export { List, ListRow, type ListRowProps, type ListRowVariant } from './ListRow/ListRow';
 export { Logo } from './Logo/Logo';
 export { MenuButton, type MenuButtonProps, type MenuItem } from './Menu/MenuButton';
-export { DurationPicker, type DurationPickerProps } from './DurationPicker/DurationPicker';
+export {
+  DurationPicker,
+  TimePicker,
+  type DurationPickerProps,
+  type TimePickerProps,
+} from './DurationPicker/DurationPicker';
 export { SlideToConfirm, type SlideToConfirmProps } from './SlideToConfirm/SlideToConfirm';
 export { Toast, type ToastProps } from './Toast/Toast';
 export { haptic } from './haptics';

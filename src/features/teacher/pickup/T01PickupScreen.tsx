@@ -72,11 +72,12 @@ export function T01PickupScreen() {
 
   const clearFlash = () => navigate('.', { replace: true, state: null });
 
+  // The search filters this page's own lists as you type (heuristic eval: it used to jump to Map).
   const search = (event: FormEvent) => {
     event.preventDefault();
-    const q = query.trim();
-    navigate(q ? `/teacher/map?q=${encodeURIComponent(q)}` : '/teacher/map');
+    (document.activeElement as HTMLElement | null)?.blur?.();
   };
+  const searching = query.trim().length > 0;
 
   const data = board.data;
   return (
@@ -115,8 +116,14 @@ export function T01PickupScreen() {
       <ApiContent state={board} shapes={['title', 'card', 'card']}>
         {(board) => (
           <div className={styles.stack}>
-            <NeedsAttention board={board} onRespond={setResponding} />
-            <QueueList board={board} queue={queue} headRef={queueHead} />
+            {searching ? (
+              <SearchResults board={board} query={query} onClear={() => setQuery('')} />
+            ) : (
+              <>
+                <NeedsAttention board={board} onRespond={setResponding} />
+                <QueueList board={board} queue={queue} headRef={queueHead} />
+              </>
+            )}
           </div>
         )}
       </ApiContent>
@@ -304,6 +311,7 @@ function QueueList({
               leading={<Avatar initials={entry.student.initials} src={entry.student.avatarUrl} />}
               title={entry.student.displayName}
               subtitle={`${entry.guardian.label} · ${entry.waitingSince}`}
+              to={`/teacher/students/${entry.student.id}`}
             />
           ))}
         </List>
@@ -328,6 +336,78 @@ function QueueList({
               leading={<Avatar initials={p.student.initials} src={p.student.avatarUrl} />}
               title={p.student.displayName}
               subtitle={p.line}
+              to={`/teacher/history/${p.id}`}
+            />
+          ))}
+        </List>
+      )}
+    </section>
+  );
+}
+
+/** Names that contain the search, ignoring case and accents. */
+const matches = (name: string, query: string) => {
+  const fold = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+  return fold(name).includes(fold(query.trim()));
+};
+
+/** “Find a student”: every queue on this page, filtered by name, each row saying its queue. */
+function SearchResults({
+  board,
+  query,
+  onClear,
+}: {
+  board: PickupBoard;
+  query: string;
+  onClear: () => void;
+}) {
+  const arrived = board.queues.arrived.filter((e) => matches(e.student.displayName, query));
+  const notArrived = board.queues.notArrived.filter((s) => matches(s.displayName, query));
+  const pickedUp = board.queues.pickedUp.filter((p) => matches(p.student.displayName, query));
+  const none = !arrived.length && !notArrived.length && !pickedUp.length;
+  return (
+    <section className={styles.stack} aria-labelledby="search-title" aria-live="polite">
+      <h2 id="search-title" className={styles.title}>
+        Students matching “{query.trim()}”
+      </h2>
+      {none ? (
+        <div className={styles.subtleCard}>
+          <p className={styles.subhead}>No student in your class matches “{query.trim()}”.</p>
+          <p className={styles.text}>Check the spelling or try a first name.</p>
+          <Button variant="outline" size="compact" onClick={onClear}>
+            Show all students
+          </Button>
+        </div>
+      ) : (
+        <List label="Search results">
+          {arrived.map((entry) => (
+            <ListRow
+              key={entry.tripId}
+              leading={<Avatar initials={entry.student.initials} src={entry.student.avatarUrl} />}
+              title={entry.student.displayName}
+              subtitle={`${QUEUE_TITLES.arrived} · ${entry.guardian.label} · ${entry.waitingSince}`}
+              to={`/teacher/students/${entry.student.id}`}
+            />
+          ))}
+          {notArrived.map((s) => (
+            <ListRow
+              key={s.id}
+              leading={<Avatar initials={s.initials} src={s.avatarUrl} />}
+              title={s.displayName}
+              subtitle={`${QUEUE_TITLES.notArrived} · ${s.statusLine}`}
+              to={`/teacher/students/${s.id}`}
+            />
+          ))}
+          {pickedUp.map((p) => (
+            <ListRow
+              key={p.id}
+              leading={<Avatar initials={p.student.initials} src={p.student.avatarUrl} />}
+              title={p.student.displayName}
+              subtitle={`${QUEUE_TITLES.pickedUp} · ${p.line}`}
               to={`/teacher/history/${p.id}`}
             />
           ))}

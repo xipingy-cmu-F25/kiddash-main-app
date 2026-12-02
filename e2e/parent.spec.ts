@@ -132,15 +132,16 @@ test('parent chat: the keyboard pushes the composer up and hides the nav', async
   await expect(box).toBeInViewport();
 });
 
-test('“I’m at school” needs a slide or a second tap, never one stray tap', async ({ page }) => {
+test('“I’m at school” only confirms by sliding; taps just show how', async ({ page }) => {
   // Step 1 of the official demo: no announcement yet, so no sign-in card to put off.
   await reset(page, /Reset to the official demo/);
   await page.goto('/parent');
-  const control = page.getByRole('button', { name: /I’m at school/ });
+  const control = page.getByRole('slider', { name: /I’m at school/ });
 
-  // One tap only arms it.
+  // Taps never check in; they show how to slide.
   await control.click();
-  await expect(control).toContainText('Tap again to confirm');
+  await expect(control).toContainText('Slide the circle all the way to the right');
+  await control.dblclick();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Time for pickup.');
 
   // A short drag springs back and changes nothing.

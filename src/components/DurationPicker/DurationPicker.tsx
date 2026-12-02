@@ -67,18 +67,108 @@ export function DurationPicker({
   );
 }
 
+/** Minutes between rows on the TimePicker's minute wheel. */
+const STEP = 5;
+const MINUTE_ROWS = 60 / STEP;
+const meridiem = (hour: number) => (hour < 12 ? 'AM' : 'PM');
+const clockHour = (hour: number) => hour % 12 || 12;
+
+export interface TimePickerProps {
+  /** Visible label and accessible name of the group, e.g. “When will you arrive?”. */
+  label: string;
+  /** The chosen time (ISO); minutes snap to 5-minute steps. */
+  value: string;
+  onChange: (iso: string) => void;
+  /** The hours wheel starts at this time's hour. */
+  from: string;
+  /** How many hours after `from` the hours wheel offers. */
+  hours?: number;
+  disabled?: boolean;
+}
+
+/**
+ * A clock time on two wheels, hour and minute in 5-minute steps, like a phone's alarm picker.
+ * The screen decides which times are allowed and says so; the wheels only pick.
+ */
+export function TimePicker({
+  label,
+  value,
+  onChange,
+  from,
+  hours = 4,
+  disabled = false,
+}: TimePickerProps) {
+  const labelId = useId();
+  const start = new Date(from);
+  start.setMinutes(0, 0, 0);
+  const chosen = new Date(value);
+  const hourIndex = Math.max(
+    0,
+    Math.min(hours, Math.floor((chosen.getTime() - start.getTime()) / 3_600_000)),
+  );
+  const minuteIndex = Math.min(MINUTE_ROWS - 1, Math.round(chosen.getMinutes() / STEP));
+  const hourAt = (index: number) => new Date(start.getTime() + index * 3_600_000).getHours();
+  const pick = (hour: number, minuteRow: number) =>
+    onChange(
+      new Date(start.getTime() + hour * 3_600_000 + minuteRow * STEP * 60_000).toISOString(),
+    );
+  const time = (index: number, minuteRow: number) =>
+    `${clockHour(hourAt(index))}:${String(minuteRow * STEP).padStart(2, '0')} ${meridiem(hourAt(index))}`;
+  return (
+    <div className={styles.field} role="group" aria-labelledby={labelId}>
+      <p id={labelId} className={styles.label}>
+        {label}
+      </p>
+      <div className={styles.picker} data-disabled={disabled || undefined}>
+        <div className={styles.band} aria-hidden="true" />
+        <Wheel
+          label="Hour"
+          unit=":"
+          valueText={time(hourIndex, minuteIndex)}
+          count={hours + 1}
+          format={(index) => String(clockHour(hourAt(index)))}
+          value={hourIndex}
+          disabled={disabled}
+          onChange={(next) => pick(next, minuteIndex)}
+        />
+        <Wheel
+          label="Minute"
+          unit={meridiem(hourAt(hourIndex))}
+          valueText={time(hourIndex, minuteIndex)}
+          count={MINUTE_ROWS}
+          format={(index) => String(index * STEP).padStart(2, '0')}
+          value={minuteIndex}
+          disabled={disabled}
+          onChange={(next) => pick(hourIndex, next)}
+        />
+      </div>
+    </div>
+  );
+}
+
 interface WheelProps {
   label: string;
   unit: string;
   valueText: string;
   /** Rows 0 … count − 1. */
   count: number;
+  /** How a row reads; the row number by default. */
+  format?: (index: number) => string;
   value: number;
   onChange: (value: number) => void;
   disabled: boolean;
 }
 
-function Wheel({ label, unit, valueText, count, value, onChange, disabled }: WheelProps) {
+function Wheel({
+  label,
+  unit,
+  valueText,
+  count,
+  format = String,
+  value,
+  onChange,
+  disabled,
+}: WheelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const settle = useRef<number | undefined>(undefined);
   const mounted = useRef(false);
@@ -167,7 +257,7 @@ function Wheel({ label, unit, valueText, count, value, onChange, disabled }: Whe
             className={styles.row}
             aria-hidden="true"
           >
-            {index}
+            {format(index)}
           </div>
         ))}
       </div>

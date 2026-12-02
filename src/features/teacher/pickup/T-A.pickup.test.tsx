@@ -33,6 +33,11 @@ describe('T-A · Pickup board', () => {
       expect.stringContaining('Noah K.'),
       expect.stringContaining('Emma L.'),
     ]);
+    // Each arrived row opens the student (heuristic eval: rows used to be dead).
+    expect(within(arrived).getAllByRole('link')[0]).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/teacher\/students\//),
+    );
     expect(screen.getByRole('button', { name: 'Scan pickup code' })).toBeInTheDocument();
   });
 
@@ -53,14 +58,26 @@ describe('T-A · Pickup board', () => {
     );
   });
 
-  it('T01 search goes to the map search', async () => {
+  it('T01 search filters this page and stays on Pickup', async () => {
     const router = renderApp('/teacher');
+    await screen.findByRole('heading', { name: /^Arrived · / });
     await userEvent.type(
       screen.getByRole('searchbox', { name: 'Find a student' }),
       'Justin{Enter}',
     );
-    expect(router.state.location.pathname).toBe('/teacher/map');
-    expect(router.state.location.search).toBe('?q=Justin');
+    expect(router.state.location.pathname).toBe('/teacher');
+    expect(screen.getByRole('heading', { name: 'Students matching “Justin”' })).toBeInTheDocument();
+    const results = screen.getByRole('list', { name: 'Search results' });
+    expect(within(results).getAllByRole('link')).toHaveLength(1);
+    expect(within(results).getByRole('link', { name: /Justin/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/teacher\/(students|history)\//),
+    );
+    await userEvent.clear(screen.getByRole('searchbox', { name: 'Find a student' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a student' }), 'zzz');
+    expect(screen.getByText('No student in your class matches “zzz”.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show all students' }));
+    expect(screen.getByRole('heading', { name: 'Needs attention' })).toBeInTheDocument();
   });
 
   it('E05 when nothing needs attention', async () => {
