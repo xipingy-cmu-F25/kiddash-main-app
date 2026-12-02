@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { haptic } from '../haptics';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './SlideToConfirm.module.css';
@@ -16,17 +23,20 @@ export interface SlideToConfirmProps {
   onConfirm: () => void;
 }
 
-/** How long a first tap stays armed for the second one. */
-const ARMED_MS = 4000;
 /** Share of the track the knob must cross. */
 const COMMIT = 0.85;
-const ARMED_TEXT = 'Tap again to confirm';
+/** A tap only teaches: the knob peeks right and this hint shows for a moment. */
+const HINT_TEXT = 'Slide the circle all the way to the right';
+const HINT_MS = 2500;
+/** Arrow keys move the knob this share of the track; reaching the end confirms. */
+const KEY_STEP = 0.25;
 
 /**
  * An action that one stray tap must not trigger. It reads as a track, not a button: a knob at the
- * left (it can carry the person's avatar), arrows on the track showing which way to go, and a trail that fills in behind
- * the knob as it moves. Past the end mark the track turns green (“Release to confirm”).
- * Without dragging: tap twice (keyboard: Enter twice); the first tap only arms it and says so.
+ * left (it can carry the person's avatar), arrows on the track showing which way to go, and a trail
+ * that fills in behind the knob as it moves. Past the end mark the track turns green (“Release to
+ * confirm”). It only confirms by sliding: a tap makes the knob peek right and shows how. Keyboard and
+ * assistive tech use it as a slider: Right arrow or End moves the knob, and reaching the end confirms.
  */
 export function SlideToConfirm({
   title,
@@ -36,84 +46,119 @@ export function SlideToConfirm({
   loading = false,
   onConfirm,
 }: SlideToConfirmProps) {
+  const row = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ x: number; max: number; moved: boolean } | null>(null);
-  const skipClick = useRef(false);
-  const disarm = useRef<number | undefined>(undefined);
+  const hintTimer = useRef<number | undefined>(undefined);
   const [dx, setDx] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [armed, setArmed] = useState(false);
+  const [hint, setHint] = useState(false);
 
-  useEffect(() => () => window.clearTimeout(disarm.current), []);
+  useEffect(() => () => window.clearTimeout(hintTimer.current), []);
+
+  /** How far the knob can travel: until its right edge is as far from the row's as its left edge is now. */
+  const travel = () => {
+    if (!row.current || !knob.current) return 0;
+    const r = row.current.getBoundingClientRect();
+    const k = knob.current.getBoundingClientRect();
+    return Math.max(0, r.right - k.right - (k.left - r.left) + dx);
+  };
+
+  const moveTo = (share: number, max = travel()) => {
+    const next = Math.max(0, Math.min(1, share));
+    setDx(next * max);
+    setProgress(next);
+    onProgress?.(next);
+  };
 
   const confirm = () => {
-    window.clearTimeout(disarm.current);
-    setArmed(false);
+    window.clearTimeout(hintTimer.current);
+    setHint(false);
+    moveTo(0);
     haptic('success');
     onConfirm();
   };
 
-  const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+  const showHint = () => {
+    setHint(true);
+    window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHint(false), HINT_MS);
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (loading || event.button !== 0 || !knob.current) return;
-    const row = event.currentTarget.getBoundingClientRect();
-    const k = knob.current.getBoundingClientRect();
-    // The knob travels until its right edge is as far from the row's as its left edge is now.
-    const max = Math.max(0, row.right - k.right - (k.left - row.left));
-    drag.current = { x: event.clientX, max, moved: false };
+    drag.current = { x: event.clientX, max: travel(), moved: false };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
-  const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
     const next = Math.max(0, Math.min(d.max, event.clientX - d.x));
     if (next > 6) d.moved = true;
-    setDx(next);
-    setProgress(d.max ? next / d.max : 0);
-    onProgress?.(d.max ? next / d.max : 0);
+    moveTo(d.max ? next / d.max : 0, d.max);
   };
 
-  const onPointerEnd = (event: PointerEvent<HTMLButtonElement>) => {
+  const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
     drag.current = null;
     const done = event.type === 'pointerup' && d.max > 0 && dx >= d.max * COMMIT;
-    // A drag ends with a click on the same button: that click must not count as a tap.
-    skipClick.current = d.moved;
-    setDx(0);
-    setProgress(0);
-    onProgress?.(0);
     if (done) confirm();
+    else {
+      moveTo(0, d.max);
+      // A tap (no real drag) never confirms; it shows how to slide instead.
+      if (!d.moved) showHint();
+    }
   };
 
-  const onClick = () => {
-    if (skipClick.current) {
-      skipClick.current = false;
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (loading) return;
+    const next =
+      event.key === 'ArrowRight' || event.key === 'ArrowUp'
+        ? progress + KEY_STEP
+        : event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+          ? progress - KEY_STEP
+          : event.key === 'End'
+            ? 1
+            : event.key === 'Home'
+              ? 0
+              : null;
+    if (next === null) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        showHint();
+      }
       return;
     }
-    if (armed) {
-      confirm();
-      return;
-    }
-    setArmed(true);
-    window.clearTimeout(disarm.current);
-    disarm.current = window.setTimeout(() => setArmed(false), ARMED_MS);
+    event.preventDefault();
+    if (next >= 1) confirm();
+    else moveTo(next);
   };
 
   return (
-    <button
-      type="button"
+    <div
+      ref={row}
       className={styles.row}
-      disabled={loading}
+      role="slider"
+      tabIndex={loading ? -1 : 0}
+      aria-label={title}
+      aria-description={subtitle}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
-      data-armed={armed || undefined}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress * 100)}
+      aria-valuetext={progress >= COMMIT ? 'Release to confirm' : `Slide to confirm: ${title}`}
+      data-disabled={loading || undefined}
+      data-hint={hint || undefined}
       data-dragging={dx > 0 || undefined}
       data-ready={progress >= COMMIT || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
-      onClick={onClick}
+      onKeyDown={onKeyDown}
       // Never let the browser start its own drag (of the row or anything in it).
       onDragStart={(event) => event.preventDefault()}
     >
@@ -134,7 +179,7 @@ export function SlideToConfirm({
       <span className={styles.text} style={progress ? { opacity: 1 - progress } : undefined}>
         <span className={styles.title}>{title}</span>
         <span className={styles.subtitle} aria-live="polite">
-          {armed ? ARMED_TEXT : subtitle}
+          {hint ? HINT_TEXT : subtitle}
         </span>
       </span>
       {/* The arrows sit on the track, ahead of the knob, and point where it should go. */}
@@ -150,6 +195,6 @@ export function SlideToConfirm({
       <span className={styles.release} aria-hidden="true">
         Release to confirm
       </span>
-    </button>
+    </div>
   );
 }

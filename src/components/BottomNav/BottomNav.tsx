@@ -63,16 +63,26 @@ function BottomNav<T extends string>({
 /**
  * Map · Pickup · Chat · Alerts. Selected = mist glyph background + bold label (Q3).
  * `badges` puts a count on tabs that aren't open, so work waiting elsewhere is never invisible.
+ * The Alerts icon has no dot of its own: `dots.Alerts` shows one only while there is unseen activity.
  */
 export function TeacherNav({
   current,
   badges,
+  dots,
 }: {
   current: TeacherTab;
   badges?: Partial<Record<TeacherTab, NavBadge>>;
+  /** A dot on a tab with something new, e.g. Alerts with activity the teacher hasn't seen. */
+  dots?: Partial<Record<TeacherTab, boolean>>;
 }) {
   return (
-    <BottomNav label="Teacher navigation" items={TEACHER_NAV} current={current} badges={badges} />
+    <BottomNav
+      label="Teacher navigation"
+      items={TEACHER_NAV}
+      current={current}
+      badges={badges}
+      dots={dots}
+    />
   );
 }
 

@@ -156,7 +156,7 @@ Every failure rejects with `ApiError { code, message, details }`. Handle by `cod
 | `ALREADY_PICKED_UP` | `confirmHandoff`, `startTrip` | E06 (teacher) / P09 (parent) |
 | `SUMMARY_UNAVAILABLE` | `getPickupSummary` | E09 with original messages + retry |
 | `NOT_CHECKED_IN` | `getPass`, `refreshPass` | P08 shows “It shows when you’re at school.” with an **I’m at school** row |
-| `INVALID_STATE` | wrong-order action | Inline notice; refetch; never crash |
+| `INVALID_STATE` | wrong-order action; `sendLateUpdate` with a time not after the usual pickup or already past (`details.reason: 'late_time'`) | Inline notice; refetch; never crash |
 | `NOT_FOUND` | bad id | Inline “We couldn’t find that” + back link |
 
 Camera permission (E02) is a browser concern, not an API error: map `NotAllowedError` / `NotFoundError` from `getUserMedia` to E02.

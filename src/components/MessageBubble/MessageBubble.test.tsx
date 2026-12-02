@@ -15,6 +15,17 @@ describe('MessageBubble', () => {
     );
   });
 
+  it('preview: labelled as not sent yet instead of sender · time', () => {
+    render(
+      <MessageBubble sender="You" outgoing preview>
+        I’ll be 20 minutes late today.
+      </MessageBubble>,
+    );
+    expect(
+      screen.getByRole('article', { name: 'Message preview · Not sent yet' }),
+    ).toHaveTextContent('I’ll be 20 minutes late today.');
+  });
+
   it('failed: says “Not sent” in an alert and offers a retry', async () => {
     const onRetry = vi.fn();
     render(

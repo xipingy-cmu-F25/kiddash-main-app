@@ -830,6 +830,10 @@ export function createKiddashApi({ storage, scenario, teacherId = 'staff_chen', 
         : option?.expectedAt ? Math.round((Date.parse(option.expectedAt) - Date.parse(stu.plan.scheduledAt)) / 60000)
           : option?.minutes ?? 20;
       const expectedAt = new Date(Date.parse(stu.plan.scheduledAt) + minutes * 60000).toISOString();
+      // A late update must name a time after the usual pickup and still ahead on the demo clock.
+      if (!(minutes > 0) || Date.parse(expectedAt) <= Date.parse(now())) {
+        return Promise.reject(new ApiError('INVALID_STATE', 'Choose a later arrival time', { reason: 'late_time' }));
+      }
       const text = `I’ll be ${formatDuration(minutes)} late today. I expect to arrive at ${formatTime(expectedAt)}.`;
       return postMessage(conv, guardianId, text, { pickupChange: { type: 'late', minutes, expectedAt } });
     },

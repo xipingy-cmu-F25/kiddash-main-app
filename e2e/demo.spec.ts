@@ -89,7 +89,7 @@ test('official demo on two phones', async ({ browser }) => {
     .getByRole('button', { name: 'Later' })
     .click();
   await expect(parent.getByRole('link', { name: /pickup code/i })).toHaveCount(0);
-  await parent.getByRole('button', { name: /I’m at school/ }).dblclick();
+  await parent.getByRole('slider', { name: /I’m at school/ }).press('End');
   await expect(parent.getByRole('heading', { name: 'Your pickup code.' })).toBeVisible();
   await expect(parent.getByRole('img', { name: /Pickup code QR/ })).toBeVisible();
   await teacher.goto('/teacher');
@@ -121,7 +121,7 @@ test('official demo on two phones', async ({ browser }) => {
   await expect(teacher.getByText(/Bring Sofia to the gate/)).toBeVisible();
   // The time trigger only rang: Elena still taps “I’m at school” to join Arrived and get a code.
   await parent.goto('/parent');
-  await parent.getByRole('button', { name: /I’m at school/ }).dblclick();
+  await parent.getByRole('slider', { name: /I’m at school/ }).press('End');
   await expect(parent.getByRole('heading', { name: 'Your pickup code.' })).toBeVisible();
   await expect(teacher.getByRole('list', { name: 'Arrived' })).toContainText('Sofia R.');
 
@@ -135,7 +135,7 @@ test('official demo on two phones', async ({ browser }) => {
     .getByRole('dialog', { name: 'New from Ms. Chen' })
     .getByRole('button', { name: 'Later' })
     .click();
-  await parent.getByRole('button', { name: /I’m at school/ }).dblclick();
+  await parent.getByRole('slider', { name: /I’m at school/ }).press('End');
   await expect(parent.getByRole('heading', { name: 'Your pickup code.' })).toBeVisible();
   await expect(teacher.getByRole('list', { name: 'Arrived' })).toContainText('Oliver M.');
 });

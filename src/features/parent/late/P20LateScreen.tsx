@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, formatTime, isApiError } from '../../../api/client';
 import type { MessageView, ParentToday } from '../../../api/types';
 import { useApi } from '../../../api/useApi';
@@ -6,12 +6,12 @@ import { PinnedAction } from '../../../app/AppShell';
 import {
   BottomSheet,
   Button,
-  DurationPicker,
   Icon,
   MessageBubble,
   Notice,
   OpenRow,
   TextLink,
+  TimePicker,
 } from '../../../components';
 import { ApiContent } from '../../shared/ScreenStates';
 import { waitLength } from '../../shared/duration';
@@ -19,10 +19,23 @@ import styles from '../../shared/screen.module.css';
 import { ChildCard } from '../shared/ChildCard';
 import parent from '../shared/parent.module.css';
 
-/** The wheels start on Figma's default choice (open-questions Q31). */
+/** The wheels start on Figma's default choice (open-questions Q31): 20 minutes after pickup. */
 const DEFAULT_MINUTES = 20;
-/** One tap sets the wheels to a common answer (Figma's three chips). */
+/** One tap sets the wheels to a common answer (Figma's three chips), shown as clock times. */
 const QUICK_MINUTES = [10, 20, 30];
+const STEP_MS = 5 * 60_000;
+/** The next 5-minute mark after `ms` (never `ms` itself), so the earliest choice is in the future. */
+const nextStep = (ms: number) => Math.floor(ms / STEP_MS) * STEP_MS + STEP_MS;
+
+/** The demo clock, re-read every 15 seconds so a time that slips into the past is caught. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.parse(api.now()));
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.parse(api.now())), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
 const UNSURE_TEXT = 'I’m not sure when I can arrive today.';
 
 type Result =
@@ -45,7 +58,14 @@ export function P20LateScreen() {
 }
 
 function LateUpdate({ today }: { today: ParentToday }) {
-  const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
+  const now = useNow();
+  const scheduled = Date.parse(today.plan.scheduledAt);
+  // Quick times count from the usual pickup, or from now once that has passed.
+  const base = scheduled > now ? scheduled : nextStep(now) - STEP_MS;
+  const quickTimes = QUICK_MINUTES.map((m) => base + m * 60_000);
+  const [arrival, setArrival] = useState(() =>
+    new Date(base + DEFAULT_MINUTES * 60_000).toISOString(),
+  );
   const [unsure, setUnsure] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -73,10 +93,21 @@ function LateUpdate({ today }: { today: ParentToday }) {
     }
   };
 
+  const arrivalMs = Date.parse(arrival);
+  const minutes = Math.round((arrivalMs - scheduled) / 60_000);
+  // Heuristic eval: the time must be after the usual pickup and still ahead of the clock.
+  const problem = unsure
+    ? null
+    : arrivalMs <= scheduled
+      ? `Choose a time after ${plan.scheduledLabel}, your usual pickup.`
+      : arrivalMs <= now
+        ? `${formatTime(arrival)} has already passed. Choose a later time.`
+        : null;
+
   const send = () => {
     if (unsure) setAsking(true);
-    else if (minutes === 0) setError('Choose how much later you’ll be.');
-    else void attempt(() => api.parent.sendLateUpdate(undefined, minutes));
+    else if (!problem)
+      void attempt(() => api.parent.sendLateUpdate(undefined, { expectedAt: arrival }));
   };
 
   const card = <ChildCard student={student} teacher={teacher.name} gate={plan.gate} />;
@@ -181,9 +212,7 @@ function LateUpdate({ today }: { today: ParentToday }) {
   }
 
   // Preview only: the backend writes the real message with the same arithmetic.
-  const expected = formatTime(
-    new Date(Date.parse(plan.scheduledAt) + minutes * 60000).toISOString(),
-  );
+  const expected = formatTime(arrival);
   return (
     <>
       <div className={styles.stack} data-screen="P20">
@@ -199,25 +228,29 @@ function LateUpdate({ today }: { today: ParentToday }) {
             {plan.gate}
           </p>
         </div>
-        <DurationPicker
-          label="How much later?"
-          value={minutes}
-          onChange={setMinutes}
+        <TimePicker
+          label="When will you arrive?"
+          value={arrival}
+          onChange={setArrival}
+          from={new Date(Math.min(scheduled, now)).toISOString()}
           disabled={unsure}
         />
         <div className={parent.quick} role="group" aria-label="Common times">
-          {QUICK_MINUTES.map((quick) => (
-            <Button
-              key={quick}
-              variant={!unsure && minutes === quick ? 'secondary' : 'outline'}
-              size="compact"
-              aria-pressed={!unsure && minutes === quick}
-              disabled={unsure}
-              onClick={() => setMinutes(quick)}
-            >
-              {quick} min
-            </Button>
-          ))}
+          {quickTimes.map((quick) => {
+            const iso = new Date(quick).toISOString();
+            return (
+              <Button
+                key={quick}
+                variant={!unsure && arrivalMs === quick ? 'secondary' : 'outline'}
+                size="compact"
+                aria-pressed={!unsure && arrivalMs === quick}
+                disabled={unsure}
+                onClick={() => setArrival(iso)}
+              >
+                {formatTime(iso)}
+              </Button>
+            );
+          })}
         </div>
         <Button
           variant={unsure ? 'secondary' : 'outline'}
@@ -234,29 +267,28 @@ function LateUpdate({ today }: { today: ParentToday }) {
             near school.
           </p>
         ) : (
-          <p className={parent.preview} aria-label={`New time ${expected}`}>
-            <span className={styles.muted}>{plan.scheduledLabel}</span>
-            <Icon name="arrow" />
-            <span>{expected}</span>
-          </p>
+          problem && <Notice tone="warning" role="alert" title={problem} />
         )}
-        <section className={styles.tight} aria-labelledby="late-message">
-          <h2 id="late-message" className={styles.subhead}>
-            Message
-          </h2>
-          <MessageBubble sender="You" outgoing>
-            {unsure
-              ? UNSURE_TEXT
-              : `I’ll be ${waitLength(minutes)} late today. I expect to arrive at ${expected}.`}
-          </MessageBubble>
+        {/* The wheels already show the new time, so the bubble (labelled as a preview) is all that follows. */}
+        <section className={styles.tight} aria-label="Message">
+          {unsure || !problem ? (
+            <MessageBubble sender="You" outgoing preview>
+              {unsure
+                ? UNSURE_TEXT
+                : `I’ll be ${waitLength(minutes)} late today. I expect to arrive at ${expected}.`}
+            </MessageBubble>
+          ) : (
+            <p className={styles.muted}>Pick a later time to see your message.</p>
+          )}
         </section>
         {error && <Notice tone="warning" role="alert" title={error} />}
       </div>
       <PinnedAction>
         <OpenRow
           title="Send update"
-          subtitle={`Only ${teacher.name} gets this`}
+          subtitle={problem ? 'Choose a later time first' : `Only ${teacher.name} gets this`}
           loading={busy}
+          disabled={Boolean(problem)}
           onClick={send}
         />
       </PinnedAction>
