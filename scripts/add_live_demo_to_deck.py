@@ -566,9 +566,9 @@ for i, (city, n) in enumerate([('Mountain View', 7), ('Menlo Park', 6), ('Santa 
         text(290 + w + 12, y, 50, 28, 22, 700, INK, str(n)),
     ]
 summary += [
-    heading(730, 270, 480, 'Who do we sell to first?'),
+    heading(730, 270, 480, 'Who do we target first?'),
     text(730, 308, 500, 96, 28, 700, INK,
-         'Small institutions and<br>after-school programs that need<br>a simplified dismissal app.', 'white-space:nowrap;'),
+         'Every school where each teacher<br>needs to handle the whole<br>dismissal workflow.', 'white-space:nowrap;'),
     heading(730, 474, 480, 'What don’t we know yet?'),
     text(730, 512, 500, 70, 28, 700, INK, 'Who responds most: teachers,<br>parents or school leaders.'),
     footer('Google Analytics · KidDash landing page · Nov 1 – 28, 2026 · 22 visitors is a small sample; '
@@ -824,9 +824,9 @@ notes[6:8] = [
             "On average, visitors stayed a minute and twelve seconds.\n"
             "Where were they? Most of them were in the Bay Area: 18 of the 21 visitors we could locate, mostly in "
             "affluent towns like Mountain View, Menlo Park and Atherton. These communities have lots of small "
-            "childcare centers and after-school programs, where each teacher needs to handle the whole flow of "
-            "dismissal, so that matches who we designed for and thus who we sell to first: small institutions and "
-            "after-school programs that need a simplified dismissal app.\n"
+            "childcare centers, where each teacher needs to handle the whole flow of "
+            "dismissal, and our chat integration helps direct communication with teachers instead of gate staffs, "
+            "so that matches who we designed for and thus who we target first.\n"
             "What we do not know yet is who responds most: teachers, parents or school leaders. We did not track "
             "sign-ups or roles. That is exactly what your funding would let us find out."),
         'cues': ('按页面顺序讲：标题 → 副标题的数字 → 城市 → 先卖给谁 → 还不知道什么。\n'
