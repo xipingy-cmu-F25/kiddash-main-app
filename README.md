@@ -9,11 +9,15 @@ This repo is an adaptive mobile web MVP built from our Figma prototype. It runs 
 
 **Want to test it step by step?** Follow [USER_FLOW.md](USER_FLOW.md): every tap for the teacher and the parent, and what you should see after each one.
 
-**Contents:** [1. Operation instructions](#1-operation-instructions) · [2. Technology stack](#2-technology-stack) · [3. Style guide](#3-style-guide) · [4. Limitations](#4-limitations) · [5. For contributors](#5-for-contributors)
+**Contents:** [1. Operation instructions](#1-operation-instructions) · [2. Technology stack](#2-technology-stack) · [3. Style guide](#3-style-guide) · [4. Limitations](#4-limitations) · [5. For contributors](#5-for-contributors) · [6. AI usage](#6-ai-usage)
 
 ---
 
 ## 1. Operation instructions
+
+**Just want to look?** The app is deployed at **https://kiddash-main-app.vercel.app**, with nothing to install. Open it on a phone, or on a computer in the browser's phone view. The presentation slides, with the app embedded, are at https://kiddash-main-app.vercel.app/slides/index.html.
+
+On the deployed site each device keeps its own data, so a teacher's phone and a parent's phone do not see each other. For the two-phone demo, run the app from a laptop as described below.
 
 ### 1.1 What you need
 
@@ -150,7 +154,7 @@ Kiddash is a prototype for demonstrating the pickup flow. It is **not ready for 
 - **No push notifications.** The parent's "New from Ms. Chen" pop-up only shows when the app is open, after sign-in. A "ringing" late card is an on-screen bounce and glow only, with no sound. The only vibration is a short buzz on the teacher's phone when a code is scanned or a handoff is confirmed, and only on Android (iPhone browsers don't allow it).
 - **No real location.** The school zone for "not sure" late parents is not a GPS geofence. The presenter fires it from the Demo director. The older "share my location on the way" trip screens use simulated movement and are not part of the demo path.
 - **Simulated time.** The app runs on a demo clock that starts at 2:50 PM and can be jumped from `/dev`. It is not your phone's real time.
-- **Simulated offline mode and errors.** "Offline", "location denied", "summary unavailable" and "pass expired" are switches in `/dev?tools=all`. They aren't detected from the real device.
+- **Simulated offline mode and errors.** "Offline", "location denied", "summary unavailable" and "code expired" are switches in `/dev?tools=all`. They aren't detected from the real device.
 - **AI summary is canned.** The teacher's pickup summary is put together from the mock data by fixed rules. No AI model is called.
 - **One school, one teacher, one class.** The teacher is always Ms. Chen on Grade 2. There is no class switcher, no admin or office view, and no way to add students, parents or approved pickup people.
 - **No SMS or email.** Messages exist only inside the app.
@@ -192,3 +196,62 @@ npm run build
 npx playwright install chromium  # once
 npm run test:e2e                 # end-to-end tests at 402 × 874
 ```
+
+---
+
+## 6. AI usage
+
+We used **Claude Code** (Anthropic's coding assistant) while building Kiddash. A team member gave it instructions in a chat, mostly in Chinese; it read the repo, proposed changes and wrote code, and we reviewed the result in the running app before keeping it.
+
+**The main prompts from each stage, translated into English, are in [docs/ai-usage.md](docs/ai-usage.md).** For each one it says what the AI did and whether we used, revised or ignored the output. It covers the sessions of one team member (Zexin), Nov 29 – Dec 6, 2026: about 100 prompts in all, with the short follow-ups left out and the AI's replies summarised.
+
+### 6.1 What the team did, and where the AI came in
+
+The product is ours. The AI came in after the design was settled, as a tool for building and polishing:
+
+- **Done by the team, before and outside these sessions:** the interviews with school staff and parents and their synthesis, the product vision and use cases, the Figma prototype (every screen and its wording), the style guide, the safety rules in [docs/product-spec.md](docs/product-spec.md), the landing page and its analytics, and the heuristic evaluation.
+- **Decided by the team in every session:** what to build, what a screen should feel like, and whether a result was good enough. Most changes started from a problem a team member found while using the app ("the teacher gets no alert on the map page", "this button looks like a pause button") or from a classmate's feedback.
+- **Reviewed by the team:** every result was tried in the running app before it was kept. Of the AI's larger outputs, about half were revised or thrown away (see 6.3).
+
+### 6.2 What we used it for
+
+| Area              | What the AI produced                                                                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup             | Aligned one branch with the team's scaffold, merged teammates' work, fixed a failing CI format check                                                      |
+| Shared components | `DurationPicker` (scroll-wheel time picker), `SlideToConfirm`, `Toast`, `ArrivalAlert`, badges on the bottom navigation, vibration on scan and handoff    |
+| Consistency       | One term, "pickup code", in place of "pass" and "code"; honey yellow kept for the Scan action; avatars in arrival rows                                    |
+| Portraits         | Found and added an AI-generated portrait for each of the 42 demo people                                                                                   |
+| Documentation     | Parts of this README, [USER_FLOW.md](USER_FLOW.md), and the AI log                                                                                        |
+| Presentation      | `scripts/add_live_demo_to_deck.py`, which embeds the live app in the slide deck; slides 1, 2, 3 and 9; national figures with their sources; speaker notes |
+| Review            | Compared the app with Figma, listed UI and UX problems, checked the deck and this repo against the course rubric                                          |
+
+### 6.3 Used, revised and ignored
+
+**Used as produced:** the time picker and its reuse on every screen that picks a time, the arrival alert and navigation badges, the delivery toast, the "pickup code" wording, the map pin portrait, the live demo in the slide deck with its Reset and clock controls, `USER_FLOW.md`.
+
+**Revised after our review:**
+
+| AI output                                           | What we changed                                                                                                            |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| An atomic component structure proposed at the start | Replaced by the structure of a teammate's scaffold, so the whole team shares one layout                                    |
+| Slide to confirm                                    | The first version looked like a pause button. Redesigned: the parent's portrait is the knob and the scene above follows it |
+| First set of avatar photos                          | Replaced by one consistent set of AI-generated portraits                                                                   |
+| Landing page analytics slide                        | Redesigned twice with us; a teammate then changed the chart and the target customer                                        |
+| Title, problem and donation slides                  | Several rounds: fewer words, more illustrations, a bigger vision, impact for the donor                                     |
+| Speaker notes                                       | Rewritten for the current app, then tightened; a teammate rewrote two slides' notes                                        |
+| A "100 million families" figure we asked for        | No source has it. Replaced by sourced figures: 49 million students, 99,000 public schools                                  |
+
+**Ignored or undone:**
+
+| AI output                                              | Why                                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------- |
+| Merging the team's instruction documents into one file | A teammate had written them. Undone                                  |
+| A feature branch the AI created without being asked    | We work on our own branches. Deleted, and the work moved back        |
+| Illustrated (drawn) avatars                            | We wanted real-looking faces                                         |
+| Swipe actions on the teacher's Arrived rows            | The original design, one Scan button, was clearer. Removed           |
+| Rebuilding the app for Expo Go                         | Too much rework. We stayed with the web app                          |
+| A Shark Tank style last slide (money for equity)       | The course asks for a donation, so the slide is about impact         |
+| A backup slide in the deck                             | Not needed                                                           |
+| Vision statements from the first round                 | None fit. We chose one from a second round, built on the word "dash" |
+
+The AI did not decide product behaviour by itself: the safety rules, screens and wording come from our Figma prototype and [docs/product-spec.md](docs/product-spec.md).
